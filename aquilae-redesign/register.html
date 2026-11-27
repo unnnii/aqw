@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register | Aquilae</title>
+<meta name="description" content="Demo registration form for Aquilae. No entries are stored yet.">
+<meta name="theme-color" content="#160000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23160000'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%23f40c3f' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261127a">
+<script>document.documentElement.className += " js";</script>
+<script type="module" src="js/site.js?v=20261127a"></script>
+<script src="js/config.js?v=20261127a"></script>
+<script type="module" src="js/register.js?v=20261127a"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site-wrapper">
+<header class="site-head">
+  <div class="site-head__row">
+    <div class="brand"><a href="index.html">Aquilae<span class="brand__dot">.</span></a></div>
+    <div class="console">
+      <span>Intra-college sport fest</span>
+      <span>23—30 Nov 2026 · Nine sports</span>
+      <span>Ten entry routes · One campus</span>
+    </div>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" data-nav>
+      <a href="index.html">Home</a>
+      <a href="competitions.html">Competitions</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="rules.html">Rules</a>
+      <a href="scoreboard.html">Scoreboard</a>
+      <a class="nav__cta" href="register.html" aria-current="page">Register</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <span class="eyebrow">Register</span>
+    <h1>One captain.<br>One list.</h1>
+    <p>One event per player row. Spot events are filled at the venue, not here.</p>
+  </section>
+
+  <section class="section">
+    <div class="notice" style="margin-bottom:1.5rem">
+      <p><strong>Demo form.</strong> Nothing is sent or stored. Connect a form endpoint before taking real entries.</p>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-aside">
+        <h2 class="display display--sm">How this works</h2>
+        <div class="prose" style="margin-top:1.5rem">
+          <p><strong>Batch.</strong> One captain lists players for individual events. Each player row carries its own event.</p>
+          <p><strong>Team.</strong> One captain lists the playing squad. The captain is the contact, not an automatic player.</p>
+          <p><strong>Spot.</strong> Arm wrestling, penalty shootout and throw in are not available here. Enter at the venue.</p>
+        </div>
+      </div>
+
+      <form id="entry-form" class="form-card" data-reveal>
+        <div class="choice" role="group" aria-label="Entry type">
+          <button type="button" data-mode="batch" aria-pressed="true">Batch entry</button>
+          <button type="button" data-mode="team" aria-pressed="false">Team entry</button>
+        </div>
+
+        <div class="field">
+          <label for="entry-event">Event</label>
+          <select id="entry-event" name="event" required></select>
+          <span class="hint" id="route-hint">Batch entry lets one captain list several players.</span>
+        </div>
+
+        <div class="field"><label for="captain-name">Captain name</label><input id="captain-name" name="captain" autocomplete="name" required></div>
+        <div class="field"><label for="captain-roll">Captain roll number</label><input id="captain-roll" name="captain_roll" required></div>
+        <div class="field"><label for="captain-class">Class or group</label><input id="captain-class" name="captain_class" required></div>
+        <div class="field">
+          <label for="captain-year">Year</label>
+          <select id="captain-year" name="captain_year" required><option value="">Select</option><option>1st year</option><option>2nd year</option><option>3rd year</option></select>
+        </div>
+        <div class="field"><label for="captain-phone">Contact number</label><input id="captain-phone" name="phone" type="tel" autocomplete="tel" required></div>
+
+        <h3>Players <span data-participant-count>1</span></h3>
+        <div id="participants"></div>
+        <p><button class="btn btn--ghost btn--sm" type="button" data-add-participant>Add another player</button></p>
+
+        <div class="field">
+          <label for="agree-rules"><input id="agree-rules" name="agree_rules" type="checkbox" required> I have read the rules and guidelines</label>
+          <span class="hint"><a href="rules.html">Open the rulebook</a></span>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit">Preview entry</button>
+          <a class="btn btn--ghost" href="rules.html">Read rules</a>
+        </div>
+
+        <div id="entry-confirmation" class="confirmation" hidden>
+          <h3>Preview only</h3>
+          <p id="entry-summary"></p>
+          <p>No entry has been saved. This form is a placeholder until a form endpoint is connected.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p class="site-foot__mark">Aquilae</p>
+  <div class="site-foot__row">
+    <p>23—30 Nov 2026 · Nine sports, one campus.</p>
+    <nav class="site-foot__links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="competitions.html">Competitions</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="rules.html">Rules</a>
+      <a href="scoreboard.html">Scoreboard</a>
+      <a href="register.html">Register</a>
+    </nav>
+    <p>© <span data-year>2026</span> Aquilae</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>

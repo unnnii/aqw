@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoreboard | Aquilae</title>
+<meta name="description" content="Aquilae points distribution and a sample scoreboard ready for live results.">
+<meta name="theme-color" content="#160000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23160000'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%23f40c3f' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261127a">
+<script>document.documentElement.className += " js";</script>
+<script type="module" src="js/site.js?v=20261127a"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="site-wrapper">
+<header class="site-head">
+  <div class="site-head__row">
+    <div class="brand"><a href="index.html">Aquilae<span class="brand__dot">.</span></a></div>
+    <div class="console">
+      <span>Intra-college sport fest</span>
+      <span>23—30 Nov 2026 · Nine sports</span>
+      <span>Ten entry routes · One campus</span>
+    </div>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="nav" id="site-nav" data-nav>
+      <a href="index.html">Home</a>
+      <a href="competitions.html">Competitions</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="rules.html">Rules</a>
+      <a href="scoreboard.html" aria-current="page">Scoreboard</a>
+      <a class="nav__cta" href="register.html">Register</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <span class="eyebrow">Scoreboard</span>
+    <h1>Points on<br>the board</h1>
+    <p>The points table is real. The standings are sample rows waiting for results.</p>
+  </section>
+
+  <section class="section">
+    <div class="notice" style="margin-bottom:1.5rem">
+      <p><strong>Sample board.</strong> Replace these rows with live standings and add an update time.</p>
+    </div>
+
+    <div class="table-wrap" data-reveal>
+      <table>
+        <caption>Sample standings</caption>
+        <thead><tr><th scope="col">Batch</th><th scope="col">Points</th><th scope="col">Events entered</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Batch 01</th><td>TBD</td><td>TBD</td><td>Placeholder</td></tr>
+          <tr><th scope="row">Batch 02</th><td>TBD</td><td>TBD</td><td>Placeholder</td></tr>
+          <tr><th scope="row">Batch 03</th><td>TBD</td><td>TBD</td><td>Placeholder</td></tr>
+          <tr><th scope="row">Batch 04</th><td>TBD</td><td>TBD</td><td>Placeholder</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="section__head" data-reveal>
+      <span class="eyebrow">Points</span>
+      <div>
+        <h2 class="display">What a placing earns</h2>
+        <p class="lead">Placings earn points for the batch. None means no points for that place.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap" data-reveal>
+      <table>
+        <caption>Points awarded per placing, by event</caption>
+        <thead><tr><th scope="col">Event</th><th scope="col">Type</th><th scope="col">1st</th><th scope="col">2nd</th><th scope="col">3rd and 4th</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Chess</th><td>Individual</td><td>50</td><td>30</td><td>20</td></tr>
+          <tr><th scope="row">Table Tennis</th><td>Individual</td><td>50</td><td>30</td><td>20</td></tr>
+          <tr><th scope="row">Arm Wrestling</th><td>Individual</td><td>20</td><td>10</td><td>5</td></tr>
+          <tr><th scope="row">Penalty Shootout</th><td>Individual</td><td>70</td><td>None</td><td>None</td></tr>
+          <tr><th scope="row">Throw In (Girls)</th><td>Individual</td><td>70</td><td>None</td><td>None</td></tr>
+          <tr><th scope="row">Carroms</th><td>Double</td><td>75</td><td>50</td><td>30</td></tr>
+          <tr><th scope="row">Badminton</th><td>Group</td><td>150</td><td>100</td><td>75</td></tr>
+          <tr><th scope="row">Football 7-a-side</th><td>Group</td><td>150</td><td>100</td><td>75</td></tr>
+          <tr><th scope="row">Basketball 3x3</th><td>Group</td><td>100</td><td>75</td><td>50</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice" style="margin-top:1.5rem">
+      <p>Penalty Shootout and Throw In also give 3 points for every participation. A team that does not report takes 15 negative points.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p class="site-foot__mark">Aquilae</p>
+  <div class="site-foot__row">
+    <p>23—30 Nov 2026 · Nine sports, one campus.</p>
+    <nav class="site-foot__links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="competitions.html">Competitions</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="rules.html">Rules</a>
+      <a href="scoreboard.html">Scoreboard</a>
+      <a href="register.html">Register</a>
+    </nav>
+    <p>© <span data-year>2026</span> Aquilae</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>
