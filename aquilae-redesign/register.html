@@ -10,14 +10,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261127a">
+<link rel="stylesheet" href="css/style.css?v=20261127b">
 <script>document.documentElement.className += " js";</script>
-<script type="module" src="js/site.js?v=20261127a"></script>
-<script src="js/config.js?v=20261127a"></script>
-<script type="module" src="js/register.js?v=20261127a"></script>
+<script>
+(function () {
+  var d = document.documentElement, seen = false, reduce = false;
+  try { seen = sessionStorage.getItem("aquilae.boot") === "1"; } catch (e) {}
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (seen || reduce) { d.className += " is-booted"; return; }
+  try { sessionStorage.setItem("aquilae.boot", "1"); } catch (e) {}
+  d.className += " is-booting";
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    var el = document.querySelector("[data-boot]");
+    d.className = d.className.replace(" is-booting", "");
+    if (el) el.className += " is-out";
+    setTimeout(function () {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      d.className += " is-booted";
+    }, 720);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-boot-skip]") : null;
+    if (b) { e.preventDefault(); finish(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") finish(); });
+  var t0 = Date.now();
+  function tick() {
+    var n = document.querySelector("[data-boot-count]");
+    if (n) {
+      var p = Math.min(1, (Date.now() - t0) / 1800);
+      n.textContent = ("00" + Math.round(p * 100)).slice(-3);
+    }
+    if (!done) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  setTimeout(finish, 2050);
+})();
+</script>
+<script type="module" src="js/site.js?v=20261127b"></script>
+<script src="js/config.js?v=20261127b"></script>
+<script type="module" src="js/register.js?v=20261127b"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+
+<div class="boot" data-boot>
+  <div class="boot__panel" aria-hidden="true"></div>
+  <div class="boot__ui" aria-hidden="true">
+    <div class="boot__top"><span>Aquilae // 2026</span><span class="boot__count" data-boot-count>000</span></div>
+    <div class="boot__word"><span class="boot__letter" style="--i:0">A</span><span class="boot__letter" style="--i:1">q</span><span class="boot__letter" style="--i:2">u</span><span class="boot__letter" style="--i:3">i</span><span class="boot__letter" style="--i:4">l</span><span class="boot__letter" style="--i:5">a</span><span class="boot__letter" style="--i:6">e</span></div>
+    <div class="boot__log">
+      <p style="--i:0">mount /sports <b>: 09 found</b></p>
+      <p style="--i:1">load /routes <b>: 10 open</b></p>
+      <p style="--i:2">sync /scoreboard <b>: pending</b></p>
+      <p style="--i:3">enter campus <b>: ok</b></p>
+    </div>
+  </div>
+  <div class="boot__progress" aria-hidden="true"><i></i></div>
+  <button class="boot__skip" type="button" data-boot-skip>Skip intro</button>
+</div>
 <div class="site-wrapper">
 <header class="site-head">
   <div class="site-head__row">

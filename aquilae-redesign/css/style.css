@@ -715,3 +715,132 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   html.reveal-on [data-reveal-item] { opacity: 1; translate: none; }
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- Boot intro ---------- */
+.boot { display: none; }
+
+html.js .boot {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: block;
+  background: var(--black);
+  color: var(--red);
+  overflow: hidden;
+}
+html.is-booted .boot { display: none; }
+html.is-booting, html.is-booting body { overflow: hidden; }
+
+.boot::after {
+  content: "";
+  position: absolute;
+  inset: clamp(0.5rem, 1.5vw, 1rem);
+  border: 1px solid color-mix(in srgb, var(--red) 26%, var(--black));
+  pointer-events: none;
+}
+
+.boot__panel {
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+  transition: transform 680ms var(--ease);
+}
+.boot.is-out .boot__panel { transform: translateY(-101%); }
+
+.boot__ui {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(0.8rem, 2.6vh, 1.6rem);
+  padding: clamp(1.1rem, 2.6vw, 2.1rem);
+  transition: opacity 200ms linear;
+}
+.boot.is-out .boot__ui { opacity: 0; }
+
+.boot__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font: 700 0.62rem/1 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.boot__count { font-variant-numeric: tabular-nums; }
+
+.boot__word {
+  align-self: center;
+  display: flex;
+  overflow: hidden;
+  padding-block: 0.06em;
+  font: 400 clamp(3rem, 15.5vw, 12.5rem)/0.82 var(--display);
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+}
+.boot__letter {
+  display: block;
+  translate: 0 118%;
+  animation: boot-rise 640ms var(--ease) both;
+  animation-delay: calc(70ms + var(--i) * 58ms);
+}
+@keyframes boot-rise { to { translate: 0 0; } }
+
+.boot__log {
+  display: grid;
+  gap: 0.28rem;
+  max-width: 34rem;
+  font: 400 0.66rem/1.45 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--red) 62%, var(--black));
+}
+.boot__log p {
+  margin: 0;
+  padding-top: 0.28rem;
+  border-top: 1px solid color-mix(in srgb, var(--red) 22%, var(--black));
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  animation: boot-type 340ms steps(30) both;
+  animation-delay: calc(380ms + var(--i) * 165ms);
+}
+.boot__log b { font-weight: 400; color: var(--red); }
+@keyframes boot-type { to { width: 100%; } }
+
+.boot__progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: color-mix(in srgb, var(--red) 16%, var(--black));
+}
+.boot__progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--red);
+  animation: boot-fill 1800ms linear both;
+}
+@keyframes boot-fill { to { width: 100%; } }
+
+.boot__skip {
+  position: absolute;
+  right: clamp(1.1rem, 2.6vw, 2.1rem);
+  bottom: clamp(1.6rem, 3.6vh, 2.4rem);
+  padding: 0.55rem 0.9rem;
+  font: 700 0.6rem/1 var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--red) 34%, var(--black));
+  cursor: pointer;
+  transition: background 160ms linear, color 160ms linear;
+}
+.boot__skip:hover, .boot__skip:focus-visible { background: var(--red); color: var(--black); outline: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .boot { display: none; }
+}
