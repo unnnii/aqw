@@ -1,27 +1,41 @@
 /* Aquilae — design system
-   Direction: black frame, red field, oversized display type, mono labels,
-   editorial serif body, hairline grid. Layout language after wodniack.dev.
+   Direction: indigo night, cream ink, gold hairlines, lime action, oversized
+   display type, mono labels, editorial serif body. Layout language after
+   wodniack.dev. Palette after the 2026 Aquilae deck (indigo / cream / gold /
+   lime).
    Type: Anton (display), Instrument Serif (body), JetBrains Mono (labels).
    Motion: CSS only, plus IntersectionObserver reveals in js/site.js.
    No third-party scripts, no framework, no build step. */
 
 :root {
-  --red: #f40c3f;
-  --black: #160000;
-  --shadow: #540000;
-  --white: #fff0eb;
+  /* Palette: indigo night field, cream ink, gold rules, lime action. */
+  --paper: #080d29;
+  --shell: #04081a;
+  --ink: #fff4da;
+  --raised: #131c46;
+  --lime: #9ccb3b;
+  --lime-ink: #0a1030;
+  --gold: #c9a65c;
+  --gold-line: rgba(201, 166, 92, 0.4);
+  --muted: #b6a9c9;
+
+  /* Role aliases kept so the layout rules stay untouched. */
+  --red: var(--paper);
+  --black: var(--ink);
+  --shadow: var(--shell);
+  --white: var(--raised);
 
   --display: "Anton", "Arial Narrow", Impact, sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", "Courier New", monospace;
 
-  --line: 1px solid var(--black);
+  --line: 1px solid var(--gold-line);
   --frame: 1rem;
   --pad: clamp(1rem, 3vw, 2.5rem);
   --ease: cubic-bezier(0.86, 0, 0.07, 1);
   --dur: 0.6s;
 
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,
@@ -29,7 +43,7 @@
 *::after { box-sizing: border-box; }
 
 html {
-  background: var(--black);
+  background: var(--shell);
   scroll-behavior: smooth;
   scroll-padding-top: 1rem;
   -webkit-text-size-adjust: 100%;
@@ -38,7 +52,7 @@ html {
 body {
   margin: 0;
   padding: var(--frame);
-  background: var(--black);
+  background: var(--shell);
   color: var(--black);
   font: 400 1rem/1.48 var(--serif);
   letter-spacing: -0.015em;
@@ -102,7 +116,7 @@ ul, ol { margin: 0; padding: 0; }
   text-decoration: none;
 }
 
-.brand__dot { color: var(--white); }
+.brand__dot { color: var(--lime); }
 
 .console {
   display: flex;
@@ -116,7 +130,7 @@ ul, ol { margin: 0; padding: 0; }
   text-transform: uppercase;
 }
 
-.console span:first-child { color: var(--white); }
+.console span:first-child { color: var(--lime); }
 
 .nav {
   display: flex;
@@ -139,8 +153,8 @@ ul, ol { margin: 0; padding: 0; }
 .nav a:hover,
 .nav a[aria-current="page"] { background: var(--black); color: var(--red); }
 
-.nav__cta { background: var(--black); color: var(--red); }
-.nav__cta:hover { background: var(--white); color: var(--black); }
+.nav__cta { background: var(--lime); color: var(--lime-ink); border-left: var(--line); }
+.nav a.nav__cta:hover { background: var(--ink); color: var(--lime-ink); }
 
 .nav-toggle {
   display: none;
@@ -224,7 +238,7 @@ ul, ol { margin: 0; padding: 0; }
   width: 0.26em;
   height: 0.26em;
   flex: 0 0 auto;
-  fill: var(--black);
+  fill: var(--lime);
   animation: spin 18s linear infinite;
 }
 
@@ -371,7 +385,7 @@ a.card:hover { background: var(--black); color: var(--red); }
   text-transform: uppercase;
 }
 .card__tag--closed { background: var(--black); color: var(--red); }
-.card__tag--spot { background: var(--white); }
+.card__tag--spot { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
 
 .figure-row {
   display: grid;
@@ -470,7 +484,7 @@ tbody tr:hover { background: var(--white); }
   cursor: pointer;
   transition: background 0.25s var(--ease), color 0.25s var(--ease);
 }
-.btn:hover { background: var(--red); color: var(--black); }
+.btn:hover { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
 .btn--ghost { background: transparent; color: var(--black); }
 .btn--ghost:hover { background: var(--black); color: var(--red); }
 .btn--sm { padding: 0.7rem 1rem; font-size: 0.68rem; }
@@ -724,8 +738,8 @@ html.js .boot {
   inset: 0;
   z-index: 999;
   display: block;
-  background: var(--black);
-  color: var(--red);
+  background: var(--shell);
+  color: var(--ink);
   overflow: hidden;
 }
 html.is-booted .boot { display: none; }
@@ -735,14 +749,14 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   content: "";
   position: absolute;
   inset: clamp(0.5rem, 1.5vw, 1rem);
-  border: 1px solid color-mix(in srgb, var(--red) 26%, var(--black));
+  border: 1px solid var(--gold-line);
   pointer-events: none;
 }
 
 .boot__panel {
   position: absolute;
   inset: 0;
-  background: var(--black);
+  background: var(--shell);
   transition: transform 680ms var(--ease);
 }
 .boot.is-out .boot__panel { transform: translateY(-101%); }
@@ -767,7 +781,7 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
-.boot__count { font-variant-numeric: tabular-nums; }
+.boot__count { font-variant-numeric: tabular-nums; color: var(--lime); }
 
 .boot__word {
   align-self: center;
@@ -793,19 +807,19 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   font: 400 0.66rem/1.45 var(--mono);
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--red) 62%, var(--black));
+  color: color-mix(in srgb, var(--ink) 58%, var(--shell));
 }
 .boot__log p {
   margin: 0;
   padding-top: 0.28rem;
-  border-top: 1px solid color-mix(in srgb, var(--red) 22%, var(--black));
+  border-top: 1px solid var(--gold-line);
   overflow: hidden;
   white-space: nowrap;
   width: 0;
   animation: boot-type 340ms steps(30) both;
   animation-delay: calc(380ms + var(--i) * 165ms);
 }
-.boot__log b { font-weight: 400; color: var(--red); }
+.boot__log b { font-weight: 400; color: var(--lime); }
 @keyframes boot-type { to { width: 100%; } }
 
 .boot__progress {
@@ -814,13 +828,13 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   bottom: 0;
   height: 2px;
   width: 100%;
-  background: color-mix(in srgb, var(--red) 16%, var(--black));
+  background: color-mix(in srgb, var(--ink) 12%, var(--shell));
 }
 .boot__progress i {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--red);
+  background: var(--lime);
   animation: boot-fill 1800ms linear both;
 }
 @keyframes boot-fill { to { width: 100%; } }
@@ -833,13 +847,13 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   font: 700 0.6rem/1 var(--mono);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--gold);
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--red) 34%, var(--black));
+  border: 1px solid var(--gold-line);
   cursor: pointer;
-  transition: background 160ms linear, color 160ms linear;
+  transition: background 160ms linear, color 160ms linear, border-color 160ms linear;
 }
-.boot__skip:hover, .boot__skip:focus-visible { background: var(--red); color: var(--black); outline: 0; }
+.boot__skip:hover, .boot__skip:focus-visible { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); outline: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   html.js .boot { display: none; }
