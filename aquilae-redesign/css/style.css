@@ -774,7 +774,7 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   display: flex;
   overflow: hidden;
   padding-block: 0.06em;
-  font: 400 clamp(3rem, 15.5vw, 12.5rem)/0.82 var(--display);
+  font: 400 clamp(3.2rem, 21vw, 15rem)/0.82 var(--display);
   letter-spacing: -0.012em;
   text-transform: uppercase;
 }
