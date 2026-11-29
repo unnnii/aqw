@@ -741,8 +741,14 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 }
 
 @media (max-width: 620px) {
-  /* Phones: the wordmark sits under the floating controls, still hard left. */
-  .hero__title { font-size: 8.5vw; padding: 4.6rem 0.5rem 0.85rem; }
+  /* Phones: the wordmark drops below the floating controls, aligned to the
+     same gutter as the rest of the page, with the star on its baseline. */
+  .hero__title {
+    align-items: baseline;
+    padding: 5.85rem var(--pad) 1.05rem;
+    font-size: clamp(1.85rem, 9.4vw, 2.6rem);
+  }
+  .hero__star { width: 0.2em; height: 0.2em; }
   .page-hero { padding-top: 4.6rem; }
   .hero__meta { grid-template-columns: 1fr; }
   .hero__meta div { border-right: 0; border-top: var(--line); }
