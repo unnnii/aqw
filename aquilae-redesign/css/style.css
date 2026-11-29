@@ -52,7 +52,7 @@ html {
 body {
   margin: 0;
   padding: var(--frame);
-  background: var(--paper);
+  background: transparent;
   color: var(--black);
   font: 400 0.95rem/1.5 var(--serif);
   letter-spacing: -0.015em;
