@@ -3,7 +3,7 @@
    display type, mono labels, editorial serif body. Layout language after
    wodniack.dev. Palette after the 2026 Aquilae deck (indigo / cream / gold /
    lime).
-   Type: Anton (display), Instrument Serif (body), JetBrains Mono (labels).
+   Type: Albert Sans (display + body), JetBrains Mono (labels).
    Motion: CSS only, plus IntersectionObserver reveals in js/site.js.
    No third-party scripts, no framework, no build step. */
 
@@ -25,9 +25,9 @@
   --shadow: var(--shell);
   --white: var(--raised);
 
-  --display: "Anton", "Arial Narrow", Impact, sans-serif;
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --mono: "JetBrains Mono", "Courier New", monospace;
+  --display: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
 
   --line: 1px solid var(--gold-line);
   --pad: clamp(0.9rem, 2.2vw, 1.9rem);
@@ -53,8 +53,8 @@ body {
   padding: 0;
   background: transparent;
   color: var(--black);
-  font: 400 0.95rem/1.5 var(--serif);
-  letter-spacing: -0.015em;
+  font: 400 1rem/1.55 var(--serif);
+  letter-spacing: 0;
   overflow-x: hidden;
 }
 
@@ -87,7 +87,7 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 p { margin: 0 0 1em; }
 p:last-child { margin-bottom: 0; }
-h1, h2, h3, h4 { margin: 0; font-weight: 400; }
+h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 ul, ol { margin: 0; padding: 0; }
 
 .site-wrapper {
@@ -265,8 +265,8 @@ ul, ol { margin: 0; padding: 0; }
   justify-content: flex-start;
   gap: 0.15em;
   padding: 0.85rem var(--pad);
-  font: 400 min(4.3vw, 3.9rem)/0.9 var(--display);
-  letter-spacing: -0.045em;
+  font: 800 min(4.3vw, 3.9rem)/1.02 var(--display);
+  letter-spacing: 0.01em;
   text-align: left;
   text-transform: uppercase;
 }
@@ -306,7 +306,7 @@ ul, ol { margin: 0; padding: 0; }
   text-transform: uppercase;
 }
 .hero__meta div:last-child { border-right: 0; }
-.hero__meta strong { display: block; margin-bottom: 0.3rem; font: 400 1.15rem/1 var(--display); letter-spacing: -0.01em; }
+.hero__meta strong { display: block; margin-bottom: 0.3rem; font: 800 1.15rem/1 var(--display); letter-spacing: 0.01em; }
 
 .hero__statement {
   display: grid;
@@ -319,15 +319,15 @@ ul, ol { margin: 0; padding: 0; }
 
 .statement {
   margin: 0;
-  font: 400 clamp(1.4rem, 2.9vw, 2.55rem)/0.95 var(--display);
-  letter-spacing: -0.035em;
+  font: 800 clamp(1.4rem, 2.9vw, 2.55rem)/1.05 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
 .statement em {
   font: italic 400 1em/1 var(--serif);
   text-transform: none;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
 }
 
 .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: flex-end; }
@@ -357,8 +357,8 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 .display {
-  font: 400 clamp(1.75rem, 4vw, 3.4rem)/0.9 var(--display);
-  letter-spacing: -0.042em;
+  font: 800 clamp(1.75rem, 4vw, 3.4rem)/1.02 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   margin: 0;
 }
@@ -426,8 +426,8 @@ a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
 }
 
 .card__name {
-  font: 400 clamp(1.15rem, 1.7vw, 1.75rem)/0.98 var(--display);
-  letter-spacing: -0.02em;
+  font: 800 clamp(1.15rem, 1.7vw, 1.75rem)/1.06 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
@@ -460,8 +460,8 @@ a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
 
 .figure strong {
   display: block;
-  font: 400 clamp(1.9rem, 3.6vw, 3.25rem)/0.9 var(--display);
-  letter-spacing: -0.03em;
+  font: 800 clamp(1.9rem, 3.6vw, 3.25rem)/1.02 var(--display);
+  letter-spacing: 0.01em;
 }
 
 .figure span {
@@ -491,14 +491,14 @@ a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
 .index__row:hover { background: var(--raised); box-shadow: inset 3px 0 var(--lime); }
 
 .index__num { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.1em; }
-.index__name { font: 400 clamp(1.05rem, 1.45vw, 1.35rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: -0.01em; }
+.index__name { font: 800 clamp(1.05rem, 1.45vw, 1.35rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: 0.01em; }
 .index__meta { color: var(--muted); font: 400 0.78rem/1.45 var(--mono); }
 
 /* ---------- Days and slots ---------- */
 
 .days { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--line); border-left: var(--line); }
 .day { padding: 1.15rem 1.25rem; border-right: var(--line); border-bottom: var(--line); }
-.day h3 { font: 400 clamp(1.2rem, 1.9vw, 1.6rem)/0.95 var(--display); text-transform: uppercase; margin-bottom: 1rem; }
+.day h3 { font: 800 clamp(1.2rem, 1.9vw, 1.6rem)/1.05 var(--display); text-transform: uppercase; margin-bottom: 1rem; }
 .slot { padding: 0.85rem 0; border-top: 1px dashed var(--black); font: 400 0.82rem/1.5 var(--mono); }
 .slot time { display: block; margin-bottom: 0.2rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 
@@ -581,8 +581,8 @@ a.btn:hover::after, a.btn:focus-visible::after { transform: translate(0.12rem, -
 .page-hero { padding: clamp(2rem, 5vw, 4.5rem) var(--pad); border-bottom: var(--line); }
 .page-hero .eyebrow { display: block; margin-bottom: 1rem; }
 .page-hero h1 {
-  font: 400 clamp(2.1rem, 6.5vw, 5.5rem)/0.92 var(--display);
-  letter-spacing: -0.04em;
+  font: 800 clamp(2.1rem, 6.5vw, 5.5rem)/1.05 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .page-hero p { max-width: 58ch; margin-top: 1.5rem; font: 400 clamp(0.98rem, 1.1vw, 1.1rem)/1.5 var(--serif); }
@@ -649,7 +649,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--black); out
   margin: 1.75rem 0 0.75rem;
   padding-top: 1rem;
   border-top: var(--line);
-  font: 400 1.2rem/1 var(--display);
+  font: 800 1.2rem/1 var(--display);
   text-transform: uppercase;
 }
 
@@ -683,7 +683,7 @@ summary {
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 0;
-  font: 400 clamp(1.05rem, 1.4vw, 1.3rem)/1.05 var(--display);
+  font: 800 clamp(1.05rem, 1.4vw, 1.3rem)/1.05 var(--display);
   text-transform: uppercase;
   cursor: pointer;
   list-style: none;
@@ -707,8 +707,8 @@ details[open] summary::after { content: "−"; }
 .site-foot { border-top: var(--line); padding: 2.5rem var(--pad) 1.25rem; }
 .site-foot__mark {
   margin: 0;
-  font: 400 clamp(2.25rem, 9vw, 7rem)/0.82 var(--display);
-  letter-spacing: -0.045em;
+  font: 800 clamp(2.25rem, 9vw, 7rem)/0.95 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .site-foot__row {
@@ -946,8 +946,8 @@ html.menu-open .hero__star { animation-play-state: paused; }
   transition: opacity 0.45s ease 0.42s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.42s;
 }
 .menu__brand {
-  font: 400 clamp(1.15rem, 1.8vw, 1.5rem)/1 var(--display);
-  letter-spacing: -0.02em;
+  font: 800 clamp(1.15rem, 1.8vw, 1.5rem)/1 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .menu__brand span { color: var(--lime); }
@@ -1000,7 +1000,7 @@ html.menu-open .hero__star { animation-play-state: paused; }
   display: inline-block;
   padding: 0 0.08em 0.06em;
   color: rgba(255, 244, 218, 0.48);
-  font: 400 clamp(2.3rem, 6.2vw, 6rem)/0.94 var(--display);
+  font: 800 clamp(2.3rem, 6.2vw, 6rem)/1.0 var(--display);
   letter-spacing: 0.005em;
   text-transform: uppercase;
   text-decoration: none;
@@ -1144,8 +1144,8 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   display: flex;
   overflow: hidden;
   padding-block: 0.06em;
-  font: 400 clamp(2.6rem, 13vw, 8.5rem)/0.86 var(--display);
-  letter-spacing: -0.012em;
+  font: 800 clamp(2.6rem, 13vw, 8.5rem)/0.98 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .boot__letter {

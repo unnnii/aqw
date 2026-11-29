@@ -129,8 +129,8 @@ html.hud-js .boot-hud.is-out {
 .boot-hud__word {
   position: relative;
   margin: 0;
-  font: 400 clamp(3.2rem, 14vw, 10.5rem)/0.86 var(--display);
-  letter-spacing: -0.04em;
+  font: 800 clamp(3.2rem, 14vw, 10.5rem)/0.98 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   text-shadow:
     2px 0 rgba(156, 203, 59, 0.55),
@@ -247,7 +247,7 @@ html.hud-js .boot-hud.is-out {
   font: 700 0.8rem/1 var(--mono);
 }
 .ops__name {
-  font: 400 1.05rem/1 var(--display);
+  font: 800 1.05rem/1 var(--display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -346,8 +346,8 @@ html.hud-js .boot-hud.is-out {
 }
 .pane__title {
   margin: 0;
-  font: 400 clamp(1.9rem, 4vw, 3rem)/0.95 var(--display);
-  letter-spacing: -0.03em;
+  font: 800 clamp(1.9rem, 4vw, 3rem)/1.05 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .pane__note {
@@ -425,8 +425,8 @@ html.hud-js .boot-hud.is-out {
   text-transform: uppercase;
 }
 .tile__v {
-  font: 400 clamp(1.9rem, 3.6vw, 2.9rem)/0.95 var(--display);
-  letter-spacing: -0.03em;
+  font: 800 clamp(1.9rem, 3.6vw, 2.9rem)/1.05 var(--display);
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
 .tile__n { color: var(--gold); font: 400 0.6rem/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
@@ -445,9 +445,9 @@ html.hud-js .boot-hud.is-out {
 }
 .tl { display: grid; gap: 0.35rem; justify-items: center; }
 .tl b {
-  font: 400 clamp(0.95rem, 1.6vw, 1.25rem)/1 var(--display);
+  font: 800 clamp(0.95rem, 1.6vw, 1.25rem)/1 var(--display);
   color: var(--muted);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
 }
 .tl span { font: 700 0.5rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .tl i { display: block; width: 100%; height: 4px; background: rgba(255, 244, 218, 0.12); }
@@ -553,7 +553,7 @@ html.hud-js .boot-hud.is-out {
 }
 .row__main { display: grid; gap: 0.15rem; min-width: 0; }
 .row__main b {
-  font: 400 clamp(0.92rem, 1.3vw, 1.05rem)/1.2 var(--display);
+  font: 800 clamp(0.92rem, 1.3vw, 1.05rem)/1.2 var(--display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
@@ -627,7 +627,7 @@ html.hud-js .boot-hud.is-out {
 }
 .match__side { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .match__name {
-  font: 400 clamp(0.9rem, 1.3vw, 1.05rem)/1 var(--display);
+  font: 800 clamp(0.9rem, 1.3vw, 1.05rem)/1 var(--display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -646,7 +646,7 @@ html.hud-js .boot-hud.is-out {
 .stepper b {
   min-width: 2.2rem;
   text-align: center;
-  font: 400 1.15rem/1 var(--display);
+  font: 800 1.15rem/1 var(--display);
   font-variant-numeric: tabular-nums;
   color: var(--lime);
 }
@@ -735,8 +735,8 @@ html.no-motion .tl.is-live i { animation: none; }
 .sheet__bar .kicker { margin: 0 0 0.25rem; }
 .sheet__title {
   margin: 0;
-  font: 400 clamp(1.1rem, 2vw, 1.35rem)/1 var(--display);
-  letter-spacing: -0.01em;
+  font: 800 clamp(1.1rem, 2vw, 1.35rem)/1 var(--display);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .sheet__close {
@@ -885,7 +885,7 @@ html.no-motion .tl.is-live i { animation: none; }
 .board__rank { color: var(--gold); font: 700 0.6rem/1 var(--mono); font-variant-numeric: tabular-nums; }
 .board__main { display: grid; gap: 0.1rem; min-width: 0; }
 .board__name {
-  font: 400 0.95rem/1.15 var(--display);
+  font: 800 0.95rem/1.15 var(--display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
   overflow: hidden;
@@ -896,7 +896,7 @@ html.no-motion .tl.is-live i { animation: none; }
 .board__pts {
   min-width: 2rem;
   color: var(--lime);
-  font: 400 1.05rem/1 var(--display);
+  font: 800 1.05rem/1 var(--display);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
