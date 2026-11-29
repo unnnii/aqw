@@ -4,15 +4,11 @@
    enforcement. Keep it that way until a backend can check the operator. */
 
 var root = document.documentElement;
-var bootEl = document.querySelector("[data-boot-hud]");
 var ops = document.querySelector(".ops");
+root.classList.add("hud-ready");
 var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var firstReveal = true;
 var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#%+";
-
-var seen = false;
-try { seen = sessionStorage.getItem("aquilae.console") === "1"; } catch (e) {}
-var forceBoot = /[?&]boot\b/.test(window.location.search);
 
 /* ---------- Data ---------- */
 
@@ -199,18 +195,42 @@ function renderEvents() {
   }).join("");
 }
 
+var entryQuery = "";
+var entryEvent = "";
+
+function entryMatches(en) {
+  if (entryEvent && en.eventId !== entryEvent) return false;
+  if (!entryQuery) return true;
+  var hay = [en.id, en.batch, en.event].concat(en.answers || []).join(" ").toLowerCase();
+  return hay.indexOf(entryQuery.toLowerCase()) > -1;
+}
+
+function renderEntryFilter() {
+  var sel = document.querySelector("[data-entry-filter]");
+  if (!sel) return;
+  var current = sel.value;
+  sel.innerHTML = '<option value="">All events</option>' + db.events.map(function (ev) {
+    return '<option value="' + esc(ev.id) + '">' + esc(ev.name) + "</option>";
+  }).join("");
+  sel.value = current && findIn(db.events, current) ? current : "";
+  entryEvent = sel.value;
+}
+
 function renderEntries() {
   if (!elEntries) return;
-  elEntries.innerHTML = db.entries.map(function (en) {
-    return '<li class="row" data-status="' + esc(en.status) + '">' +
+  renderEntryFilter();
+  var rows = db.entries.filter(entryMatches);
+  if (!rows.length) {
+    elEntries.innerHTML = '<li class="empty">No entries match that search.</li>';
+    return;
+  }
+  elEntries.innerHTML = rows.map(function (en) {
+    return '<li class="row">' +
       '<span class="row__id">' + esc(en.id) + "</span>" +
       '<span class="row__main"><b>' + esc(en.event) + "</b><small>" +
         esc(en.batch) + " · " + esc(en.submitted) + "</small></span>" +
-      chip(en.status) +
       '<span class="row__act">' +
-        '<button class="hud-btn hud-btn--sm hud-btn--ghost" type="button" data-act="edit-entry" data-id="' + esc(en.id) + '">Edit</button>' +
-        '<button class="hud-btn hud-btn--sm" type="button" data-act="approve-entry" data-id="' + esc(en.id) + '">Approve</button>' +
-        '<button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-act="reject-entry" data-id="' + esc(en.id) + '">Reject</button>' +
+        '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-entry" data-id="' + esc(en.id) + '">Edit</button>' +
       "</span></li>";
   }).join("");
 }
@@ -269,12 +289,11 @@ function renderBoard() {
 
 function updateStats() {
   var live = db.events.filter(function (e) { return e.status === "live"; }).length;
-  var pending = db.entries.filter(function (e) { return e.status === "hold"; }).length;
   var values = {
     entries: db.entries.length,
     live: live,
     teams: db.teams.length,
-    pending: pending
+    users: db.users.length
   };
   Array.prototype.forEach.call(document.querySelectorAll("[data-stat]"), function (el) {
     var k = el.dataset.stat;
@@ -284,16 +303,14 @@ function updateStats() {
   });
   var counts = {
     "[data-event-count]": db.events.length,
+    "[data-entry-count]": db.entries.length,
     "[data-team-count]": db.teams.length,
-    "[data-user-count]": db.users.length,
-    "[data-pending]": pending
+    "[data-user-count]": db.users.length
   };
   Object.keys(counts).forEach(function (sel) {
     var el = document.querySelector(sel);
     if (el) el.textContent = pad(counts[sel]);
   });
-  var note = document.querySelector('[data-stat-note="events"]');
-  if (note) note.textContent = "of " + db.events.length + " routes";
   var meta = document.querySelector("[data-board-meta]");
   if (meta) meta.textContent = db.teams.filter(function (t) { return t.published; }).length + " published";
 }
@@ -478,7 +495,6 @@ function openEntry(en) {
     labels.map(function (f, i) {
       return field(f.label, "a" + i, answers[i] == null ? "" : answers[i], f.type);
     }).join("") +
-    selectField("Status", "status", en.status, [["hold", "Hold"], ["approved", "Approved"], ["rejected", "Rejected"]]) +
     '<p class="sheet__err" data-sheet-err hidden></p>';
 
   openSheet({
@@ -492,14 +508,19 @@ function openEntry(en) {
       });
       if (!next[0]) { showError("The first answer cannot be empty."); return false; }
       var evId = d.get("eventId");
+      var person = trim(next[0]).toLowerCase();
+      var duplicate = db.entries.some(function (other) {
+        return other !== en && other.eventId === evId &&
+          trim((other.answers || [])[0]).toLowerCase() === person;
+      });
+      if (duplicate) { showError("That person is already entered in this event."); return false; }
       var current = findIn(db.events, evId);
       en.eventId = evId;
       en.event = current ? current.name + (current.format ? " — " + current.format : "") : en.event;
       en.answers = next;
-      en.status = d.get("status");
       saveDB();
       renderAll();
-      logLine(en.id + " — form edited · " + en.status, "warn");
+      logLine(en.id + " — form edited", "quiet");
     }
   });
 }
@@ -623,15 +644,6 @@ document.addEventListener("click", function (e) {
   if (act === "remove-event") { remove(db.events, id, (findIn(db.events, id) || {}).name || "event"); return; }
 
   if (act === "edit-entry") { openEntry(findIn(db.entries, id)); return; }
-  if (act === "approve-entry" || act === "reject-entry") {
-    var en = findIn(db.entries, id);
-    if (!en) return;
-    en.status = act === "approve-entry" ? "approved" : "rejected";
-    saveDB();
-    renderAll();
-    logLine(en.id + " " + en.event + " — " + en.status, act === "approve-entry" ? "good" : "warn");
-    return;
-  }
 
   if (act === "new-team") { openTeam(null); return; }
   if (act === "edit-team") { openTeam(findIn(db.teams, id)); return; }
@@ -698,54 +710,10 @@ document.addEventListener("click", function (e) {
   }
 });
 
-/* ---------- Boot sequence ---------- */
+/* ---------- Intro ---------- */
 
-function finishBoot(instant) {
-  if (!bootEl || bootEl.dataset.done === "1") return;
-  bootEl.dataset.done = "1";
-  root.classList.add("hud-ready");
-  if (instant) {
-    bootEl.remove();
-    window.setTimeout(playReveal, 60);
-    return;
-  }
-  window.setTimeout(playReveal, 240);
-  bootEl.classList.add("is-out");
-  window.setTimeout(function () { if (bootEl.parentNode) bootEl.remove(); }, 460);
-}
-
-if (bootEl) {
-  if (reduce || (seen && !forceBoot)) {
-    finishBoot(true);
-  } else {
-    try { sessionStorage.setItem("aquilae.console", "1"); } catch (e) {}
-    var pctEl = bootEl.querySelector("[data-boot-pct]");
-    var stateEl = bootEl.querySelector("[data-boot-state]");
-    var stages = [
-      [0, "Handshake"],
-      [700, "Mounting routes"],
-      [1400, "Syncing entries"],
-      [2000, "Granting operator"]
-    ];
-    var t0 = Date.now();
-    var duration = 2450;
-    (function tick() {
-      var p = Math.min(1, (Date.now() - t0) / duration);
-      if (pctEl) pctEl.textContent = ("00" + Math.round(p * 100)).slice(-3);
-      for (var i = stages.length - 1; i >= 0; i--) {
-        if (p * duration >= stages[i][0] && stateEl) { stateEl.textContent = stages[i][1]; break; }
-      }
-      if (p < 1) requestAnimationFrame(tick);
-    })();
-    window.setTimeout(function () { finishBoot(false); }, duration + 180);
-    bootEl.addEventListener("click", function (e) {
-      if (e.target.closest("[data-boot-skip]")) finishBoot(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") finishBoot(false);
-    });
-  }
-}
+/* The console intro is paused for now: no boot overlay, no session flag. */
+window.setTimeout(playReveal, 60);
 
 /* ---------- Clock ---------- */
 
@@ -910,38 +878,6 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-effect]"), functio
   });
 });
 
-/* ---------- Matches ---------- */
-
-Array.prototype.forEach.call(document.querySelectorAll("[data-match]"), function (match) {
-  var label = match.querySelector(".match__k").textContent;
-  var names = Array.prototype.map.call(match.querySelectorAll(".match__name"), function (n) {
-    return n.textContent;
-  });
-
-  Array.prototype.forEach.call(match.querySelectorAll("[data-step]"), function (btn) {
-    btn.addEventListener("click", function () {
-      var side = btn.closest(".match__side");
-      var out = side && side.querySelector("[data-score]");
-      if (!out) return;
-      var next = (parseInt(out.textContent, 10) || 0) + parseInt(btn.dataset.step, 10);
-      out.textContent = pad(Math.min(99, Math.max(0, next)));
-    });
-  });
-
-  var post = match.querySelector("[data-post]");
-  if (post) {
-    post.addEventListener("click", function () {
-      var scores = Array.prototype.map.call(match.querySelectorAll("[data-score]"), function (s) {
-        return parseInt(s.textContent, 10) || 0;
-      });
-      match.classList.add("is-posted");
-      post.disabled = true;
-      Array.prototype.forEach.call(match.querySelectorAll("[data-step]"), function (b) { b.disabled = true; });
-      logLine(label.split(" · ")[0] + " — " + names[0] + " " + scores[0] + ":" + scores[1] + " " + names[1], "good");
-    });
-  }
-});
-
 /* ---------- Diagnostics ---------- */
 
 var diagEl = document.querySelector("[data-diag]");
@@ -951,7 +887,7 @@ if (diagBtn && diagEl) {
   diagBtn.addEventListener("click", function () {
     var checks = [
       "route table ......... " + db.events.length + " routes / " + db.events.reduce(function (n, e) { return n + e.form.length; }, 0) + " form fields",
-      "entry queue ......... " + db.entries.length + " forms / " + db.entries.filter(function (e) { return e.status === "hold"; }).length + " on hold",
+      "entry queue ......... " + db.entries.length + " forms",
       "teams ............... " + db.teams.length + " squads / " + db.teams.filter(function (t) { return t.published; }).length + " published",
       "accounts ............ " + db.users.length + " users / " + db.users.filter(function (u) { return u.active; }).length + " active",
       "venue clocks ........ Asia/Kolkata +00:00",
@@ -977,5 +913,73 @@ if (purgeBtn) {
   purgeBtn.addEventListener("click", function () {
     try { sessionStorage.removeItem("aquilae.boot"); } catch (e) {}
     logLine("intro cache purged — public pages replay the boot", "warn");
+  });
+}
+
+/* ---------- Log drawer ---------- */
+
+var logToggle = document.querySelector("[data-log-toggle]");
+var logWrap = document.querySelector("[data-log-wrap]");
+if (logToggle && logWrap) {
+  logToggle.addEventListener("click", function () {
+    var open = logWrap.hidden;
+    logWrap.hidden = !open;
+    logToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    logToggle.textContent = open ? "Hide log" : "Show log";
+    if (open) playReveal();
+  });
+}
+
+/* ---------- Entry search ---------- */
+
+var entrySearchEl = document.querySelector("[data-entry-search]");
+if (entrySearchEl) {
+  entrySearchEl.addEventListener("input", function () {
+    entryQuery = this.value.trim();
+    renderEntries();
+  });
+}
+
+var entryFilterEl = document.querySelector("[data-entry-filter]");
+if (entryFilterEl) {
+  entryFilterEl.addEventListener("change", function () {
+    entryEvent = this.value;
+    renderEntries();
+  });
+}
+
+/* ---------- CSV export ---------- */
+
+function csvCell(value) {
+  return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
+}
+
+function formLabels() {
+  var labels = [];
+  db.events.forEach(function (ev) {
+    (ev.form || []).forEach(function (f) {
+      if (labels.indexOf(f.label) < 0) labels.push(f.label);
+    });
+  });
+  return labels;
+}
+
+var csvBtn = document.querySelector("[data-export-entries]");
+if (csvBtn) {
+  csvBtn.addEventListener("click", function () {
+    var head = ["id", "event", "batch", "submitted"].concat(formLabels());
+    var rows = db.entries.map(function (en) {
+      return [en.id, en.event, en.batch, en.submitted].concat(en.answers || []);
+    });
+    var csv = [head].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\n");
+    var url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "aquilae-entries.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    logLine("entries.csv — " + db.entries.length + " rows exported", "good");
   });
 }

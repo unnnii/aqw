@@ -11,37 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261129i">
-<link rel="stylesheet" href="css/admin.css?v=20261129k">
-<script>document.documentElement.classList.add("hud-js");</script>
+<link rel="stylesheet" href="css/admin.css?v=20261129l">
+<script>document.documentElement.classList.add("hud-js", "hud-ready");</script>
 </head>
 <body class="console">
-
-<div class="scan" aria-hidden="true"></div>
-
-<div class="boot-hud" data-boot-hud>
-  <div class="boot-hud__grid" aria-hidden="true"></div>
-  <div class="boot-hud__frame" aria-hidden="true">
-    <i class="corner corner--tl"></i><i class="corner corner--tr"></i>
-    <i class="corner corner--bl"></i><i class="corner corner--br"></i>
-  </div>
-  <div class="boot-hud__core">
-    <p class="boot-hud__kicker">Aquilae // Operations node</p>
-    <h1 class="boot-hud__word" data-glitch>Aquilae</h1>
-    <p class="boot-hud__sub">Sacred Heart College &middot; East campus</p>
-    <div class="boot-hud__bar" aria-hidden="true"><i></i></div>
-    <div class="boot-hud__meta">
-      <span class="boot-hud__pct" data-boot-pct>000</span>
-      <span class="boot-hud__state" data-boot-state>Handshake</span>
-    </div>
-    <ol class="boot-hud__log">
-      <li style="--i:0">link /ops-node <b>ok</b></li>
-      <li style="--i:1">mount /events <b>10 found</b></li>
-      <li style="--i:2">sync /entries <b>34 queued</b></li>
-      <li style="--i:3">auth /operator <b>granted</b></li>
-    </ol>
-    <button class="hud-btn hud-btn--ghost" type="button" data-boot-skip>Skip sequence</button>
-  </div>
-</div>
 
 <main class="ops">
   <header class="ops__bar">
@@ -68,76 +41,18 @@
     <div class="pane__head">
       <div>
         <p class="kicker">Overview</p>
-        <h2 class="pane__title">Week control</h2>
+        <h2 class="pane__title">Week status</h2>
       </div>
-      <p class="pane__note">23—30 Nov &middot; day 07 of 08</p>
+      <p class="pane__note">23—30 Nov 2026</p>
     </div>
 
-    <div class="tiles">
-      <article class="tile">
-        <span class="tile__k">Entries in</span>
-        <strong class="tile__v" data-stat="entries" data-count="entries">00</strong>
-        <span class="tile__n">submitted forms</span>
-      </article>
-      <article class="tile">
-        <span class="tile__k">Events live</span>
-        <strong class="tile__v" data-stat="live">00</strong>
-        <span class="tile__n" data-stat-note="events">of 10 routes</span>
-      </article>
-      <article class="tile">
-        <span class="tile__k">Teams built</span>
-        <strong class="tile__v" data-stat="teams">00</strong>
-        <span class="tile__n">on the scoreboard</span>
-      </article>
-      <article class="tile">
-        <span class="tile__k">Pending review</span>
-        <strong class="tile__v" data-stat="pending">00</strong>
-        <span class="tile__n">forms on hold</span>
-      </article>
-    </div>
-
-    <div class="split">
-      <article class="panel">
-        <h3 class="panel__title">Week timeline</h3>
-        <ol class="timeline">
-          <li class="tl is-done"><b>23</b><span>Mon</span><i></i></li>
-          <li class="tl is-done"><b>24</b><span>Tue</span><i></i></li>
-          <li class="tl is-done"><b>25</b><span>Wed</span><i></i></li>
-          <li class="tl is-done"><b>26</b><span>Thu</span><i></i></li>
-          <li class="tl is-done"><b>27</b><span>Fri</span><i></i></li>
-          <li class="tl is-done"><b>28</b><span>Sat</span><i></i></li>
-          <li class="tl is-live"><b>29</b><span>Sun</span><i></i></li>
-          <li class="tl"><b>30</b><span>Mon</span><i></i></li>
-        </ol>
-      </article>
-
-      <article class="panel">
-        <h3 class="panel__title">Switches</h3>
-        <ul class="switches">
-          <li>
-            <span class="switch__copy"><b>Registration</b><small>All batches can submit</small></span>
-            <button class="switch" type="button" aria-pressed="true" aria-label="Registration" data-switch="Registration"><i></i></button>
-          </li>
-          <li>
-            <span class="switch__copy"><b>Scoreboard feed</b><small>Public standings update</small></span>
-            <button class="switch" type="button" aria-pressed="true" aria-label="Scoreboard feed" data-switch="Scoreboard feed"><i></i></button>
-          </li>
-          <li>
-            <span class="switch__copy"><b>Spot entries</b><small>Walk-ins at the venue</small></span>
-            <button class="switch" type="button" aria-pressed="false" aria-label="Spot entries" data-switch="Spot entries"><i></i></button>
-          </li>
-          <li>
-            <span class="switch__copy"><b>Public results</b><small>Publish before finals</small></span>
-            <button class="switch" type="button" aria-pressed="true" aria-label="Public results" data-switch="Public results"><i></i></button>
-          </li>
-        </ul>
-      </article>
-    </div>
-
-    <article class="panel">
-      <h3 class="panel__title">Event log <span class="panel__meta" data-log-count>04 lines</span></h3>
-      <ol class="log" data-log aria-live="polite"></ol>
-    </article>
+    <p class="hintline">
+      <b data-stat="entries">00</b> entries ·
+      <b data-stat="live">00</b> events live ·
+      <b data-stat="teams">00</b> teams ·
+      <b data-stat="users">00</b> users
+    </p>
+    <p class="hintline">Pick a tab to edit routes, submitted forms, squads or access. Everything saves on this device only.</p>
   </section>
 
   <section class="pane" id="pane-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0" data-pane="events" hidden>
@@ -160,7 +75,11 @@
         <p class="kicker">Entries</p>
         <h2 class="pane__title">Submitted forms</h2>
       </div>
-      <p class="pane__note"><b data-pending>00</b> awaiting review</p>
+      <div class="pane__tools">
+        <label class="fld fld--tool"><span>Search</span><input type="search" placeholder="Name or roll" autocomplete="off" data-entry-search></label>
+        <label class="fld fld--tool"><span>Event</span><select data-entry-filter><option value="">All events</option></select></label>
+        <p class="pane__note"><b data-entry-count>00</b> forms</p>
+      </div>
     </div>
     <ul class="rows" data-entry-list></ul>
   </section>
@@ -200,80 +119,6 @@
     <p class="hintline">Permissions describe what a person may change in this console. They are stored on this device only — a real deployment still needs a server to enforce them.</p>
   </section>
 
-  <section class="pane" id="pane-matches" role="tabpanel" aria-labelledby="tab-matches" tabindex="0" data-pane="matches" hidden>
-    <div class="pane__head">
-      <div>
-        <p class="kicker">Matches</p>
-        <h2 class="pane__title">Live boards</h2>
-      </div>
-      <p class="pane__note">03 awaiting result</p>
-    </div>
-    <div class="matches">
-      <article class="match" data-match>
-        <p class="match__k">Table tennis &middot; R4 &middot; Court 1</p>
-        <div class="match__side">
-          <span class="match__name">Batch 02</span>
-          <span class="stepper">
-            <button type="button" aria-label="Decrease Batch 02" data-step="-1">−</button>
-            <b data-score>11</b>
-            <button type="button" aria-label="Increase Batch 02" data-step="1">+</button>
-          </span>
-        </div>
-        <div class="match__side">
-          <span class="match__name">Batch 07</span>
-          <span class="stepper">
-            <button type="button" aria-label="Decrease Batch 07" data-step="-1">−</button>
-            <b data-score>08</b>
-            <button type="button" aria-label="Increase Batch 07" data-step="1">+</button>
-          </span>
-        </div>
-        <button class="hud-btn hud-btn--sm" type="button" data-post>Post result</button>
-      </article>
-
-      <article class="match" data-match>
-        <p class="match__k">Chess &middot; R3 &middot; Room 301</p>
-        <div class="match__side">
-          <span class="match__name">Batch 05</span>
-          <span class="stepper">
-            <button type="button" aria-label="Decrease Batch 05" data-step="-1">−</button>
-            <b data-score>02</b>
-            <button type="button" aria-label="Increase Batch 05" data-step="1">+</button>
-          </span>
-        </div>
-        <div class="match__side">
-          <span class="match__name">Batch 01</span>
-          <span class="stepper">
-            <button type="button" aria-label="Decrease Batch 01" data-step="-1">−</button>
-            <b data-score>01</b>
-            <button type="button" aria-label="Increase Batch 01" data-step="1">+</button>
-          </span>
-        </div>
-        <button class="hud-btn hud-btn--sm" type="button" data-post>Post result</button>
-      </article>
-
-      <article class="match" data-match>
-        <p class="match__k">Basketball 3x3 &middot; Pool A</p>
-        <div class="match__side">
-          <span class="match__name">Batch 03</span>
-          <span class="stepper">
-            <button type="button" aria-label="Decrease Batch 03" data-step="-1">−</button>
-            <b data-score>14</b>
-            <button type="button" aria-label="Increase Batch 03" data-step="1">+</button>
-          </span>
-        </div>
-        <div class="match__side">
-          <span class="match__name">Batch 08</span>
-          <span class="stepper">
-            <button type="button" aria-label="Decrease Batch 08" data-step="-1">−</button>
-            <b data-score>12</b>
-            <button type="button" aria-label="Increase Batch 08" data-step="1">+</button>
-          </span>
-        </div>
-        <button class="hud-btn hud-btn--sm" type="button" data-post>Post result</button>
-      </article>
-    </div>
-  </section>
-
   <section class="pane" id="pane-system" role="tabpanel" aria-labelledby="tab-system" tabindex="0" data-pane="system" hidden>
     <div class="pane__head">
       <div>
@@ -306,11 +151,22 @@
         <h3 class="panel__title">Maintenance</h3>
         <div class="stack">
           <button class="hud-btn" type="button" data-diagnose>Run diagnostics</button>
+          <button class="hud-btn hud-btn--ghost" type="button" data-export-entries>Download entries CSV</button>
           <button class="hud-btn hud-btn--ghost" type="button" data-purge>Purge intro cache</button>
           <button class="hud-btn hud-btn--quiet" type="button" data-act="reset-data">Reset console data</button>
         </div>
       </article>
     </div>
+
+    <article class="panel">
+      <div class="panel__head">
+        <h3 class="panel__title">Event log</h3>
+        <button class="hud-btn hud-btn--sm hud-btn--ghost" type="button" data-log-toggle aria-expanded="false" aria-controls="console-log">Show log</button>
+      </div>
+      <div id="console-log" data-log-wrap hidden>
+        <ol class="log" data-log aria-live="polite"></ol>
+      </div>
+    </article>
 
     <article class="panel">
       <h3 class="panel__title">Diagnostics output</h3>
@@ -342,6 +198,6 @@
   </div>
 </div>
 
-<script type="module" src="js/admin.js?v=20261129k"></script>
+<script type="module" src="js/admin.js?v=20261129l"></script>
 </body>
 </html>

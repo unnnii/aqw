@@ -906,6 +906,25 @@ html.no-motion .tl.is-live i { animation: none; }
 
 .pane__tools { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.7rem; }
 .split--wide { grid-template-columns: 1.25fr 1fr; }
+
+/* ---------- Simplified console chrome ---------- */
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+.panel__head .panel__title { margin: 0; }
+.pane__tools .fld--tool { min-width: 9.5rem; }
+.fld--tool input,
+.fld--tool select {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.78rem;
+}
+.fld--tool select { -webkit-appearance: auto; appearance: auto; background-image: none; }
+[data-log-wrap][hidden] { display: none; }
 .empty {
   padding: 1.2rem;
   border: 1px dashed var(--hud-line);
