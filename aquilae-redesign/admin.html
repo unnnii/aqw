@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261129i">
-<link rel="stylesheet" href="css/admin.css?v=20261129m">
+<link rel="stylesheet" href="css/admin.css?v=20261129o">
 <script>document.documentElement.classList.add("hud-js", "hud-ready");</script>
 </head>
 <body class="console">
@@ -35,7 +35,7 @@
     </form>
 
     <p class="sheet__err" data-gate-error hidden></p>
-    <p class="hintline">First run asks you to set an operator name and password. The console's data lives in this browser, so this gate keeps casual visitors out — it is not server auth.</p>
+    <p class="hintline">Access is stored in this browser, so the gate keeps casual visitors out — it is not server auth.</p>
   </div>
 </div>
 
@@ -138,6 +138,7 @@
         <ol class="board" data-score-totals></ol>
       </article>
     </div>
+    <p class="hintline">Totals are the only standings in the console, and they rank by the scoreboard's rule: ties share a place. The public scoreboard is still a static page, so nothing here is published yet.</p>
   </section>
 
   <section class="pane" id="pane-teams" role="tabpanel" aria-labelledby="tab-teams" tabindex="0" data-pane="teams" hidden>
@@ -151,13 +152,8 @@
         <button class="hud-btn hud-btn--sm" type="button" data-act="new-team">New team</button>
       </div>
     </div>
-    <div class="split split--wide">
-      <ul class="rows" data-team-list></ul>
-      <article class="panel">
-        <h3 class="panel__title">Scoreboard <span class="panel__meta" data-board-meta>published teams</span></h3>
-        <ol class="board" data-board></ol>
-      </article>
-    </div>
+    <ul class="rows" data-team-list></ul>
+    <p class="hintline">A squad is a roster: name, event and players. Points are never typed here — every point comes from a result on the Scores tab.</p>
   </section>
 
   <section class="pane" id="pane-users" role="tabpanel" aria-labelledby="tab-users" tabindex="0" data-pane="users" hidden>
@@ -254,6 +250,6 @@
   </div>
 </div>
 
-<script type="module" src="js/admin.js?v=20261129m"></script>
+<script type="module" src="js/admin.js?v=20261129o"></script>
 </body>
 </html>

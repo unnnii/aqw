@@ -38,16 +38,16 @@ function seedDB() {
       { id: "e10", code: "10", name: "Basketball 3x3", format: "Group", route: "Team entry", venue: "SH court", status: "open", form: clone(FORM_FIELDS) }
     ],
     entries: [
-      { id: "B04", eventId: "e1", event: "Table Tennis — Singles", batch: "Batch 04", submitted: "25 Nov · 09:41", status: "hold", answers: ["Adhil Rahman", "Batch 04", "B04-112", "98470 11223", "—"] },
-      { id: "B02", eventId: "e3", event: "Carroms — Doubles", batch: "Batch 02", submitted: "26 Nov · 09:12", status: "hold", answers: ["Niya Thomas", "Batch 02", "B02-024", "98470 33445", "Joel Varghese"] },
-      { id: "B07", eventId: "e9", event: "Football 7-a-side", batch: "Batch 07", submitted: "26 Nov · 08:58", status: "hold", answers: ["Sneha K", "Batch 07", "B07-018", "98470 55667", "Batch 07 FC"] },
-      { id: "B09", eventId: "e10", event: "Basketball 3x3", batch: "Batch 09", submitted: "27 Nov · 10:03", status: "hold", answers: ["Rahul M", "Batch 09", "B09-006", "98470 77889", "Batch 09"] },
-      { id: "B03", eventId: "e2", event: "Chess — Knockout", batch: "Batch 03", submitted: "27 Nov · 11:27", status: "hold", answers: ["Anand P", "Batch 03", "B03-031", "98470 99001", "—"] }
+      { id: "B04", eventId: "e1", submitted: "25 Nov · 09:41", answers: ["Adhil Rahman", "Batch 04", "B04-112", "98470 11223", "—"] },
+      { id: "B02", eventId: "e3", submitted: "26 Nov · 09:12", answers: ["Niya Thomas", "Batch 02", "B02-024", "98470 33445", "Joel Varghese"] },
+      { id: "B07", eventId: "e9", submitted: "26 Nov · 08:58", answers: ["Sneha K", "Batch 07", "B07-018", "98470 55667", "Batch 07 FC"] },
+      { id: "B09", eventId: "e10", submitted: "27 Nov · 10:03", answers: ["Rahul M", "Batch 09", "B09-006", "98470 77889", "Batch 09"] },
+      { id: "B03", eventId: "e2", submitted: "27 Nov · 11:27", answers: ["Anand P", "Batch 03", "B03-031", "98470 99001", "—"] }
     ],
     teams: [
-      { id: "T-01", name: "Batch 02 — TT", eventId: "e1", players: ["Adhil R", "Joel V"], points: 11, published: true },
-      { id: "T-02", name: "Batch 07 — FB", eventId: "e9", players: ["Sneha K", "Rahul M", "Anand P"], points: 9, published: true },
-      { id: "T-03", name: "Batch 03 — BB", eventId: "e10", players: ["Niya T", "Arjun S"], points: 14, published: false }
+      { id: "T-01", name: "Batch 02 — TT", eventId: "e1", players: ["Adhil R", "Joel V"] },
+      { id: "T-02", name: "Batch 07 — FB", eventId: "e9", players: ["Sneha K", "Rahul M", "Anand P"] },
+      { id: "T-03", name: "Batch 03 — BB", eventId: "e10", players: ["Niya T", "Arjun S"] }
     ],
     users: [
       { id: "U-01", name: "Adhil Rahman", email: "adhil@shc.edu", role: "Admin", active: true, perms: ["entries", "events", "teams", "scores", "users"] },
@@ -89,6 +89,24 @@ function findIn(list, id) {
 function pad(n) { return n < 10 ? "0" + n : String(n); }
 function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 
+/* An entry stores only its answers and the event id. The event label, the batch
+   and the form that shaped the answers are read from the event, so renaming a
+   route or editing its form can never leave stale copies behind. */
+function eventLabel(ev) {
+  if (!ev) return "Removed event";
+  return ev.name + (ev.format ? " — " + ev.format : "");
+}
+
+function eventForm(id) {
+  var ev = findIn(db.events, id);
+  return ev && ev.form && ev.form.length ? ev.form : clone(FORM_FIELDS);
+}
+
+function entryBatch(en) {
+  var answers = en.answers || [];
+  return answers[1] || en.batch || "—";
+}
+
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -122,10 +140,7 @@ var GROUPS = [
 var STATUS = {
   live: ["chip--live", "Live"],
   open: ["chip--open", "Open"],
-  closed: ["chip--off", "Closed"],
-  hold: ["chip--hold", "Hold"],
-  approved: ["chip--pass", "Approved"],
-  rejected: ["chip--fail", "Rejected"]
+  closed: ["chip--off", "Closed"]
 };
 
 function chip(status) {
@@ -178,7 +193,6 @@ var elEvents = document.querySelector("[data-event-list]");
 var elEntries = document.querySelector("[data-entry-list]");
 var elTeams = document.querySelector("[data-team-list]");
 var elUsers = document.querySelector("[data-user-list]");
-var elBoard = document.querySelector("[data-board]");
 
 function eventName(id, fallback) {
   var ev = findIn(db.events, id);
@@ -200,11 +214,12 @@ function contactLine(user) {
 function renderEvents() {
   if (!elEvents) return;
   elEvents.innerHTML = db.events.map(function (ev) {
+    var entries = countIn(db.entries, "eventId", ev.id);
     return '<li class="row" data-status="' + esc(ev.status) + '">' +
       '<span class="row__id">' + esc(ev.code) + "</span>" +
       '<span class="row__main"><b>' + esc(ev.name) + "</b><small>" +
         esc(ev.format) + " · " + esc(ev.route) + " · " + esc(ev.venue) + " · " +
-        ev.form.length + " fields</small></span>" +
+        ev.form.length + " fields · " + entries + (entries === 1 ? " entry" : " entries") + "</small></span>" +
       chip(ev.status) +
       '<span class="row__act">' +
         '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-event" data-id="' + esc(ev.id) + '">Edit</button>' +
@@ -213,40 +228,50 @@ function renderEvents() {
   }).join("");
 }
 
+function countIn(list, key, value) {
+  return list.filter(function (item) { return item[key] === value; }).length;
+}
+
 var entryQuery = "";
 var entryEvent = "";
 
 function entryMatches(en) {
   if (entryEvent && en.eventId !== entryEvent) return false;
   if (!entryQuery) return true;
-  var hay = [en.id, en.batch, en.event].concat(en.answers || []).join(" ").toLowerCase();
+  var hay = [en.id, entryBatch(en), eventLabel(findIn(db.events, en.eventId))]
+    .concat(en.answers || []).join(" ").toLowerCase();
   return hay.indexOf(entryQuery.toLowerCase()) > -1;
 }
 
-function renderEntryFilter() {
+/* The event filter is rebuilt only when the route list changes, so typing in the
+   search box never resets the open dropdown. */
+function syncEntryFilter() {
   var sel = document.querySelector("[data-entry-filter]");
   if (!sel) return;
-  var current = sel.value;
-  sel.innerHTML = '<option value="">All events</option>' + db.events.map(function (ev) {
-    return '<option value="' + esc(ev.id) + '">' + esc(ev.name) + "</option>";
-  }).join("");
-  sel.value = current && findIn(db.events, current) ? current : "";
-  entryEvent = sel.value;
+  if (entryEvent && !findIn(db.events, entryEvent)) entryEvent = "";
+  var sig = db.events.map(function (ev) { return ev.id + ":" + ev.name; }).join("|");
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig;
+    sel.innerHTML = '<option value="">All events</option>' + db.events.map(function (ev) {
+      return '<option value="' + esc(ev.id) + '">' + esc(ev.name) + "</option>";
+    }).join("");
+  }
+  sel.value = entryEvent;
 }
 
 function renderEntries() {
   if (!elEntries) return;
-  renderEntryFilter();
+  syncEntryFilter();
   var rows = db.entries.filter(entryMatches);
   if (!rows.length) {
-    elEntries.innerHTML = '<li class="empty">No entries match that search.</li>';
+    elEntries.innerHTML = '<li class="empty">' + (db.entries.length ? "No entries match that search." : "No entries yet.") + "</li>";
     return;
   }
   elEntries.innerHTML = rows.map(function (en) {
     return '<li class="row">' +
       '<span class="row__id">' + esc(en.id) + "</span>" +
-      '<span class="row__main"><b>' + esc(en.event) + "</b><small>" +
-        esc(en.batch) + " · " + esc(en.submitted) + "</small></span>" +
+      '<span class="row__main"><b>' + esc(eventLabel(findIn(db.events, en.eventId))) + "</b><small>" +
+        esc(entryBatch(en)) + " · " + esc(en.submitted) + "</small></span>" +
       '<span class="row__act">' +
         '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-entry" data-id="' + esc(en.id) + '">Edit</button>' +
       "</span></li>";
@@ -259,9 +284,8 @@ function renderTeams() {
     return '<li class="row">' +
       '<span class="row__id">' + esc(tm.id) + "</span>" +
       '<span class="row__main"><b>' + esc(tm.name) + "</b><small>" +
-        esc(eventName(tm.eventId)) + " · " + tm.players.length + " players · " +
-        (tm.published ? "published" : "hidden") + "</small></span>" +
-      '<span class="chip chip--open">' + tm.points + " pts</span>" +
+        esc(eventName(tm.eventId)) + " · " + tm.players.length +
+        (tm.players.length === 1 ? " player" : " players") + "</small></span>" +
       '<span class="row__act">' +
         '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-team" data-id="' + esc(tm.id) + '">Edit</button>' +
         '<button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-act="remove-team" data-id="' + esc(tm.id) + '">Remove</button>' +
@@ -283,27 +307,7 @@ function renderUsers() {
   }).join("");
 }
 
-function renderBoard() {
-  if (!elBoard) return;
-  var rows = db.teams.filter(function (t) { return t.published; })
-    .sort(function (a, b) { return b.points - a.points; });
-  if (!rows.length) {
-    elBoard.innerHTML = '<li class="empty">No published teams yet</li>';
-    return;
-  }
-  elBoard.innerHTML = rows.map(function (tm, i) {
-    return "<li>" +
-      '<span class="board__rank">' + pad(i + 1) + "</span>" +
-      '<span class="board__main"><span class="board__name">' + esc(tm.name) + "</span>" +
-        '<span class="board__ev">' + esc(eventName(tm.eventId)) + "</span></span>" +
-      '<span class="stepper">' +
-        '<button type="button" aria-label="Decrease ' + esc(tm.name) + '" data-act="board-dec" data-id="' + esc(tm.id) + '">−</button>' +
-        '<button type="button" aria-label="Increase ' + esc(tm.name) + '" data-act="board-inc" data-id="' + esc(tm.id) + '">+</button>' +
-      "</span>" +
-      '<span class="board__pts">' + tm.points + "</span>" +
-    "</li>";
-  }).join("");
-}
+
 
 /* ---------- Scores ---------- */
 
@@ -313,19 +317,38 @@ var scoreSaveBtn = document.querySelector("[data-score-save]");
 var scoreCancelBtn = document.querySelector("[data-score-cancel]");
 var scoreEditId = null;
 
-function scoreStamp() {
+function kolkata(opts) {
   try {
-    return new Date().toLocaleString("en-GB", {
-      timeZone: "Asia/Kolkata",
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    });
+    return new Date().toLocaleString("en-GB", Object.assign({ timeZone: "Asia/Kolkata" }, opts));
   } catch (e) {
-    return new Date().toISOString().slice(0, 16).replace("T", " ");
+    return "";
   }
+}
+
+function scoreStamp() {
+  return kolkata({ day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) ||
+    new Date().toISOString().slice(0, 16).replace("T", " ");
+}
+
+/* Standings come from the score records alone, using the rule the public board
+   prints: groups ranked by total points, and ties share a rank. */
+function standings() {
+  var sum = {}, results = {};
+  GROUPS.forEach(function (g) { sum[g] = 0; results[g] = 0; });
+  db.scores.forEach(function (s) {
+    if (!(s.group in sum)) { sum[s.group] = 0; results[s.group] = 0; }
+    sum[s.group] += s.points;
+    results[s.group] += 1;
+  });
+  var rows = Object.keys(sum).map(function (g) {
+    return { group: g, points: sum[g], results: results[g] };
+  }).sort(function (a, b) {
+    return b.points - a.points || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group);
+  });
+  rows.forEach(function (row, i) {
+    row.rank = i === 0 || row.points !== rows[i - 1].points ? i + 1 : rows[i - 1].rank;
+  });
+  return rows;
 }
 
 function buildScoreOptions() {
@@ -350,8 +373,6 @@ function buildScoreOptions() {
 function renderScores() {
   var list = document.querySelector("[data-score-list]");
   var totals = document.querySelector("[data-score-totals]");
-  var count = document.querySelector("[data-score-count]");
-  if (count) count.textContent = pad(db.scores.length);
   buildScoreOptions();
 
   if (list) {
@@ -359,7 +380,7 @@ function renderScores() {
       list.innerHTML = '<li class="empty">No scores yet. Add the first result above.</li>';
     } else {
       var rows = db.scores.slice().sort(function (a, b) {
-        return String(b.saved || "").localeCompare(String(a.saved || ""));
+        return (b.at || 0) - (a.at || 0) || String(b.saved || "").localeCompare(String(a.saved || ""));
       });
       list.innerHTML = rows.map(function (s) {
         return '<li class="row">' +
@@ -376,17 +397,14 @@ function renderScores() {
   }
 
   if (totals) {
-    var sum = {};
-    db.scores.forEach(function (s) { sum[s.group] = (sum[s.group] || 0) + s.points; });
-    var ranked = Object.keys(sum).map(function (g) { return { group: g, points: sum[g] }; })
-      .sort(function (a, b) { return b.points - a.points; });
-    totals.innerHTML = ranked.length ? ranked.map(function (t, i) {
-      return "<li>" +
-        '<span class="board__rank">' + pad(i + 1) + "</span>" +
-        '<span class="board__main"><span class="board__name">' + esc(t.group) + "</span></span>" +
+    totals.innerHTML = standings().map(function (t) {
+      return "<li" + (t.results ? "" : ' class="is-zero"') + ">" +
+        '<span class="board__rank">' + pad(t.rank) + "</span>" +
+        '<span class="board__main"><span class="board__name">' + esc(t.group) + "</span>" +
+          '<span class="board__ev">' + (t.results ? t.results + (t.results === 1 ? " result" : " results") : "no results") + "</span></span>" +
         '<span class="board__pts">' + t.points + "</span>" +
       "</li>";
-    }).join("") : '<li class="empty">No totals yet</li>';
+    }).join("");
   }
 }
 
@@ -444,11 +462,12 @@ if (scoreForm) {
         row.points = points;
         row.note = note;
         row.saved = scoreStamp();
+        row.at = Date.now();
       }
       resetScoreForm();
       logLine("score saved — " + group + " · " + points + " pts", "good");
     } else {
-      db.scores.push({ id: uid("S"), group: group, eventId: eventId, points: points, note: note, saved: scoreStamp() });
+      db.scores.push({ id: uid("S"), group: group, eventId: eventId, points: points, note: note, saved: scoreStamp(), at: Date.now() });
       resetScoreForm();
       logLine("score added — " + group + " · " + points + " pts", "good");
     }
@@ -486,8 +505,6 @@ function updateStats() {
     var el = document.querySelector(sel);
     if (el) el.textContent = pad(counts[sel]);
   });
-  var meta = document.querySelector("[data-board-meta]");
-  if (meta) meta.textContent = db.teams.filter(function (t) { return t.published; }).length + " published";
 }
 
 function renderAll() {
@@ -495,8 +512,7 @@ function renderAll() {
   renderEntries();
   renderTeams();
   renderUsers();
-  renderBoard();
-  if (typeof renderScores === "function") renderScores();
+  renderScores();
   updateStats();
 }
 
@@ -658,58 +674,75 @@ function openEvent(ev) {
   });
 }
 
+function answerFields(form, answers) {
+  return form.map(function (f, i) {
+    return field(f.label, "a" + i, answers[i] == null ? "" : answers[i], f.type);
+  }).join("");
+}
+
+function readAnswers() {
+  var next = [];
+  Array.prototype.forEach.call(sheetForm.querySelectorAll('input[name^="a"]'), function (input) {
+    next[parseInt(input.name.slice(1), 10)] = trim(input.value);
+  });
+  return next;
+}
+
+/* The answers belong to the event's form, so changing the route rebuilds the
+   fields: a partner name can never end up filed under “Venue”. */
 function openEntry(en) {
-  var ev = findIn(db.events, en.eventId);
-  var labels = (ev && ev.form.length ? ev.form : clone(FORM_FIELDS));
-  var answers = en.answers || [];
   var body =
     '<label class="fld"><span>Route</span><select name="eventId">' +
       db.events.map(function (e) {
         return '<option value="' + esc(e.id) + '"' + (e.id === en.eventId ? " selected" : "") + ">" + esc(e.name) + "</option>";
       }).join("") +
     "</select></label>" +
-    labels.map(function (f, i) {
-      return field(f.label, "a" + i, answers[i] == null ? "" : answers[i], f.type);
-    }).join("") +
+    '<div class="answer-body" data-answer-body>' + answerFields(eventForm(en.eventId), en.answers || []) + "</div>" +
     '<p class="sheet__err" data-sheet-err hidden></p>';
 
   openSheet({
     kicker: "Submitted form · " + en.id,
-    title: en.event,
+    title: eventLabel(findIn(db.events, en.eventId)),
     body: body,
     onSave: function (d) {
-      var next = [];
-      Array.prototype.forEach.call(sheetForm.querySelectorAll('input[name^="a"]'), function (input) {
-        next[parseInt(input.name.slice(1), 10)] = trim(input.value);
-      });
+      var evId = String(d.get("eventId") || "");
+      var form = eventForm(evId);
+      var next = readAnswers();
+      while (next.length < form.length) next.push("");
+      next.length = form.length;
       if (!next[0]) { showError("The first answer cannot be empty."); return false; }
-      var evId = d.get("eventId");
       var person = trim(next[0]).toLowerCase();
       var duplicate = db.entries.some(function (other) {
         return other !== en && other.eventId === evId &&
           trim((other.answers || [])[0]).toLowerCase() === person;
       });
       if (duplicate) { showError("That person is already entered in this event."); return false; }
-      var current = findIn(db.events, evId);
       en.eventId = evId;
-      en.event = current ? current.name + (current.format ? " — " + current.format : "") : en.event;
       en.answers = next;
       saveDB();
       renderAll();
       logLine(en.id + " — form edited", "quiet");
     }
   });
+
+  var route = sheetForm.querySelector('[name="eventId"]');
+  var answerBody = sheetForm.querySelector("[data-answer-body]");
+  if (route && answerBody) {
+    route.addEventListener("change", function () {
+      answerBody.innerHTML = answerFields(eventForm(route.value), readAnswers());
+      var first = answerBody.querySelector("input");
+      if (first) first.focus({ preventScroll: true });
+    });
+  }
 }
 
 function openTeam(tm) {
   var isNew = !tm;
-  tm = tm || { name: "", eventId: db.events[0].id, players: [""], points: 0, published: false };
+  if (!db.events.length) { window.alert("Add an event before a squad can enter it."); return; }
+  tm = tm || { name: "", eventId: db.events[0].id, players: [""] };
   var body =
     field("Team name", "name", tm.name) +
     selectField("Event", "eventId", tm.eventId, db.events.map(function (e) { return [e.id, e.name]; })) +
-    '<div class="fld__pair">' + field("Points", "points", tm.points, "number", ' min="0" max="999"') +
-      '<div class="fld fld--toggle"><span>Scoreboard</span><label class="check"><input type="checkbox" name="published"' + (tm.published ? " checked" : "") + '> Published</label></div>' +
-    "</div>" +
     '<div class="fld"><span>Players</span>' +
       '<div class="fields" data-player-list>' + tm.players.map(playerRow).join("") + "</div>" +
       '<button class="hud-btn hud-btn--sm hud-btn--ghost" type="button" data-act="add-player">Add player</button>' +
@@ -729,16 +762,10 @@ function openTeam(tm) {
         if (p) players.push(p);
       });
       if (!players.length) { showError("Add at least one player."); return false; }
-      var payload = {
-        name: name,
-        eventId: d.get("eventId"),
-        players: players,
-        points: Math.max(0, parseInt(d.get("points"), 10) || 0),
-        published: !!sheetForm.querySelector('[name="published"]').checked
-      };
+      var payload = { name: name, eventId: String(d.get("eventId") || ""), players: players };
       if (tm.id) {
         Object.assign(tm, payload);
-        logLine(tm.name + " — " + tm.points + " pts · " + (tm.published ? "published" : "hidden"), "good");
+        logLine(tm.name + " — " + tm.players.length + " players", "good");
       } else {
         payload.id = uid("T");
         db.teams.push(payload);
@@ -799,6 +826,31 @@ function trim(v) { return String(v == null ? "" : v).trim(); }
 
 /* ---------- Actions ---------- */
 
+/* Removing a route takes everything that pointed at it, so no entry, result or
+   squad is ever left referring to an event that no longer exists. */
+function removeEvent(id) {
+  var ev = findIn(db.events, id);
+  if (!ev) return;
+  var entries = countIn(db.entries, "eventId", id);
+  var scores = countIn(db.scores, "eventId", id);
+  var teams = countIn(db.teams, "eventId", id);
+  var tail = [];
+  if (entries) tail.push(entries + (entries === 1 ? " entry" : " entries"));
+  if (scores) tail.push(scores + (scores === 1 ? " score" : " scores"));
+  if (teams) tail.push(teams + (teams === 1 ? " squad" : " squads"));
+  var note = tail.length ? "\n\nAlso removed: " + tail.join(", ") + "." : "";
+  if (!window.confirm("Remove " + ev.name + "?" + note + "\n\nThis only changes the console on this device.")) return;
+  db.events.splice(db.events.indexOf(ev), 1);
+  db.entries = db.entries.filter(function (en) { return en.eventId !== id; });
+  db.scores = db.scores.filter(function (s) { return s.eventId !== id; });
+  db.teams = db.teams.filter(function (tm) { return tm.eventId !== id; });
+  if (entryEvent === id) entryEvent = "";
+  resetScoreForm();
+  saveDB();
+  renderAll();
+  logLine(ev.name + " — route removed" + (tail.length ? " with " + tail.join(", ") : ""), "warn");
+}
+
 function remove(list, id, label, type) {
   var item = findIn(list, id);
   if (!item) return;
@@ -817,7 +869,7 @@ document.addEventListener("click", function (e) {
 
   if (act === "new-event") { openEvent(null); return; }
   if (act === "edit-event") { openEvent(findIn(db.events, id)); return; }
-  if (act === "remove-event") { remove(db.events, id, (findIn(db.events, id) || {}).name || "event"); return; }
+  if (act === "remove-event") { removeEvent(id); return; }
 
   if (act === "edit-entry") { openEntry(findIn(db.entries, id)); return; }
 
@@ -838,16 +890,6 @@ document.addEventListener("click", function (e) {
   if (act === "new-team") { openTeam(null); return; }
   if (act === "edit-team") { openTeam(findIn(db.teams, id)); return; }
   if (act === "remove-team") { remove(db.teams, id, (findIn(db.teams, id) || {}).name || "team"); return; }
-  if (act === "board-inc" || act === "board-dec") {
-    var tm = findIn(db.teams, id);
-    if (!tm) return;
-    tm.points = Math.max(0, tm.points + (act === "board-inc" ? 1 : -1));
-    saveDB();
-    renderBoard();
-    renderTeams();
-    logLine(tm.name + " — " + tm.points + " pts", "quiet");
-    return;
-  }
 
   if (act === "new-user") { openUser(null); return; }
   if (act === "edit-user") { openUser(findIn(db.users, id)); return; }
@@ -1075,7 +1117,7 @@ if (diagBtn && diagEl) {
       "route table ......... " + db.events.length + " routes / " + db.events.reduce(function (n, e) { return n + e.form.length; }, 0) + " form fields",
       "entry queue ......... " + db.entries.length + " forms",
       "scores .............. " + db.scores.length + " results",
-      "teams ............... " + db.teams.length + " squads / " + db.teams.filter(function (t) { return t.published; }).length + " published",
+      "teams ............... " + db.teams.length + " squads",
       "accounts ............ " + db.users.length + " users / " + db.users.filter(function (u) { return u.active; }).length + " active",
       "venue clocks ........ Asia/Kolkata +00:00",
       "storage ............. localStorage reachable"
@@ -1154,9 +1196,16 @@ function formLabels() {
 var csvBtn = document.querySelector("[data-export-entries]");
 if (csvBtn) {
   csvBtn.addEventListener("click", function () {
-    var head = ["id", "event", "batch", "submitted"].concat(formLabels());
+    var labels = formLabels();
+    var head = ["id", "event", "batch", "submitted"].concat(labels);
     var rows = db.entries.map(function (en) {
-      return [en.id, en.event, en.batch, en.submitted].concat(en.answers || []);
+      var form = eventForm(en.eventId);
+      var byLabel = {};
+      (en.answers || []).forEach(function (value, i) {
+        if (form[i]) byLabel[form[i].label] = value;
+      });
+      return [en.id, eventLabel(findIn(db.events, en.eventId)), entryBatch(en), en.submitted]
+        .concat(labels.map(function (label) { return byLabel[label] || ""; }));
     });
     var csv = [head].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\n");
     var url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -1202,33 +1251,43 @@ function setSession(on) {
   } catch (e) {}
 }
 
+var MIN_USER = 2;
+var MIN_PASS = 4;
+
 function gateErrorText(msg) {
   if (!gateError) return;
   gateError.textContent = msg || "";
   gateError.hidden = !msg;
 }
 
-function unlock() {
+function openConsole() {
   if (gate) gate.hidden = true;
   if (opsEl) opsEl.hidden = false;
   playReveal();
-  var auth = readAuth();
-  logLine("operator " + (auth ? auth.username : "guest") + " — session open", "good");
 }
 
-function lock() {
-  if (opsEl) opsEl.hidden = true;
-  if (gate) gate.hidden = false;
+/* One place decides which gate form shows, clears the error and puts the caret
+   in the first field. The console is only reachable with an open session. */
+function showGate() {
   var auth = readAuth();
+  if (gate) gate.hidden = false;
+  if (opsEl) opsEl.hidden = true;
   if (gateTitle) gateTitle.textContent = auth ? "Operator sign-in" : "Set up access";
   if (gateLogin) gateLogin.hidden = !auth;
   if (gateSetup) gateSetup.hidden = !!auth;
   gateErrorText("");
+  var form = auth ? gateLogin : gateSetup;
+  var first = form && form.querySelector("input");
+  if (first) window.setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
 }
 
 if (gate) {
-  if (sessionOn()) unlock();
-  else lock();
+  if (sessionOn()) {
+    openConsole();
+    logLine("operator " + (readAuth() || {}).username + " — session resumed", "good");
+  } else {
+    showGate();
+  }
 }
 
 if (gateSetup) {
@@ -1237,36 +1296,38 @@ if (gateSetup) {
     var data = new FormData(gateSetup);
     var user = trim(data.get("username"));
     var pass = String(data.get("password") || "");
-    if (user.length < 2) { gateErrorText("Use at least two characters for the name."); return; }
-    if (pass.length < 4) { gateErrorText("Use at least four characters for the password."); return; }
+    if (user.length < MIN_USER) { gateErrorText("Use at least " + MIN_USER + " characters for the name."); return; }
+    if (pass.length < MIN_PASS) { gateErrorText("Use at least " + MIN_PASS + " characters for the password."); return; }
     if (pass !== String(data.get("confirm") || "")) { gateErrorText("The passwords do not match."); return; }
     writeAuth({ username: user, password: pass });
     setSession(true);
     gateSetup.reset();
-    unlock();
+    openConsole();
+    logLine("operator " + user + " — access created", "good");
   });
 }
 
 if (gateLogin) {
   gateLogin.addEventListener("submit", function (e) {
     e.preventDefault();
-    var data = new FormData(gateLogin);
     var auth = readAuth();
+    var data = new FormData(gateLogin);
     var user = trim(data.get("username"));
     var pass = String(data.get("password") || "");
-    if (!auth || user.toLowerCase() !== String(auth.username).toLowerCase() || pass !== auth.password) {
-      gateErrorText("Wrong username or password.");
-      return;
-    }
+    var match = auth && user.toLowerCase() === String(auth.username).toLowerCase() && pass === auth.password;
+    if (!match) { gateErrorText("Wrong username or password."); return; }
     setSession(true);
     gateLogin.reset();
-    unlock();
+    openConsole();
+    logLine("operator " + auth.username + " — session open", "good");
   });
 }
 
 if (signoutBtn) {
   signoutBtn.addEventListener("click", function () {
     setSession(false);
-    window.location.reload();
+    if (sheet && !sheet.hidden) closeSheet();
+    resetScoreForm();
+    showGate();
   });
 }

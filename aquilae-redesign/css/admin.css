@@ -875,7 +875,7 @@ html.no-motion .tl.is-live i { animation: none; }
 .board { display: grid; margin: 0; padding: 0; list-style: none; }
 .board li {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 0;
@@ -900,7 +900,11 @@ html.no-motion .tl.is-live i { animation: none; }
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-.board .stepper button { width: 1.7rem; height: 1.7rem; font-size: 0.8rem; }
+.board li.is-zero .board__pts { color: var(--muted); font-weight: 600; }
+
+/* Answer fields live in their own block so switching an entry's route can
+   rebuild them without touching the rest of the editor. */
+.answer-body { display: grid; gap: 0.8rem; }
 
 /* ---------- Misc ---------- */
 
@@ -1081,6 +1085,7 @@ html.sheet-open { overflow: hidden; }
   letter-spacing: 0.01em;
 }
 .gate .stack { display: grid; gap: 0.8rem; }
+.gate .stack[hidden] { display: none; }
 .gate .hud-btn { justify-self: start; }
 
 /* ---------- Score form ---------- */
