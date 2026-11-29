@@ -793,34 +793,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   .nav a { padding: 1.1rem 1.25rem; border-bottom: var(--line); }
   .nav a:last-child { border-bottom: 0; }
   .hero { min-height: calc(70svh - 5.5rem); }
-  .hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 244, 218, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 244, 218, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(72% 78% at 50% 46%, #000 20%, transparent 82%);
-  mask-image: radial-gradient(72% 78% at 50% 46%, #000 20%, transparent 82%);
-  animation: grid-pan 46s linear infinite;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 8% 12% 6%;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(52% 58% at 50% 52%, rgba(156, 203, 59, 0.14), transparent 70%);
-  filter: blur(4px);
-  animation: bloom 12s ease-in-out infinite alternate;
-}
-@keyframes grid-pan { to { background-position: 64px 64px, 64px 64px; } }
-@keyframes bloom { from { opacity: 0.55; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
-
-.hero__title { font-size: 12vw; }
+  .hero__title { font-size: 12vw; }
   .hero__meta { grid-template-columns: repeat(2, 1fr); }
   .hero__meta div:nth-child(2) { border-right: 0; }
   .hero__meta div:nth-child(3),
@@ -840,34 +813,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 
 @media (max-width: 620px) {
   :root { --frame: 0.5rem; }
-  .hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 244, 218, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 244, 218, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(72% 78% at 50% 46%, #000 20%, transparent 82%);
-  mask-image: radial-gradient(72% 78% at 50% 46%, #000 20%, transparent 82%);
-  animation: grid-pan 46s linear infinite;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 8% 12% 6%;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(52% 58% at 50% 52%, rgba(156, 203, 59, 0.14), transparent 70%);
-  filter: blur(4px);
-  animation: bloom 12s ease-in-out infinite alternate;
-}
-@keyframes grid-pan { to { background-position: 64px 64px, 64px 64px; } }
-@keyframes bloom { from { opacity: 0.55; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
-
-.hero__title { font-size: 12.5vw; padding: 1rem 0.5rem; }
+  .hero__title { font-size: 12.5vw; padding: 1rem 0.5rem; }
   .hero__meta { grid-template-columns: 1fr; }
   .hero__meta div { border-right: 0; border-top: var(--line); }
   .hero__meta div:first-child { border-top: 0; }
