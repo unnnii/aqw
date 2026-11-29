@@ -2,32 +2,54 @@
    additive scroll reveals. No third-party scripts; everything stays readable
    if this file fails. */
 (function () {
-  var toggle = document.querySelector("[data-nav-toggle]");
-  var links = document.querySelector("[data-nav]");
+  var menu = document.querySelector("[data-menu]");
+  var openBtn = document.querySelector("[data-menu-open]");
+  var closeBtn = document.querySelector("[data-menu-close]");
+  var root = document.documentElement;
 
-  function setNav(open) {
-    if (!toggle || !links) return;
-    links.setAttribute("data-open", String(open));
-    toggle.setAttribute("aria-expanded", String(open));
+  function setMenu(open) {
+    if (!menu || !openBtn) return;
+    menu.setAttribute("data-open", String(open));
+    menu.setAttribute("aria-hidden", String(!open));
+    openBtn.setAttribute("aria-expanded", String(open));
+    root.classList.toggle("menu-open", open);
+    if (open) {
+      menu.removeAttribute("inert");
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    } else {
+      menu.setAttribute("inert", "");
+      openBtn.focus({ preventScroll: true });
+    }
   }
 
-  if (toggle && links) {
-    setNav(false);
-    toggle.addEventListener("click", function () {
-      setNav(links.getAttribute("data-open") !== "true");
-    });
-    links.addEventListener("click", function (event) {
-      if (event.target.closest("a")) setNav(false);
-    });
-    document.addEventListener("click", function (event) {
-      if (links.getAttribute("data-open") !== "true") return;
-      if (event.target.closest(".site-head")) return;
-      setNav(false);
+  if (menu && openBtn) {
+    menu.setAttribute("inert", "");
+    openBtn.addEventListener("click", function () { setMenu(true); });
+    if (closeBtn) closeBtn.addEventListener("click", function () { setMenu(false); });
+    menu.addEventListener("click", function (event) {
+      if (event.target.closest("a")) setMenu(false);
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") setNav(false);
+      if (event.key === "Escape" && menu.getAttribute("data-open") === "true") setMenu(false);
     });
   }
+
+  /* Split menu labels into characters so a hover can lift them in a wave. */
+  Array.prototype.forEach.call(document.querySelectorAll(".menu__label"), function (label) {
+    var text = (label.textContent || "").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    var link = label.closest(".menu__link");
+    if (link) link.setAttribute("aria-label", text);
+    label.setAttribute("aria-hidden", "true");
+    label.textContent = "";
+    for (var i = 0; i < text.length; i++) {
+      var ch = document.createElement("span");
+      ch.className = "menu__ch";
+      ch.style.setProperty("--i", i);
+      ch.textContent = text.charAt(i) === " " ? "\u00a0" : text.charAt(i);
+      label.appendChild(ch);
+    }
+  });
 
   var year = document.querySelector("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());

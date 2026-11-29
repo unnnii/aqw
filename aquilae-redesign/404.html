@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261127h">
+<link rel="stylesheet" href="css/style.css?v=20261127i">
 <script>document.documentElement.className += " js";</script>
 <script>
 (function () {
@@ -50,7 +50,7 @@
   setTimeout(finish, 2050);
 })();
 </script>
-<script type="module" src="js/site.js?v=20261127h"></script>
+<script type="module" src="js/site.js?v=20261127i"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -79,17 +79,46 @@
       <span>23—30 Nov 2026 · Nine sports</span>
       <span>Ten entry routes · One campus</span>
     </div>
-    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="nav" id="site-nav" data-nav>
-      <a href="index.html">Home</a>
-      <a href="competitions.html">Competitions</a>
-      <a href="schedule.html">Schedule</a>
-      <a href="rules.html">Rules</a>
-      <a href="scoreboard.html">Scoreboard</a>
-      <a class="nav__cta" href="register.html">Register</a>
-    </nav>
+    <div class="head-actions">
+      <a class="head-cta" href="register.html">Register</a>
+      <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+        <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
+        <span class="menu-btn__text">Menu</span>
+      </button>
+    </div>
+    <noscript>
+      <nav class="nojs-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="competitions.html">Competitions</a>
+        <a href="schedule.html">Schedule</a>
+        <a href="rules.html">Rules</a>
+        <a href="scoreboard.html">Scoreboard</a>
+        <a href="register.html">Register</a>
+      </nav>
+    </noscript>
   </div>
 </header>
+<div class="menu" id="site-menu" data-menu data-open="false" aria-hidden="true" inert>
+  <div class="menu__bg" aria-hidden="true"></div>
+  <div class="menu__bar">
+    <span class="menu__brand">Aquilae<span>.</span></span>
+    <span class="menu__meta">23—30 Nov 2026 · Sacred Heart College</span>
+    <button class="menu__close" type="button" data-menu-close aria-label="Close menu"><i aria-hidden="true"></i></button>
+  </div>
+  <nav class="menu__nav" aria-label="Main">
+    <a class="menu__link" href="index.html" style="--i:0"><span class="menu__label">Home</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="competitions.html" style="--i:1"><span class="menu__label">Competitions</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="schedule.html" style="--i:2"><span class="menu__label">Schedule</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="rules.html" style="--i:3"><span class="menu__label">Rules</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="scoreboard.html" style="--i:4"><span class="menu__label">Scoreboard</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="register.html" style="--i:5"><span class="menu__label">Register</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+  </nav>
+  <div class="menu__foot">
+    <span><b>23—30</b> November 2026</span>
+    <span>Sacred Heart College · East Campus</span>
+    <span><b>09</b> sports · <b>10</b> routes</span>
+  </div>
+</div>
 
 <main id="main">
   <section class="hero">
