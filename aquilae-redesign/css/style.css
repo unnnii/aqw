@@ -265,6 +265,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 .sep__track b { font-weight: 400; }
 @keyframes sep-scroll { to { transform: translateX(-50%); } }
+.sep.is-paused .sep__track { animation-play-state: paused; }
 
 .sep--invert {
   background: var(--black);
@@ -296,7 +297,6 @@ ul, ol { margin: 0; padding: 0; }
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(72% 78% at 50% 46%, #000 20%, transparent 82%);
   mask-image: radial-gradient(72% 78% at 50% 46%, #000 20%, transparent 82%);
-  animation: grid-pan 46s linear infinite;
 }
 .hero::after {
   content: "";
@@ -305,11 +305,9 @@ ul, ol { margin: 0; padding: 0; }
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(52% 58% at 50% 52%, rgba(156, 203, 59, 0.14), transparent 70%);
-  filter: blur(4px);
   animation: bloom 12s ease-in-out infinite alternate;
 }
-@keyframes grid-pan { to { background-position: 64px 64px, 64px 64px; } }
-@keyframes bloom { from { opacity: 0.55; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes bloom { from { opacity: 0.55; } to { opacity: 1; } }
 
 .hero__title {
   display: flex;
@@ -905,18 +903,21 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   color: var(--ink);
   visibility: hidden;
   opacity: 0;
-  clip-path: circle(0% at calc(100% - 3.5rem) 3rem);
-  transition: clip-path 0.8s var(--ease), opacity 0.4s ease, visibility 0s linear 0.8s;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
 }
-.menu { outline: 0; overflow: hidden; }
+.menu { outline: 0; overflow: hidden; contain: layout paint; }
 .menu[data-open="true"] {
   visibility: visible;
   opacity: 1;
-  clip-path: circle(150% at calc(100% - 3.5rem) 3rem);
-  transition: clip-path 0.8s var(--ease), opacity 0.2s ease, visibility 0s;
+  transition: opacity 0.22s ease, visibility 0s;
 }
 html.menu-open,
 html.menu-open body { overflow: hidden; }
+html.menu-open body::before,
+html.menu-open .sep__track,
+html.menu-open .hero::before,
+html.menu-open .hero::after,
+html.menu-open .hero__star { animation-play-state: paused; }
 
 .menu__bg {
   position: absolute;
@@ -924,7 +925,6 @@ html.menu-open body { overflow: hidden; }
   z-index: -1;
   pointer-events: none;
   background: url("../img/menu-contour.svg") center / cover no-repeat;
-  animation: topo-drift 52s ease-in-out infinite alternate;
 }
 .menu__bg::after {
   content: "";
@@ -935,11 +935,6 @@ html.menu-open body { overflow: hidden; }
     radial-gradient(60% 50% at 8% 4%, rgba(186, 52, 160, 0.3), transparent 66%),
     radial-gradient(54% 44% at 94% 96%, rgba(255, 140, 60, 0.27), transparent 66%);
 }
-@keyframes topo-drift {
-  from { transform: scale(1.01) translate3d(-1%, -1.4%, 0) rotate(-0.8deg); }
-  to { transform: scale(1.08) translate3d(1.2%, 1.4%, 0) rotate(1.2deg); }
-}
-
 .menu__bar {
   display: flex;
   align-items: center;
@@ -947,6 +942,22 @@ html.menu-open body { overflow: hidden; }
   gap: 1rem;
   position: relative;
   z-index: 1;
+}
+.menu__bar,
+.menu__foot {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease);
+}
+.menu[data-open="true"] .menu__bar {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease 0.05s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s;
+}
+.menu[data-open="true"] .menu__foot {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease 0.42s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.42s;
 }
 .menu__brand {
   font: 400 clamp(1.15rem, 1.8vw, 1.5rem)/1 var(--display);
@@ -1087,9 +1098,8 @@ html.menu-open body { overflow: hidden; }
   .menu-btn__text { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu { clip-path: none; transition-delay: 0s !important; }
-  .menu__link { opacity: 1; transform: none; }
-  .menu__bg { animation: none; }
+  .menu { transition-delay: 0s !important; }
+  .menu__link, .menu__bar, .menu__foot { opacity: 1; transform: none; }
   .menu__ch, .menu__scrawl path { transition: none; }
 }
 

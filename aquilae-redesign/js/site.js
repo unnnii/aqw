@@ -102,7 +102,8 @@
     window.setInterval(tickClock, 1000);
   }
 
-  /* Ticker strips: repeat the run so the strip can scroll without a seam. */
+  /* Ticker strips: enough repeats to cover the strip twice, sized so the
+     scroll speed stays constant and the animated layer stays small. */
   Array.prototype.forEach.call(document.querySelectorAll(".sep"), function (sep) {
     if (sep.hasAttribute("data-marquee")) return;
     var seed = sep.querySelector("span");
@@ -111,13 +112,25 @@
     if (!text) return;
     var track = document.createElement("div");
     track.className = "sep__track";
-    for (var i = 0; i < 16; i++) {
-      var part = document.createElement("b");
-      part.textContent = text;
-      track.appendChild(part);
-    }
+    var part = document.createElement("b");
+    part.textContent = text;
+    track.appendChild(part);
     sep.replaceChild(track, seed);
     sep.setAttribute("data-marquee", "");
+
+    var unit = part.getBoundingClientRect().width + 32;
+    var copies = Math.max(4, Math.ceil((sep.clientWidth * 2) / unit) + 1);
+    if (copies % 2) copies += 1;
+    for (var i = 1; i < copies; i++) track.appendChild(part.cloneNode(true));
+    track.style.animationDuration = Math.round((unit * copies) / 2 / 55) + "s";
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          sep.classList.toggle("is-paused", !entry.isIntersecting);
+        });
+      }, { rootMargin: "120px 0px" }).observe(sep);
+    }
   });
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
