@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261129i">
+<link rel="stylesheet" href="css/style.css?v=20261129s">
 <script>document.documentElement.className += " js";</script>
 <script>
 (function () {
@@ -51,8 +51,8 @@
 })();
 </script>
 <script type="module" src="js/site.js?v=20261129d"></script>
-<script src="js/config.js?v=20261127l"></script>
-<script type="module" src="js/register.js?v=20261127l"></script>
+<script src="js/config.js?v=20261129s"></script>
+<script type="module" src="js/register.js?v=20261129s"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -117,69 +117,50 @@
 </div>
 
 <main id="main">
-  <section class="page-hero">
-    <span class="eyebrow">Register</span>
-    <h1>One captain.<br>One list.</h1>
-    <p>One event per player row. Spot events are filled at the venue, not here.</p>
+  <section class="page-hero page-hero--slim">
+    <h1>Enter one event</h1>
+    <p>Batch and team events take entries here. Spot events are filled at the venue.</p>
   </section>
 
   <section class="section">
-    <div class="notice" style="margin-bottom:1.5rem">
-      <p><strong>Demo form.</strong> Nothing is sent or stored. Connect a form endpoint before taking real entries.</p>
-    </div>
-
-    <div class="form-grid">
-      <div class="form-aside">
-        <h2 class="display display--sm">How this works</h2>
-        <div class="prose" style="margin-top:1.5rem">
-          <p><strong>Batch.</strong> One captain lists players for individual events. Each player row carries its own event.</p>
-          <p><strong>Team.</strong> One captain lists the playing squad. The captain is the contact, not an automatic player.</p>
-          <p><strong>Spot.</strong> Arm wrestling, penalty shootout and throw in are not available here. Enter at the venue.</p>
-        </div>
+    <form id="entry-form" class="entry">
+      <div class="entry__field">
+        <label for="entry-event">Event</label>
+        <select id="entry-event" name="event" required></select>
       </div>
 
-      <form id="entry-form" class="form-card" data-reveal>
-        <div class="choice" role="group" aria-label="Entry type">
-          <button type="button" data-mode="batch" aria-pressed="true">Batch entry</button>
-          <button type="button" data-mode="team" aria-pressed="false">Team entry</button>
-        </div>
+      <div class="entry__field">
+        <label for="entry-player">Full name</label>
+        <input id="entry-player" name="player" autocomplete="name" required>
+      </div>
 
-        <div class="field">
-          <label for="entry-event">Event</label>
-          <select id="entry-event" name="event" required></select>
-          <span class="hint" id="route-hint">Batch entry lets one captain list several players.</span>
-        </div>
+      <div class="entry__field">
+        <label for="entry-batch">Class &amp; batch</label>
+        <input id="entry-batch" name="batch" placeholder="B.Com BA, Batch 05" required>
+      </div>
 
-        <div class="field"><label for="captain-name">Captain name</label><input id="captain-name" name="captain" autocomplete="name" required></div>
-        <div class="field"><label for="captain-roll">Captain roll number</label><input id="captain-roll" name="captain_roll" required></div>
-        <div class="field"><label for="captain-class">Class or group</label><input id="captain-class" name="captain_class" required></div>
-        <div class="field">
-          <label for="captain-year">Year</label>
-          <select id="captain-year" name="captain_year" required><option value="">Select</option><option>1st year</option><option>2nd year</option><option>3rd year</option></select>
-        </div>
-        <div class="field"><label for="captain-phone">Contact number</label><input id="captain-phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="entry__field">
+        <label for="entry-roll">Roll number</label>
+        <input id="entry-roll" name="roll" required>
+      </div>
 
-        <h3>Players <span data-participant-count>1</span></h3>
-        <div id="participants"></div>
-        <p><button class="btn btn--ghost btn--sm" type="button" data-add-participant>Add another player</button></p>
+      <div class="entry__field">
+        <label for="entry-phone">Phone</label>
+        <input id="entry-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+      </div>
 
-        <div class="field">
-          <label for="agree-rules"><input id="agree-rules" name="agree_rules" type="checkbox" required> I have read the rules and guidelines</label>
-          <span class="hint"><a href="rules.html">Open the rulebook</a></span>
-        </div>
+      <div class="entry__field">
+        <label for="entry-partner">Partner or team <span class="entry__optional">optional</span></label>
+        <input id="entry-partner" name="partner">
+      </div>
 
-        <div class="form-actions">
-          <button class="btn" type="submit">Preview entry</button>
-          <a class="btn btn--ghost" href="rules.html">Read rules</a>
-        </div>
+      <div class="entry__actions">
+        <button class="btn" type="submit">Check entry</button>
+        <p class="entry__note">Nothing is sent from here yet — entries are not connected. <a href="rules.html">Read the rules</a>.</p>
+      </div>
 
-        <div id="entry-confirmation" class="confirmation" hidden>
-          <h3>Preview only</h3>
-          <p id="entry-summary"></p>
-          <p>No entry has been saved. This form is a placeholder until a form endpoint is connected.</p>
-        </div>
-      </form>
-    </div>
+      <p class="entry__result" id="entry-result" role="status" hidden></p>
+    </form>
   </section>
 </main>
 

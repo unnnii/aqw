@@ -589,14 +589,6 @@ a.btn:hover::after, a.btn:focus-visible::after { transform: translate(0.12rem, -
 
 /* ---------- Forms ---------- */
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr;
-  border: var(--line);
-}
-.form-aside { padding: var(--pad); border-right: var(--line); }
-.form-card { padding: var(--pad); }
-
 .field { margin-bottom: 1.1rem; }
 .field label,
 .field > span.label {
@@ -621,42 +613,7 @@ input, select, textarea {
 input[type="checkbox"] { width: auto; margin-right: 0.5rem; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--black); outline-offset: 2px; }
 
-.choice { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1.25rem; border: var(--line); }
-.choice button {
-  padding: 0.9rem 1rem;
-  border: 0;
-  background: transparent;
-  color: var(--black);
-  font: 700 0.7rem/1 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.choice button + button { border-left: var(--line); }
-.choice button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
-
-.participant {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 1rem;
-  padding: 1rem;
-  margin-bottom: 0.75rem;
-  border: 1px solid var(--black);
-}
-.participant .field:last-child { display: flex; align-items: end; justify-content: space-between; gap: 0.5rem; }
-
-.form-card h3 {
-  margin: 1.75rem 0 0.75rem;
-  padding-top: 1rem;
-  border-top: var(--line);
-  font: 800 1.2rem/1 var(--display);
-  text-transform: uppercase;
-}
-
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
-
-.confirmation { margin-top: 1.25rem; padding: 1.25rem; border: var(--line); background: var(--raised); }
-.confirmation h3 { margin: 0 0 0.5rem; padding: 0; border: 0; }
 
 /* ---------- Rules ---------- */
 
@@ -775,8 +732,6 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   .hero__statement { grid-template-columns: 1fr; }
   .section__head { grid-template-columns: 1fr; gap: 1rem; }
   .grid--3, .grid--4, .figure-row, .days { grid-template-columns: repeat(2, 1fr); }
-  .form-grid { grid-template-columns: 1fr; }
-  .form-aside { border-right: 0; border-bottom: var(--line); }
   .index__row { grid-template-columns: 2rem 1fr auto; }
   .index__row .index__meta + .index__meta { display: none; }
   .meta-grid { grid-template-columns: repeat(2, 1fr); }
@@ -798,7 +753,6 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   .index__row { grid-template-columns: 2rem 1fr; }
   .index__row .index__meta { display: none; }
   .index__row .card__tag { grid-column: 2; justify-self: start; }
-  .participant { grid-template-columns: 1fr; }
   .meta-grid { grid-template-columns: 1fr; }
   .meta-grid div { border-right: 0; border-top: var(--line); }
   .meta-grid div:first-child { border-top: 0; }
@@ -1214,3 +1168,54 @@ html.is-booting, html.is-booting body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html.js .boot { display: none; }
 }
+
+/* ---------- Register ---------- */
+
+/* A form page, not a landing page: the headline shrinks to the size of its
+   job and the fields keep a tight, even rhythm. */
+.page-hero--slim { padding: clamp(1.5rem, 3vw, 2.5rem) var(--pad); }
+.page-hero--slim h1 { font-size: clamp(1.75rem, 3.6vw, 2.9rem); }
+.page-hero--slim p { margin-top: 0.7rem; }
+/* The floating header sits over the page on phones; the slim hero still has to
+   start below it. */
+@media (max-width: 620px) {
+  .page-hero--slim { padding-top: 4.6rem; padding-bottom: 1.4rem; }
+}
+
+/* One column, one action, no aside. Labels sit in the body face at reading
+   size; the event select and the single button are the only emphasis. */
+.entry { display: grid; gap: 0.9rem; max-width: 34rem; margin: 0; }
+.entry__field { display: grid; gap: 0.3rem; }
+.entry__field label { font: 500 0.95rem/1.4 var(--serif); color: var(--ink); }
+.entry__optional { color: var(--muted); font-weight: 400; }
+.entry__field input,
+.entry__field select {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  font: 400 1rem/1.4 var(--serif);
+}
+.entry__field input::placeholder { color: var(--muted); opacity: 1; }
+.entry__field input:focus-visible,
+.entry__field select:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.25rem;
+  margin-top: 0.3rem;
+}
+.entry__note {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--muted);
+  font: 400 0.85rem/1.5 var(--serif);
+}
+.entry__note a { color: var(--ink); text-decoration: underline; }
+.entry__result {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: var(--line);
+  color: var(--ink);
+  font: 400 0.95rem/1.55 var(--serif);
+}
+.entry__result[hidden] { display: none; }
