@@ -264,8 +264,8 @@ ul, ol { margin: 0; padding: 0; }
   align-items: flex-end;
   justify-content: flex-start;
   gap: 0.15em;
-  padding: 1rem var(--pad) 0.85rem;
-  font: 400 min(8.5vw, 6.5rem)/0.85 var(--display);
+  padding: 0.85rem var(--pad);
+  font: 400 min(4.3vw, 3.9rem)/0.9 var(--display);
   letter-spacing: -0.045em;
   text-align: left;
   text-transform: uppercase;
@@ -793,7 +793,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 
 @media (max-width: 620px) {
   /* Phones: the wordmark sits under the floating controls, still hard left. */
-  .hero__title { font-size: 12.5vw; padding: 4.6rem 0.5rem 0.85rem; }
+  .hero__title { font-size: 8.5vw; padding: 4.6rem 0.5rem 0.85rem; }
   .page-hero { padding-top: 4.6rem; }
   .hero__meta { grid-template-columns: 1fr; }
   .hero__meta div { border-right: 0; border-top: var(--line); }
