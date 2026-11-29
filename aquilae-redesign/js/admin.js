@@ -4,6 +4,7 @@
 
 var root = document.documentElement;
 var bootEl = document.querySelector("[data-boot-hud]");
+var ops = document.querySelector(".ops");
 var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 var seen = false;
@@ -18,8 +19,10 @@ function finishBoot(instant) {
   root.classList.add("hud-ready");
   if (instant) {
     bootEl.remove();
+    window.setTimeout(playReveal, 60);
     return;
   }
+  window.setTimeout(playReveal, 240);
   bootEl.classList.add("is-out");
   window.setTimeout(function () { if (bootEl.parentNode) bootEl.remove(); }, 460);
 }
@@ -129,14 +132,114 @@ function selectTab(name, moveFocus) {
 }
 
 tabs.forEach(function (tab, i) {
-  tab.addEventListener("click", function () { selectTab(tab.dataset.tab); });
+  tab.addEventListener("click", function () { selectTab(tab.dataset.tab); playReveal(); });
   tab.addEventListener("keydown", function (e) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
     selectTab(next.dataset.tab, true);
+    playReveal();
   });
 });
+
+/* ---------- Reveal sequence ---------- */
+
+var firstReveal = true;
+var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#%+";
+
+function setDelay(el, ms) { el.style.setProperty("--d", ms + "ms"); }
+
+function buildTimeline(pane) {
+  var start = 640;
+
+  Array.prototype.forEach.call(document.querySelectorAll(".ops__bar > *"), function (el, i) {
+    setDelay(el, i * 70);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".ops__tab"), function (el, i) {
+    setDelay(el, 200 + i * 55);
+  });
+  Array.prototype.forEach.call(pane.querySelectorAll(".pane__head > *"), function (el, i) {
+    setDelay(el, 460 + i * 80);
+  });
+
+  var tiles = Array.prototype.slice.call(pane.querySelectorAll(".tile"));
+  tiles.forEach(function (el, i) { setDelay(el, start + i * 95); });
+  var afterTiles = start + tiles.length * 95 + 40;
+
+  Array.prototype.forEach.call(pane.querySelectorAll(".panel, .rows, .matches"), function (el, i) {
+    setDelay(el, afterTiles + i * 90);
+  });
+  Array.prototype.forEach.call(pane.querySelectorAll(".switches > li"), function (el, i) {
+    setDelay(el, afterTiles + 140 + i * 85);
+  });
+  Array.prototype.forEach.call(pane.querySelectorAll(".timeline > .tl"), function (el, i) {
+    setDelay(el, start + 160 + i * 55);
+  });
+  Array.prototype.forEach.call(pane.querySelectorAll(".row"), function (el, i) {
+    setDelay(el, start + 120 + Math.min(i, 8) * 55);
+  });
+  Array.prototype.forEach.call(pane.querySelectorAll(".match"), function (el, i) {
+    setDelay(el, start + i * 110);
+  });
+  Array.prototype.forEach.call(pane.querySelectorAll(".log > li"), function (el, i) {
+    setDelay(el, afterTiles + 200 + i * 70);
+  });
+
+  var foot = document.querySelector(".ops__foot");
+  if (foot) setDelay(foot, afterTiles + 280);
+}
+
+function scrambleTitle(el) {
+  if (!el || reduce) return;
+  var final = el.dataset.text || el.textContent;
+  el.dataset.text = final;
+  var chars = final.split("");
+  var started = performance.now();
+  var run = 460;
+  function frame(now) {
+    var p = Math.min(1, (now - started) / run);
+    var out = "";
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === " ") { out += " "; continue; }
+      out += p * chars.length > i * 1.6 ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    }
+    el.textContent = out;
+    if (p < 1) requestAnimationFrame(frame); else el.textContent = final;
+  }
+  requestAnimationFrame(frame);
+}
+
+function countTiles(pane) {
+  Array.prototype.forEach.call(pane.querySelectorAll(".tile__v"), function (el, i) {
+    if (!el.dataset.value) el.dataset.value = el.textContent.trim();
+    var target = parseInt(el.dataset.value, 10);
+    if (isNaN(target) || reduce) return;
+    var startAt = performance.now() + 700 + i * 95;
+    function frame(now) {
+      var p = Math.min(1, Math.max(0, (now - startAt) / 520));
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = ("0" + Math.round(target * eased)).slice(-2);
+      if (p < 1) requestAnimationFrame(frame); else el.textContent = el.dataset.value;
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+function playReveal() {
+  if (!ops) return;
+  var pane = document.querySelector(".pane:not([hidden])");
+  if (!pane) return;
+  buildTimeline(pane);
+  ops.classList.remove("is-live");
+  if (!firstReveal) ops.classList.remove("is-chrome");
+  void ops.offsetWidth;
+  ops.classList.add("is-live");
+  if (firstReveal) ops.classList.add("is-chrome");
+  firstReveal = false;
+  scrambleTitle(pane.querySelector(".pane__title"));
+  countTiles(pane);
+}
 
 /* ---------- Switches ---------- */
 

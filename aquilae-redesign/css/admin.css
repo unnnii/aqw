@@ -689,6 +689,58 @@ html.no-motion .boot-hud__word,
 html.no-motion .ops__status i,
 html.no-motion .tl.is-live i { animation: none; }
 
+/* ---------- Reveal sequence ---------- */
+/* Panels assemble in order after the boot: chrome drops, tabs rise, tiles
+   swing up out of the floor, panels slide in, rows flash as they land. */
+
+@keyframes hud-drop {
+  from { opacity: 0; translate: 0 -14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes hud-pop {
+  from { opacity: 0; transform: perspective(700px) rotateX(9deg) translateY(22px); }
+  to { opacity: 1; transform: perspective(700px) rotateX(0deg) translateY(0); }
+}
+@keyframes hud-slide {
+  from { opacity: 0; translate: -22px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes hud-fade {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes row-flash {
+  0% { opacity: 0; transform: translateX(-14px); background-color: rgba(156, 203, 59, 0.15); box-shadow: inset 3px 0 var(--lime); }
+  70% { background-color: rgba(156, 203, 59, 0.04); box-shadow: inset 3px 0 rgba(156, 203, 59, 0.45); }
+  100% { opacity: 1; transform: none; background-color: transparent; box-shadow: inset 3px 0 rgba(156, 203, 59, 0); }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.ops.is-chrome.is-live .ops__bar > * { animation: hud-drop 520ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-chrome.is-live .ops__tab { animation: hud-fade 420ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .pane__head > * { animation: hud-slide 520ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .tile { animation: hud-pop 640ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .panel,
+.ops.is-live .rows,
+.ops.is-live .matches { animation: hud-slide 560ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .switches > li { animation: hud-fade 460ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .timeline > .tl { animation: hud-fade 420ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .timeline > .tl i {
+  transform-origin: 0 50%;
+  animation: bar-grow 640ms var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+.ops.is-live .timeline > .tl.is-live i {
+  animation: bar-grow 640ms var(--ease) both, bar-pulse 2.2s ease-in-out 1.1s infinite;
+}
+.ops.is-live .row { animation: row-flash 540ms var(--ease) backwards; animation-delay: var(--d, 0ms); }
+.ops.is-live .match { animation: hud-pop 540ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .log > li { animation: hud-fade 380ms var(--ease) both; animation-delay: var(--d, 0ms); }
+.ops.is-live .ops__foot { animation: hud-fade 520ms var(--ease) both; animation-delay: var(--d, 0ms); }
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
@@ -729,6 +781,8 @@ html.no-motion .tl.is-live i { animation: none; }
   .boot-hud__word,
   .ops__status i,
   .tl.is-live i { animation: none !important; }
+  .ops.is-live * { animation: none !important; }
+  .ops.is-live .row { opacity: 1; transform: none; background-color: transparent; }
   .boot-hud__log li,
   .boot-hud__bar i { animation-duration: 0.01ms; animation-delay: 0ms; }
   * { transition-duration: 0.01ms !important; }
