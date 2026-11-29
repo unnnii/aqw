@@ -15,7 +15,7 @@
     root.classList.toggle("menu-open", open);
     if (open) {
       menu.removeAttribute("inert");
-      if (closeBtn) closeBtn.focus({ preventScroll: true });
+      menu.focus({ preventScroll: true });
     } else {
       menu.setAttribute("inert", "");
       openBtn.focus({ preventScroll: true });
@@ -30,7 +30,20 @@
       if (event.target.closest("a")) setMenu(false);
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && menu.getAttribute("data-open") === "true") setMenu(false);
+      if (menu.getAttribute("data-open") !== "true") return;
+      if (event.key === "Escape") { setMenu(false); return; }
+      if (event.key !== "Tab") return;
+      var focusable = menu.querySelectorAll('a[href], button:not([disabled])');
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === menu)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   }
 
