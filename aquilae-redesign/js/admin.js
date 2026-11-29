@@ -54,7 +54,8 @@ function seedDB() {
       { id: "U-02", name: "Niya Thomas", email: "niya@shc.edu", role: "Coordinator", active: true, perms: ["entries", "events", "teams"] },
       { id: "U-03", name: "Joel Varghese", email: "joel@shc.edu", role: "Scorer", active: true, perms: ["scores"] },
       { id: "U-04", name: "Sneha K", email: "sneha@shc.edu", role: "Desk", active: false, perms: ["entries"] }
-    ]
+    ],
+    scores: []
   };
 }
 
@@ -65,7 +66,10 @@ function loadDB() {
     var raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
-      if (parsed && parsed.events && parsed.entries && parsed.teams && parsed.users) return parsed;
+      if (parsed && parsed.events && parsed.entries && parsed.teams && parsed.users) {
+        parsed.scores = parsed.scores || [];
+        return parsed;
+      }
     }
   } catch (e) {}
   return seedDB();
@@ -100,6 +104,20 @@ var PERMS = [
 ];
 
 var ROLES = ["Admin", "Coordinator", "Scorer", "Desk"];
+
+var GROUPS = [
+  "BA, MA Eng & B.Sc Eco",
+  "BBA IM & BSW",
+  "B.Com CA & MSW",
+  "BBA BA & LSM",
+  "B.Com BA",
+  "B.Com FA & M.Sc EVS",
+  "B.Com Tax A & M.Com",
+  "B.Com Tax B",
+  "B.Sc & M.Sc Psy",
+  "B.Sc CA, B.Com TT & GT",
+  "BCA + M.Sc AI"
+];
 
 var STATUS = {
   live: ["chip--live", "Live"],
@@ -287,11 +305,167 @@ function renderBoard() {
   }).join("");
 }
 
+/* ---------- Scores ---------- */
+
+var scoreForm = document.querySelector("[data-score-form]");
+var scoreError = document.querySelector("[data-score-error]");
+var scoreSaveBtn = document.querySelector("[data-score-save]");
+var scoreCancelBtn = document.querySelector("[data-score-cancel]");
+var scoreEditId = null;
+
+function scoreStamp() {
+  try {
+    return new Date().toLocaleString("en-GB", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    });
+  } catch (e) {
+    return new Date().toISOString().slice(0, 16).replace("T", " ");
+  }
+}
+
+function buildScoreOptions() {
+  var groups = document.querySelector("[data-score-group]");
+  var events = document.querySelector("[data-score-event]");
+  if (groups) {
+    var chosenGroup = groups.value;
+    groups.innerHTML = '<option value="">Pick a group</option>' + GROUPS.map(function (g) {
+      return '<option value="' + esc(g) + '">' + esc(g) + "</option>";
+    }).join("");
+    groups.value = chosenGroup;
+  }
+  if (events) {
+    var chosenEvent = events.value;
+    events.innerHTML = '<option value="">Pick an event</option>' + db.events.map(function (ev) {
+      return '<option value="' + esc(ev.id) + '">' + esc(ev.name) + "</option>";
+    }).join("");
+    events.value = chosenEvent && findIn(db.events, chosenEvent) ? chosenEvent : "";
+  }
+}
+
+function renderScores() {
+  var list = document.querySelector("[data-score-list]");
+  var totals = document.querySelector("[data-score-totals]");
+  var count = document.querySelector("[data-score-count]");
+  if (count) count.textContent = pad(db.scores.length);
+  buildScoreOptions();
+
+  if (list) {
+    if (!db.scores.length) {
+      list.innerHTML = '<li class="empty">No scores yet. Add the first result above.</li>';
+    } else {
+      var rows = db.scores.slice().sort(function (a, b) {
+        return String(b.saved || "").localeCompare(String(a.saved || ""));
+      });
+      list.innerHTML = rows.map(function (s) {
+        return '<li class="row">' +
+          '<span class="row__main"><b>' + esc(s.group) + "</b><small>" +
+            esc(eventName(s.eventId)) + (s.note ? " · " + esc(s.note) : "") + " · " + esc(s.saved || "") +
+          "</small></span>" +
+          '<span class="chip chip--open">' + s.points + " pts</span>" +
+          '<span class="row__act">' +
+            '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-score" data-id="' + esc(s.id) + '">Edit</button>' +
+            '<button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-act="remove-score" data-id="' + esc(s.id) + '">Remove</button>' +
+          "</span></li>";
+      }).join("");
+    }
+  }
+
+  if (totals) {
+    var sum = {};
+    db.scores.forEach(function (s) { sum[s.group] = (sum[s.group] || 0) + s.points; });
+    var ranked = Object.keys(sum).map(function (g) { return { group: g, points: sum[g] }; })
+      .sort(function (a, b) { return b.points - a.points; });
+    totals.innerHTML = ranked.length ? ranked.map(function (t, i) {
+      return "<li>" +
+        '<span class="board__rank">' + pad(i + 1) + "</span>" +
+        '<span class="board__main"><span class="board__name">' + esc(t.group) + "</span></span>" +
+        '<span class="board__pts">' + t.points + "</span>" +
+      "</li>";
+    }).join("") : '<li class="empty">No totals yet</li>';
+  }
+}
+
+function resetScoreForm() {
+  scoreEditId = null;
+  if (scoreForm) scoreForm.reset();
+  if (scoreSaveBtn) scoreSaveBtn.textContent = "Add score";
+  if (scoreCancelBtn) scoreCancelBtn.hidden = true;
+  if (scoreError) { scoreError.hidden = true; scoreError.textContent = ""; }
+}
+
+function showScoreError(msg) {
+  if (!scoreError) return;
+  scoreError.textContent = msg;
+  scoreError.hidden = false;
+}
+
+function startScoreEdit(row) {
+  if (!scoreForm || !row) return;
+  scoreEditId = row.id;
+  scoreForm.elements.group.value = row.group;
+  scoreForm.elements.eventId.value = row.eventId;
+  scoreForm.elements.points.value = row.points;
+  scoreForm.elements.note.value = row.note || "";
+  if (scoreSaveBtn) scoreSaveBtn.textContent = "Save changes";
+  if (scoreCancelBtn) scoreCancelBtn.hidden = false;
+  if (scoreError) { scoreError.hidden = true; scoreError.textContent = ""; }
+  scoreForm.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+}
+
+if (scoreForm) {
+  scoreForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (scoreError) scoreError.hidden = true;
+    var el = scoreForm.elements;
+    var group = String(el.group.value || "");
+    var eventId = String(el.eventId.value || "");
+    var raw = String(el.points.value || "").trim();
+    var points = Number(raw);
+    var note = trim(el.note.value);
+    if (!group) { showScoreError("Pick a group."); return; }
+    if (!eventId) { showScoreError("Pick an event."); return; }
+    if (!raw || !isFinite(points) || Math.round(points) !== points) { showScoreError("Points must be a whole number."); return; }
+    if (points < -1000 || points > 1000) { showScoreError("Points must be between -1000 and 1000."); return; }
+    var duplicate = db.scores.some(function (s) {
+      return s.id !== scoreEditId && s.group === group && s.eventId === eventId;
+    });
+    if (duplicate) { showScoreError("That group already has a score for this event."); return; }
+
+    if (scoreEditId) {
+      var row = findIn(db.scores, scoreEditId);
+      if (row) {
+        row.group = group;
+        row.eventId = eventId;
+        row.points = points;
+        row.note = note;
+        row.saved = scoreStamp();
+      }
+      resetScoreForm();
+      logLine("score saved — " + group + " · " + points + " pts", "good");
+    } else {
+      db.scores.push({ id: uid("S"), group: group, eventId: eventId, points: points, note: note, saved: scoreStamp() });
+      resetScoreForm();
+      logLine("score added — " + group + " · " + points + " pts", "good");
+    }
+    saveDB();
+    renderScores();
+    updateStats();
+  });
+}
+
+if (scoreCancelBtn) scoreCancelBtn.addEventListener("click", resetScoreForm);
+
 function updateStats() {
   var live = db.events.filter(function (e) { return e.status === "live"; }).length;
   var values = {
     entries: db.entries.length,
     live: live,
+    scores: db.scores.length,
     teams: db.teams.length,
     users: db.users.length
   };
@@ -304,6 +478,7 @@ function updateStats() {
   var counts = {
     "[data-event-count]": db.events.length,
     "[data-entry-count]": db.entries.length,
+    "[data-score-count]": db.scores.length,
     "[data-team-count]": db.teams.length,
     "[data-user-count]": db.users.length
   };
@@ -321,6 +496,7 @@ function renderAll() {
   renderTeams();
   renderUsers();
   renderBoard();
+  if (typeof renderScores === "function") renderScores();
   updateStats();
 }
 
@@ -645,6 +821,20 @@ document.addEventListener("click", function (e) {
 
   if (act === "edit-entry") { openEntry(findIn(db.entries, id)); return; }
 
+  if (act === "edit-score") { startScoreEdit(findIn(db.scores, id)); return; }
+  if (act === "remove-score") {
+    var sc = findIn(db.scores, id);
+    if (!sc) return;
+    if (!window.confirm("Remove " + sc.group + " · " + eventName(sc.eventId) + "?\n\nThis only changes the console on this device.")) return;
+    db.scores.splice(db.scores.indexOf(sc), 1);
+    if (scoreEditId === sc.id) resetScoreForm();
+    saveDB();
+    renderScores();
+    updateStats();
+    logLine("score removed — " + sc.group, "warn");
+    return;
+  }
+
   if (act === "new-team") { openTeam(null); return; }
   if (act === "edit-team") { openTeam(findIn(db.teams, id)); return; }
   if (act === "remove-team") { remove(db.teams, id, (findIn(db.teams, id) || {}).name || "team"); return; }
@@ -710,10 +900,6 @@ document.addEventListener("click", function (e) {
   }
 });
 
-/* ---------- Intro ---------- */
-
-/* The console intro is paused for now: no boot overlay, no session flag. */
-window.setTimeout(playReveal, 60);
 
 /* ---------- Clock ---------- */
 
@@ -888,6 +1074,7 @@ if (diagBtn && diagEl) {
     var checks = [
       "route table ......... " + db.events.length + " routes / " + db.events.reduce(function (n, e) { return n + e.form.length; }, 0) + " form fields",
       "entry queue ......... " + db.entries.length + " forms",
+      "scores .............. " + db.scores.length + " results",
       "teams ............... " + db.teams.length + " squads / " + db.teams.filter(function (t) { return t.published; }).length + " published",
       "accounts ............ " + db.users.length + " users / " + db.users.filter(function (u) { return u.active; }).length + " active",
       "venue clocks ........ Asia/Kolkata +00:00",
@@ -981,5 +1168,105 @@ if (csvBtn) {
     a.remove();
     URL.revokeObjectURL(url);
     logLine("entries.csv — " + db.entries.length + " rows exported", "good");
+  });
+}
+
+/* ---------- Operator gate ---------- */
+
+var AUTH_KEY = "aquilae.console.auth.v1";
+var SESSION_KEY = "aquilae.console.session";
+var gate = document.querySelector("[data-gate]");
+var gateTitle = document.querySelector("[data-gate-title]");
+var gateLogin = document.querySelector("[data-gate-login]");
+var gateSetup = document.querySelector("[data-gate-setup]");
+var gateError = document.querySelector("[data-gate-error]");
+var opsEl = document.querySelector("[data-ops]");
+var signoutBtn = document.querySelector("[data-signout]");
+
+function readAuth() {
+  try { return JSON.parse(localStorage.getItem(AUTH_KEY)); } catch (e) { return null; }
+}
+
+function writeAuth(value) {
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify(value)); } catch (e) {}
+}
+
+function sessionOn() {
+  try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch (e) { return false; }
+}
+
+function setSession(on) {
+  try {
+    if (on) sessionStorage.setItem(SESSION_KEY, "1");
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch (e) {}
+}
+
+function gateErrorText(msg) {
+  if (!gateError) return;
+  gateError.textContent = msg || "";
+  gateError.hidden = !msg;
+}
+
+function unlock() {
+  if (gate) gate.hidden = true;
+  if (opsEl) opsEl.hidden = false;
+  playReveal();
+  var auth = readAuth();
+  logLine("operator " + (auth ? auth.username : "guest") + " — session open", "good");
+}
+
+function lock() {
+  if (opsEl) opsEl.hidden = true;
+  if (gate) gate.hidden = false;
+  var auth = readAuth();
+  if (gateTitle) gateTitle.textContent = auth ? "Operator sign-in" : "Set up access";
+  if (gateLogin) gateLogin.hidden = !auth;
+  if (gateSetup) gateSetup.hidden = !!auth;
+  gateErrorText("");
+}
+
+if (gate) {
+  if (sessionOn()) unlock();
+  else lock();
+}
+
+if (gateSetup) {
+  gateSetup.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = new FormData(gateSetup);
+    var user = trim(data.get("username"));
+    var pass = String(data.get("password") || "");
+    if (user.length < 2) { gateErrorText("Use at least two characters for the name."); return; }
+    if (pass.length < 4) { gateErrorText("Use at least four characters for the password."); return; }
+    if (pass !== String(data.get("confirm") || "")) { gateErrorText("The passwords do not match."); return; }
+    writeAuth({ username: user, password: pass });
+    setSession(true);
+    gateSetup.reset();
+    unlock();
+  });
+}
+
+if (gateLogin) {
+  gateLogin.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = new FormData(gateLogin);
+    var auth = readAuth();
+    var user = trim(data.get("username"));
+    var pass = String(data.get("password") || "");
+    if (!auth || user.toLowerCase() !== String(auth.username).toLowerCase() || pass !== auth.password) {
+      gateErrorText("Wrong username or password.");
+      return;
+    }
+    setSession(true);
+    gateLogin.reset();
+    unlock();
+  });
+}
+
+if (signoutBtn) {
+  signoutBtn.addEventListener("click", function () {
+    setSession(false);
+    window.location.reload();
   });
 }

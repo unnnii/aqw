@@ -1059,3 +1059,38 @@ html.sheet-open { overflow: hidden; }
   .boot-hud__bar i { animation-duration: 0.01ms; animation-delay: 0ms; }
   * { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Operator gate ---------- */
+
+.ops[hidden] { display: none; }
+.gate {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 8vh 1.2rem;
+}
+.gate[hidden] { display: none; }
+.gate__card {
+  width: min(24rem, 100%);
+  display: grid;
+  gap: 1rem;
+}
+.gate__title {
+  margin: 0;
+  font: 800 clamp(1.7rem, 7vw, 2.4rem)/1.04 var(--display);
+  letter-spacing: 0.01em;
+}
+.gate .stack { display: grid; gap: 0.8rem; }
+.gate .hud-btn { justify-self: start; }
+
+/* ---------- Score form ---------- */
+
+.score-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+}
+.score-form .fld { flex: 1 1 9rem; }
+.score-form__actions { display: flex; gap: 0.5rem; }

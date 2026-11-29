@@ -11,12 +11,35 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261129i">
-<link rel="stylesheet" href="css/admin.css?v=20261129l">
+<link rel="stylesheet" href="css/admin.css?v=20261129m">
 <script>document.documentElement.classList.add("hud-js", "hud-ready");</script>
 </head>
 <body class="console">
 
-<main class="ops">
+<div class="gate" data-gate hidden>
+  <div class="gate__card">
+    <p class="kicker">Aquilae console</p>
+    <h1 class="gate__title" data-gate-title>Operator sign-in</h1>
+
+    <form class="stack" data-gate-login novalidate hidden>
+      <label class="fld"><span>Username</span><input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="fld"><span>Password</span><input type="password" name="password" autocomplete="current-password"></label>
+      <button class="hud-btn" type="submit">Sign in</button>
+    </form>
+
+    <form class="stack" data-gate-setup novalidate hidden>
+      <label class="fld"><span>Username</span><input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="fld"><span>Password</span><input type="password" name="password" autocomplete="new-password"></label>
+      <label class="fld"><span>Confirm password</span><input type="password" name="confirm" autocomplete="new-password"></label>
+      <button class="hud-btn" type="submit">Set access</button>
+    </form>
+
+    <p class="sheet__err" data-gate-error hidden></p>
+    <p class="hintline">First run asks you to set an operator name and password. The console's data lives in this browser, so this gate keeps casual visitors out — it is not server auth.</p>
+  </div>
+</div>
+
+<main class="ops" data-ops hidden>
   <header class="ops__bar">
     <div class="ops__brand">
       <span class="ops__mark" aria-hidden="true">A</span>
@@ -25,6 +48,7 @@
     </div>
     <p class="ops__status"><i aria-hidden="true"></i><span>Node live</span></p>
     <p class="ops__clock"><b data-clock>--:--:--</b><span>IST</span></p>
+    <button class="hud-btn hud-btn--ghost hud-btn--sm" type="button" data-signout>Sign out</button>
     <a class="hud-btn hud-btn--ghost hud-btn--sm" href="index.html">Exit</a>
   </header>
 
@@ -32,9 +56,10 @@
     <button class="ops__tab" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true" tabindex="0" data-tab="overview">01 Overview</button>
     <button class="ops__tab" role="tab" id="tab-events" aria-controls="pane-events" aria-selected="false" tabindex="-1" data-tab="events">02 Events</button>
     <button class="ops__tab" role="tab" id="tab-entries" aria-controls="pane-entries" aria-selected="false" tabindex="-1" data-tab="entries">03 Entries</button>
-    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">04 Teams</button>
-    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">05 Users</button>
-    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">06 System</button>
+    <button class="ops__tab" role="tab" id="tab-scores" aria-controls="pane-scores" aria-selected="false" tabindex="-1" data-tab="scores">04 Scores</button>
+    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">05 Teams</button>
+    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">06 Users</button>
+    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">07 System</button>
   </nav>
 
   <section class="pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" data-pane="overview">
@@ -49,6 +74,7 @@
     <p class="hintline">
       <b data-stat="entries">00</b> entries ·
       <b data-stat="live">00</b> events live ·
+      <b data-stat="scores">00</b> scores ·
       <b data-stat="teams">00</b> teams ·
       <b data-stat="users">00</b> users
     </p>
@@ -82,6 +108,36 @@
       </div>
     </div>
     <ul class="rows" data-entry-list></ul>
+  </section>
+
+  <section class="pane" id="pane-scores" role="tabpanel" aria-labelledby="tab-scores" tabindex="0" data-pane="scores" hidden>
+    <div class="pane__head">
+      <div>
+        <p class="kicker">Scores</p>
+        <h2 class="pane__title">Results</h2>
+      </div>
+      <p class="pane__note"><b data-score-count>00</b> results</p>
+    </div>
+
+    <form class="score-form" data-score-form novalidate>
+      <label class="fld"><span>Group</span><select name="group" data-score-group></select></label>
+      <label class="fld"><span>Event</span><select name="eventId" data-score-event></select></label>
+      <label class="fld"><span>Points</span><input type="number" name="points" min="-1000" max="1000" step="1" inputmode="numeric" placeholder="e.g. 50"></label>
+      <label class="fld"><span>Note</span><input type="text" name="note" maxlength="160" placeholder="optional"></label>
+      <div class="score-form__actions">
+        <button class="hud-btn hud-btn--sm" type="submit" data-score-save>Add score</button>
+        <button class="hud-btn hud-btn--sm hud-btn--ghost" type="button" data-score-cancel hidden>Cancel</button>
+      </div>
+    </form>
+    <p class="sheet__err" data-score-error hidden></p>
+
+    <div class="split split--wide">
+      <ul class="rows" data-score-list></ul>
+      <article class="panel">
+        <h3 class="panel__title">Group totals <span class="panel__meta">sum of results</span></h3>
+        <ol class="board" data-score-totals></ol>
+      </article>
+    </div>
   </section>
 
   <section class="pane" id="pane-teams" role="tabpanel" aria-labelledby="tab-teams" tabindex="0" data-pane="teams" hidden>
@@ -198,6 +254,6 @@
   </div>
 </div>
 
-<script type="module" src="js/admin.js?v=20261129l"></script>
+<script type="module" src="js/admin.js?v=20261129m"></script>
 </body>
 </html>
