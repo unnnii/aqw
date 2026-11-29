@@ -1,5 +1,6 @@
-/* Aquilae site behaviour: bottom pill nav, footer year, additive scroll reveals.
-   No third-party scripts. Everything stays readable if this file fails. */
+/* Aquilae site behaviour: nav, footer year, live status, ticker strips and
+   additive scroll reveals. No third-party scripts; everything stays readable
+   if this file fails. */
 (function () {
   var toggle = document.querySelector("[data-nav-toggle]");
   var links = document.querySelector("[data-nav]");
@@ -30,6 +31,59 @@
 
   var year = document.querySelector("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* Live line in the console: clock in IST and where we are in the week. */
+  var consoleEl = document.querySelector(".console");
+  if (consoleEl && !consoleEl.querySelector(".console__live")) {
+    var live = document.createElement("span");
+    live.className = "console__live";
+    live.innerHTML = '<i aria-hidden="true"></i><b data-clock>--:--:--</b> IST \u00b7 <span data-day>\u2014</span>';
+    consoleEl.appendChild(live);
+    var clockEl = live.querySelector("[data-clock]");
+    var dayEl = live.querySelector("[data-day]");
+    var DAY = 86400000;
+    var startUTC = Date.UTC(2026, 10, 23);
+    var endUTC = Date.UTC(2026, 10, 30);
+
+    var tickClock = function () {
+      var now = new Date();
+      try {
+        clockEl.textContent = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false });
+      } catch (e) {
+        clockEl.textContent = now.toTimeString().slice(0, 8);
+      }
+      var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      var label;
+      if (today >= startUTC && today <= endUTC) {
+        label = "DAY " + ("0" + (Math.round((today - startUTC) / DAY) + 1)).slice(-2) + " / 08";
+      } else if (today < startUTC) {
+        label = "T\u2212" + ("0" + Math.ceil((startUTC - today) / DAY)).slice(-2) + " DAYS";
+      } else {
+        label = "2026 ARCHIVE";
+      }
+      dayEl.textContent = label;
+    };
+    tickClock();
+    window.setInterval(tickClock, 1000);
+  }
+
+  /* Ticker strips: repeat the run so the strip can scroll without a seam. */
+  Array.prototype.forEach.call(document.querySelectorAll(".sep"), function (sep) {
+    if (sep.hasAttribute("data-marquee")) return;
+    var seed = sep.querySelector("span");
+    if (!seed) return;
+    var text = seed.textContent.replace(/\s+/g, " ").trim();
+    if (!text) return;
+    var track = document.createElement("div");
+    track.className = "sep__track";
+    for (var i = 0; i < 16; i++) {
+      var part = document.createElement("b");
+      part.textContent = text;
+      track.appendChild(part);
+    }
+    sep.replaceChild(track, seed);
+    sep.setAttribute("data-marquee", "");
+  });
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce || !("IntersectionObserver" in window)) return;

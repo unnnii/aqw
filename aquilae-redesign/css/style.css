@@ -43,7 +43,7 @@
 *::after { box-sizing: border-box; }
 
 html {
-  background: var(--shell);
+  background: var(--paper);
   scroll-behavior: smooth;
   scroll-padding-top: 1rem;
   -webkit-text-size-adjust: 100%;
@@ -52,14 +52,37 @@ html {
 body {
   margin: 0;
   padding: var(--frame);
-  background: var(--shell);
+  background: var(--paper);
   color: var(--black);
-  font: 400 1rem/1.48 var(--serif);
+  font: 400 0.95rem/1.5 var(--serif);
   letter-spacing: -0.015em;
   overflow-x: hidden;
 }
 
-::selection { background: var(--black); color: var(--red); }
+::selection { background: var(--lime); color: var(--lime-ink); }
+
+/* Fixed colour field: magenta, blue, orange and violet drifting behind the
+   grid. Surfaces that must stay legible (tables, mobile nav, cream bands)
+   keep their own background. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 42% at 10% 0%, rgba(186, 52, 160, 0.62), transparent 66%),
+    radial-gradient(50% 36% at 92% 4%, rgba(0, 132, 214, 0.52), transparent 68%),
+    radial-gradient(64% 40% at 50% 104%, rgba(255, 140, 60, 0.5), transparent 64%),
+    radial-gradient(40% 32% at 84% 62%, rgba(132, 52, 178, 0.46), transparent 72%),
+    radial-gradient(36% 26% at 18% 78%, rgba(163, 40, 145, 0.35), transparent 74%),
+    var(--paper);
+  animation: glow-drift 34s ease-in-out infinite alternate;
+}
+@keyframes glow-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
+  to { transform: translate3d(1.5%, 1.5%, 0) scale(1.06); }
+}
 
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
@@ -69,7 +92,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 ul, ol { margin: 0; padding: 0; }
 
 .site-wrapper {
-  background: var(--red);
+  background: transparent;
   min-height: calc(100svh - var(--frame) * 2);
   border: var(--line);
   overflow: clip;
@@ -110,8 +133,8 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 .brand a {
-  font: 400 2rem/0.9 var(--display);
-  letter-spacing: -0.03em;
+  font: 400 1.5rem/0.9 var(--display);
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   text-decoration: none;
 }
@@ -119,6 +142,7 @@ ul, ol { margin: 0; padding: 0; }
 .brand__dot { color: var(--lime); }
 
 .console {
+  color: var(--muted);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -170,6 +194,30 @@ ul, ol { margin: 0; padding: 0; }
   cursor: pointer;
 }
 
+/* ---------- Live status ---------- */
+.console__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.1rem;
+  color: var(--ink);
+}
+.console__live i {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 0 rgba(156, 203, 59, 0.55);
+  animation: live-pulse 2.6s ease-out infinite;
+}
+.console__live b { font-weight: 400; font-variant-numeric: tabular-nums; color: var(--lime); }
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(156, 203, 59, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(156, 203, 59, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(156, 203, 59, 0); }
+}
+
 /* ---------- Separator strip ---------- */
 
 .sep {
@@ -204,6 +252,17 @@ ul, ol { margin: 0; padding: 0; }
   overflow: hidden;
   text-overflow: clip;
 }
+.sep[data-marquee]::before,
+.sep[data-marquee]::after { display: none; }
+.sep__track {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2rem;
+  width: max-content;
+  animation: sep-scroll 80s linear infinite;
+}
+.sep__track b { font-weight: 400; }
+@keyframes sep-scroll { to { transform: translateX(-50%); } }
 
 .sep--invert {
   background: var(--black);
@@ -218,7 +277,7 @@ ul, ol { margin: 0; padding: 0; }
 .hero {
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - 7.25rem);
+  min-height: calc(86svh - 7.25rem);
 }
 
 .hero__title {
@@ -228,7 +287,7 @@ ul, ol { margin: 0; padding: 0; }
   justify-content: center;
   gap: 0.15em;
   padding: 1.5rem;
-  font: 400 min(16vw, 19rem)/0.82 var(--display);
+  font: 400 min(10.5vw, 11rem)/0.86 var(--display);
   letter-spacing: -0.035em;
   text-align: center;
   text-transform: uppercase;
@@ -258,7 +317,7 @@ ul, ol { margin: 0; padding: 0; }
   text-transform: uppercase;
 }
 .hero__meta div:last-child { border-right: 0; }
-.hero__meta strong { display: block; font: 400 2rem/1 var(--display); letter-spacing: -0.02em; }
+.hero__meta strong { display: block; font: 400 1.35rem/1 var(--display); letter-spacing: -0.02em; }
 
 .hero__statement {
   display: grid;
@@ -271,7 +330,7 @@ ul, ol { margin: 0; padding: 0; }
 
 .statement {
   margin: 0;
-  font: 400 clamp(2rem, 4.6vw, 4.5rem)/0.95 var(--display);
+  font: 400 clamp(1.5rem, 3.2vw, 2.75rem)/1 var(--display);
   letter-spacing: -0.03em;
   text-transform: uppercase;
 }
@@ -308,23 +367,24 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 .eyebrow {
+  color: var(--gold);
   font: 700 0.7rem/1.4 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .display {
-  font: 400 clamp(2.5rem, 6.5vw, 6.5rem)/0.9 var(--display);
+  font: 400 clamp(1.9rem, 4.2vw, 3.75rem)/0.95 var(--display);
   letter-spacing: -0.03em;
   text-transform: uppercase;
   margin: 0;
 }
 
-.display--sm { font-size: clamp(2rem, 4vw, 3.5rem); }
+.display--sm { font-size: clamp(1.5rem, 2.8vw, 2.25rem); }
 
 .lead {
   max-width: 48ch;
-  font: 400 clamp(1.15rem, 1.6vw, 1.5rem)/1.45 var(--serif);
+  font: 400 clamp(1rem, 1.15vw, 1.15rem)/1.5 var(--serif);
 }
 
 .prose { max-width: 62ch; }
@@ -348,6 +408,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -360,23 +421,36 @@ ul, ol { margin: 0; padding: 0; }
   color: inherit;
   transition: background 0.3s var(--ease), color 0.3s var(--ease);
 }
-a.card:hover { background: var(--black); color: var(--red); }
+a.card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--ease);
+}
+a.card:hover, a.card:focus-visible { background: var(--black); color: var(--red); }
+a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
 
 .card__num {
+  color: var(--lime);
   font: 700 0.7rem/1.4 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .card__name {
-  font: 400 clamp(1.6rem, 2.6vw, 2.75rem)/0.92 var(--display);
+  font: 400 clamp(1.15rem, 1.7vw, 1.75rem)/0.98 var(--display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
-.card__meta { font: 400 0.8rem/1.5 var(--mono); }
+.card__meta { color: var(--muted); font: 400 0.8rem/1.5 var(--mono); }
 
 .card__tag {
+  color: var(--gold);
   align-self: flex-start;
   padding: 0.35rem 0.6rem;
   border: var(--line);
@@ -402,7 +476,7 @@ a.card:hover { background: var(--black); color: var(--red); }
 
 .figure strong {
   display: block;
-  font: 400 clamp(3rem, 6vw, 6rem)/0.85 var(--display);
+  font: 400 clamp(1.9rem, 3.6vw, 3.25rem)/0.9 var(--display);
   letter-spacing: -0.03em;
 }
 
@@ -432,16 +506,16 @@ a.card:hover { background: var(--black); color: var(--red); }
 .index__row:hover { background: var(--black); color: var(--red); }
 
 .index__num { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.1em; }
-.index__name { font: 400 clamp(1.35rem, 2.2vw, 2rem)/1 var(--display); text-transform: uppercase; letter-spacing: -0.01em; }
-.index__meta { font: 400 0.78rem/1.45 var(--mono); }
+.index__name { font: 400 clamp(1.05rem, 1.45vw, 1.35rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: -0.01em; }
+.index__meta { color: var(--muted); font: 400 0.78rem/1.45 var(--mono); }
 
 /* ---------- Days and slots ---------- */
 
 .days { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--line); border-left: var(--line); }
 .day { padding: 1.5rem; border-right: var(--line); border-bottom: var(--line); }
-.day h3 { font: 400 clamp(1.8rem, 3vw, 3rem)/0.9 var(--display); text-transform: uppercase; margin-bottom: 1.25rem; }
+.day h3 { font: 400 clamp(1.25rem, 2vw, 1.75rem)/0.95 var(--display); text-transform: uppercase; margin-bottom: 1.25rem; }
 .slot { padding: 0.85rem 0; border-top: 1px dashed var(--black); font: 400 0.82rem/1.5 var(--mono); }
-.slot time { display: block; margin-bottom: 0.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.slot time { display: block; margin-bottom: 0.2rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* ---------- Tables ---------- */
 
@@ -496,11 +570,11 @@ tbody tr:hover { background: var(--white); }
 .page-hero { padding: clamp(2rem, 5vw, 4.5rem) var(--pad); border-bottom: var(--line); }
 .page-hero .eyebrow { display: block; margin-bottom: 1rem; }
 .page-hero h1 {
-  font: 400 clamp(3.25rem, 11vw, 11rem)/0.82 var(--display);
+  font: 400 clamp(2.25rem, 7.5vw, 6.5rem)/0.9 var(--display);
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }
-.page-hero p { max-width: 58ch; margin-top: 1.5rem; font: 400 clamp(1.1rem, 1.5vw, 1.35rem)/1.45 var(--serif); }
+.page-hero p { max-width: 58ch; margin-top: 1.5rem; font: 400 clamp(0.98rem, 1.1vw, 1.1rem)/1.5 var(--serif); }
 
 /* ---------- Forms ---------- */
 
@@ -564,7 +638,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--black); out
   margin: 1.75rem 0 0.75rem;
   padding-top: 1rem;
   border-top: var(--line);
-  font: 400 1.5rem/1 var(--display);
+  font: 400 1.2rem/1 var(--display);
   text-transform: uppercase;
 }
 
@@ -598,7 +672,7 @@ summary {
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 0;
-  font: 400 clamp(1.3rem, 2vw, 1.8rem)/1 var(--display);
+  font: 400 clamp(1.05rem, 1.4vw, 1.3rem)/1.05 var(--display);
   text-transform: uppercase;
   cursor: pointer;
   list-style: none;
@@ -622,7 +696,7 @@ details[open] summary::after { content: "−"; }
 .site-foot { border-top: var(--line); padding: 2.5rem var(--pad) 1.25rem; }
 .site-foot__mark {
   margin: 0;
-  font: 400 clamp(3.5rem, 17vw, 15rem)/0.78 var(--display);
+  font: 400 clamp(2.25rem, 9vw, 7rem)/0.82 var(--display);
   letter-spacing: -0.045em;
   text-transform: uppercase;
 }
@@ -668,7 +742,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 @media (max-width: 900px) {
   .site-head__row { min-height: 4.5rem; }
   .brand { padding: 1rem; }
-  .brand a { font-size: 1.6rem; }
+  .brand a { font-size: 1.3rem; }
   .nav-toggle { display: block; }
   .nav {
     display: none;
@@ -685,8 +759,8 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   .nav[data-open="true"] { display: flex; }
   .nav a { padding: 1.1rem 1.25rem; border-bottom: var(--line); }
   .nav a:last-child { border-bottom: 0; }
-  .hero { min-height: calc(100svh - 5.5rem); }
-  .hero__title { font-size: 20vw; }
+  .hero { min-height: calc(70svh - 5.5rem); }
+  .hero__title { font-size: 13vw; }
   .hero__meta { grid-template-columns: repeat(2, 1fr); }
   .hero__meta div:nth-child(2) { border-right: 0; }
   .hero__meta div:nth-child(3),
@@ -706,7 +780,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 
 @media (max-width: 620px) {
   :root { --frame: 0.5rem; }
-  .hero__title { font-size: 21vw; padding: 1rem 0.5rem; }
+  .hero__title { font-size: 14vw; padding: 1rem 0.5rem; }
   .hero__meta { grid-template-columns: 1fr; }
   .hero__meta div { border-right: 0; border-top: var(--line); }
   .hero__meta div:first-child { border-top: 0; }
@@ -725,7 +799,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero__star { animation: none; }
+  .hero__star, .sep__track, body::before, .console__live i { animation: none; }
   html.reveal-on [data-reveal-item] { opacity: 1; translate: none; }
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
@@ -788,7 +862,7 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   display: flex;
   overflow: hidden;
   padding-block: 0.06em;
-  font: 400 clamp(3.2rem, 21vw, 15rem)/0.82 var(--display);
+  font: 400 clamp(2.6rem, 13vw, 8.5rem)/0.86 var(--display);
   letter-spacing: -0.012em;
   text-transform: uppercase;
 }
