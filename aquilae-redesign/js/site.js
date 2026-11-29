@@ -67,41 +67,6 @@
   var year = document.querySelector("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());
 
-  /* Live line in the console: clock in IST and where we are in the week. */
-  var consoleEl = document.querySelector(".console");
-  if (consoleEl && !consoleEl.querySelector(".console__live")) {
-    var live = document.createElement("span");
-    live.className = "console__live";
-    live.innerHTML = '<i aria-hidden="true"></i><b data-clock>--:--:--</b> IST \u00b7 <span data-day>\u2014</span>';
-    consoleEl.appendChild(live);
-    var clockEl = live.querySelector("[data-clock]");
-    var dayEl = live.querySelector("[data-day]");
-    var DAY = 86400000;
-    var startUTC = Date.UTC(2026, 10, 23);
-    var endUTC = Date.UTC(2026, 10, 30);
-
-    var tickClock = function () {
-      var now = new Date();
-      try {
-        clockEl.textContent = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false });
-      } catch (e) {
-        clockEl.textContent = now.toTimeString().slice(0, 8);
-      }
-      var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-      var label;
-      if (today >= startUTC && today <= endUTC) {
-        label = "DAY " + ("0" + (Math.round((today - startUTC) / DAY) + 1)).slice(-2) + " / 08";
-      } else if (today < startUTC) {
-        label = "T\u2212" + ("0" + Math.ceil((startUTC - today) / DAY)).slice(-2) + " DAYS";
-      } else {
-        label = "2026 ARCHIVE";
-      }
-      dayEl.textContent = label;
-    };
-    tickClock();
-    window.setInterval(tickClock, 1000);
-  }
-
   /* Ticker strips: enough repeats to cover the strip twice, sized so the
      scroll speed stays constant and the animated layer stays small. */
   Array.prototype.forEach.call(document.querySelectorAll(".sep"), function (sep) {

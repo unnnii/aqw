@@ -30,7 +30,6 @@
   --mono: "JetBrains Mono", "Courier New", monospace;
 
   --line: 1px solid var(--gold-line);
-  --frame: 1rem;
   --pad: clamp(0.9rem, 2.2vw, 1.9rem);
   --ease: cubic-bezier(0.86, 0, 0.07, 1);
   --dur: 0.6s;
@@ -51,7 +50,7 @@ html {
 
 body {
   margin: 0;
-  padding: var(--frame);
+  padding: 0;
   background: transparent;
   color: var(--black);
   font: 400 0.95rem/1.5 var(--serif);
@@ -93,8 +92,7 @@ ul, ol { margin: 0; padding: 0; }
 
 .site-wrapper {
   background: transparent;
-  min-height: calc(100svh - var(--frame) * 2);
-  border: var(--line);
+  min-height: 100svh;
   overflow: clip;
 }
 
@@ -113,48 +111,18 @@ ul, ol { margin: 0; padding: 0; }
 
 /* ---------- Header ---------- */
 
+/* Header is just the two controls, floating top-right. No bar, no frame. */
 .site-head {
   position: relative;
   z-index: 10;
-  border-bottom: var(--line);
 }
 
 .site-head__row {
   display: flex;
-  align-items: stretch;
-  min-height: 5rem;
-}
-
-.brand {
-  display: flex;
   align-items: center;
-  padding: 1.15rem 1.35rem;
-  border-right: var(--line);
+  justify-content: flex-end;
+  min-height: 4.5rem;
 }
-
-.brand a {
-  font: 400 1.35rem/0.9 var(--display);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.brand__dot { color: var(--lime); }
-
-.console {
-  color: var(--muted);
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.12rem;
-  padding: 1.15rem 1.35rem;
-  font: 400 9px/1.35 var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.console span:first-child { color: var(--lime); }
 
 .nav {
   display: flex;
@@ -194,30 +162,6 @@ ul, ol { margin: 0; padding: 0; }
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-}
-
-/* ---------- Live status ---------- */
-.console__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.1rem;
-  color: var(--ink);
-}
-.console__live i {
-  width: 5px;
-  height: 5px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 0 0 rgba(156, 203, 59, 0.55);
-  animation: live-pulse 2.6s ease-out infinite;
-}
-.console__live b { font-weight: 400; font-variant-numeric: tabular-nums; color: var(--lime); }
-@keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(156, 203, 59, 0.5); }
-  70% { box-shadow: 0 0 0 6px rgba(156, 203, 59, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(156, 203, 59, 0); }
 }
 
 /* ---------- Separator strip ---------- */
@@ -805,14 +749,11 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 
 @media (max-width: 1100px) {
   .nav a { padding: 0 1rem; }
-  .console { padding: 1rem; font-size: 7px; }
   .section__head { grid-template-columns: 9rem 1fr; }
 }
 
 @media (max-width: 900px) {
-  .site-head__row { min-height: 4.25rem; }
-  .brand { padding: 1rem; }
-  .brand a { font-size: 1.3rem; }
+  .site-head__row { min-height: 4rem; }
   .nav-toggle { display: block; }
   .nav {
     display: none;
@@ -849,7 +790,6 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 }
 
 @media (max-width: 620px) {
-  :root { --frame: 0.5rem; }
   .hero__title { font-size: 12.5vw; padding: 1rem 0.5rem; }
   .hero__meta { grid-template-columns: 1fr; }
   .hero__meta div { border-right: 0; border-top: var(--line); }
@@ -870,7 +810,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero__star, .sep__track, body::before, .console__live i, .hero::before, .hero::after { animation: none; }
+  .hero__star, .sep__track, body::before, .hero::before, .hero::after { animation: none; }
   html.reveal-on [data-reveal-item] { opacity: 1; translate: none; }
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
@@ -882,7 +822,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding-left: 1rem;
+  padding: 0 var(--pad) 0 1rem;
 }
 
 .head-cta {
@@ -1130,9 +1070,6 @@ html.menu-open .hero__star { animation-play-state: paused; }
 }
 .menu__foot b { color: var(--gold); font-weight: 400; }
 
-@media (max-width: 820px) {
-  .console { display: none; }
-}
 @media (max-width: 720px) {
   .menu__meta { display: none; }
   .menu__nav { gap: 0.15rem; }
