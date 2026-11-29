@@ -103,8 +103,8 @@ ul, ol { margin: 0; padding: 0; }
   top: 0;
   z-index: 99;
   padding: 0.75rem 1rem;
-  background: var(--black);
-  color: var(--red);
+  background: var(--lime);
+  color: var(--lime-ink);
   font: 700 0.75rem/1 var(--mono);
   text-transform: uppercase;
 }
@@ -146,7 +146,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 .nav a:hover,
-.nav a[aria-current="page"] { background: var(--black); color: var(--red); }
+.nav a[aria-current="page"] { background: var(--raised); color: var(--ink); }
 
 .nav a:hover { text-decoration: underline; text-decoration-color: var(--lime); text-underline-offset: 6px; }
 
@@ -336,16 +336,10 @@ ul, ol { margin: 0; padding: 0; }
 
 .section { border-top: var(--line); padding: var(--pad); }
 .section--tight { padding-top: calc(var(--pad) * 0.6); padding-bottom: calc(var(--pad) * 0.6); }
-.section--dark { background: var(--black); color: var(--red); }
-.section--dark .eyebrow { color: var(--white); }
-.section--dark .lead { color: var(--white); }
-.section--dark .grid,
-.section--dark .figure-row,
-.section--dark .cell,
-.section--dark .card,
-.section--dark .figure { border-color: var(--red); }
-.section--dark a.card:hover { background: var(--red); color: var(--black); }
-.section--dark .card__tag { border-color: var(--red); }
+/* Emphasis band: a deeper night tone, never a light fill, so the palette
+   stays one continuous dark field. */
+.section--dark { background: var(--shell); }
+.section--dark a.card:hover { background: var(--raised); }
 
 .section__head {
   display: grid;
@@ -421,7 +415,7 @@ a.card::after {
   transition: transform 0.45s var(--ease);
 }
 a.card { transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
-a.card:hover, a.card:focus-visible { background: var(--black); color: var(--red); transform: translateY(-3px); box-shadow: 0 10px 0 -6px rgba(156, 203, 59, 0.55); }
+a.card:hover, a.card:focus-visible { background: var(--raised); transform: translateY(-3px); box-shadow: 0 10px 0 -6px rgba(156, 203, 59, 0.55); }
 a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
 
 .card__num {
@@ -448,7 +442,7 @@ a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.card__tag--closed { background: var(--black); color: var(--red); }
+.card__tag--closed { background: var(--raised); color: var(--muted); }
 .card__tag--spot { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
 
 .figure-row {
@@ -494,7 +488,7 @@ a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
   transition: background 0.25s var(--ease), color 0.25s var(--ease);
 }
 .index__row { transition: background 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-.index__row:hover { background: var(--black); color: var(--red); box-shadow: inset 3px 0 var(--lime); }
+.index__row:hover { background: var(--raised); box-shadow: inset 3px 0 var(--lime); }
 
 .index__num { font: 700 0.7rem/1 var(--mono); letter-spacing: 0.1em; }
 .index__name { font: 400 clamp(1.05rem, 1.45vw, 1.35rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: -0.01em; }
@@ -515,7 +509,7 @@ a.card:hover::after, a.card:focus-visible::after { transform: scaleX(1); }
 table { width: 100%; border-collapse: collapse; font: 400 0.85rem/1.45 var(--mono); }
 caption { padding: 0.9rem 1rem; border-bottom: var(--line); font: 700 0.7rem/1.4 var(--mono); letter-spacing: 0.1em; text-align: left; text-transform: uppercase; }
 th, td { padding: 0.9rem 1rem; border-bottom: var(--line); text-align: left; vertical-align: top; }
-thead th { background: var(--black); color: var(--red); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+thead th { background: var(--raised); color: var(--gold); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
 tbody th { font-weight: 700; }
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--white); }
@@ -639,7 +633,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--black); out
   cursor: pointer;
 }
 .choice button + button { border-left: var(--line); }
-.choice button[aria-pressed="true"] { background: var(--black); color: var(--red); }
+.choice button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
 
 .participant {
   display: grid;
@@ -661,8 +655,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--black); out
 
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
-.confirmation { margin-top: 1.25rem; padding: 1.25rem; border: var(--line); background: var(--black); color: var(--red); }
-.confirmation h3 { margin: 0 0 0.5rem; padding: 0; border: 0; color: var(--red); }
+.confirmation { margin-top: 1.25rem; padding: 1.25rem; border: var(--line); background: var(--raised); }
+.confirmation h3 { margin: 0 0 0.5rem; padding: 0; border: 0; }
 
 /* ---------- Rules ---------- */
 
@@ -969,10 +963,10 @@ html.menu-open .hero__star { animation-play-state: paused; }
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 0;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--lime-ink);
+  border: 1px solid var(--gold-line);
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--ink);
   cursor: pointer;
   transition: background 0.25s var(--ease), transform 0.4s var(--ease);
 }
