@@ -371,7 +371,7 @@ ul, ol { margin: 0; padding: 0; }
   letter-spacing: -0.02em;
 }
 
-.hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: flex-end; }
 
 /* ---------- Sections ---------- */
 
@@ -574,28 +574,54 @@ tbody tr:hover { background: var(--white); }
 
 /* ---------- Buttons ---------- */
 
+/* Compact capsules with an arrow, after landonorris.com: one fixed height,
+   small radius, solid action fill, trailing arrow that slides on hover. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem 1.5rem;
-  border: var(--line);
-  background: var(--black);
-  color: var(--red);
-  font: 700 0.75rem/1 var(--mono);
-  letter-spacing: 0.1em;
+  gap: 0.7rem;
+  height: 3rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--lime);
+  border-radius: 0.55rem;
+  background: var(--lime);
+  color: var(--lime-ink);
+  font: 700 0.7rem/1 var(--mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
 }
-.btn:hover { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
-.btn--ghost { background: transparent; color: var(--black); }
-.btn--ghost:hover { background: var(--black); color: var(--red); }
-.btn--sm { padding: 0.7rem 1rem; font-size: 0.68rem; }
+/* Arrow on link CTAs only; form buttons keep their label alone. */
+a.btn::after {
+  content: "\2197";
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 0.8rem;
+  line-height: 1;
+  transition: transform 0.3s var(--ease);
+}
+a.btn:hover::after, a.btn:focus-visible::after { transform: translate(0.12rem, -0.12rem); }
+.btn:hover, .btn:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--lime-ink); }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn--ghost { background: transparent; border-color: currentColor; color: inherit; }
+.btn--ghost:hover, .btn--ghost:focus-visible { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.btn--sm { height: 2.5rem; padding: 0 0.9rem; font-size: 0.64rem; }
+.btn--sm::after { width: 1.25rem; height: 1.25rem; font-size: 0.72rem; }
 
+.section--dark .btn:hover, .section--dark .btn:focus-visible { background: var(--lime-ink); border-color: var(--lime-ink); color: var(--lime); }
+
+/* Action rows sit at the end of their block, never as a full-width bar. */
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.actions--end { justify-content: flex-end; margin-top: 1.75rem; }
 
 /* ---------- Page hero ---------- */
 
@@ -816,6 +842,7 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   .hero__meta { grid-template-columns: 1fr; }
   .hero__meta div { border-right: 0; border-top: var(--line); }
   .hero__meta div:first-child { border-top: 0; }
+  .hero__actions, .actions--end { justify-content: flex-start; }
   .grid--2, .grid--3, .grid--4, .figure-row, .days { grid-template-columns: 1fr; }
   .card { min-height: 12rem; }
   .index__row { grid-template-columns: 2rem 1fr; }
@@ -837,44 +864,51 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
 }
 
 /* ---------- Overlay menu ---------- */
+/* Header controls are inset capsule controls, not edge-to-edge slabs. */
 .head-actions {
   margin-left: auto;
   display: flex;
-  align-items: stretch;
-  border-left: var(--line);
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: 1rem;
 }
 
 .head-cta {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  padding: 0 1.5rem;
+  height: 3rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--lime);
+  border-radius: 0.55rem;
   background: var(--lime);
   color: var(--lime-ink);
   font: 700 11px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
 }
-.head-cta:hover, .head-cta:focus-visible { background: var(--ink); color: var(--lime-ink); }
+.head-cta:hover, .head-cta:focus-visible { background: var(--ink); border-color: var(--ink); color: var(--lime-ink); }
+.head-cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .menu-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0 1.5rem;
-  border: 0;
-  border-left: var(--line);
+  height: 3rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 0.55rem;
   background: transparent;
   color: var(--ink);
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.25s var(--ease);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
 }
-.menu-btn:hover, .menu-btn:focus-visible { background: rgba(255, 244, 218, 0.07); }
-.menu-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: -4px; }
+.menu-btn:hover, .menu-btn:focus-visible { background: rgba(255, 244, 218, 0.07); border-color: var(--gold); }
+.menu-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 .menu-btn__lines { display: grid; gap: 5px; width: 20px; }
 .menu-btn__lines i { display: block; height: 2px; background: currentColor; transition: width 0.3s var(--ease); }
 .menu-btn__lines i:last-child { width: 62%; justify-self: end; }
