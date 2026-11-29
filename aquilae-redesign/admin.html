@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261129h">
-<link rel="stylesheet" href="css/admin.css?v=20261129g">
+<link rel="stylesheet" href="css/admin.css?v=20261129j">
 <script>document.documentElement.classList.add("hud-js");</script>
 </head>
 <body class="console">
@@ -59,8 +59,9 @@
     <button class="ops__tab" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true" tabindex="0" data-tab="overview">01 Overview</button>
     <button class="ops__tab" role="tab" id="tab-events" aria-controls="pane-events" aria-selected="false" tabindex="-1" data-tab="events">02 Events</button>
     <button class="ops__tab" role="tab" id="tab-entries" aria-controls="pane-entries" aria-selected="false" tabindex="-1" data-tab="entries">03 Entries</button>
-    <button class="ops__tab" role="tab" id="tab-matches" aria-controls="pane-matches" aria-selected="false" tabindex="-1" data-tab="matches">04 Matches</button>
-    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">05 System</button>
+    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">04 Teams</button>
+    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">05 Users</button>
+    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">06 System</button>
   </nav>
 
   <section class="pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" data-pane="overview">
@@ -75,23 +76,23 @@
     <div class="tiles">
       <article class="tile">
         <span class="tile__k">Entries in</span>
-        <strong class="tile__v" data-count="entries">34</strong>
-        <span class="tile__n">+6 in the last hour</span>
+        <strong class="tile__v" data-stat="entries" data-count="entries">00</strong>
+        <span class="tile__n">submitted forms</span>
       </article>
       <article class="tile">
         <span class="tile__k">Events live</span>
-        <strong class="tile__v">04</strong>
-        <span class="tile__n">of 10 routes</span>
+        <strong class="tile__v" data-stat="live">00</strong>
+        <span class="tile__n" data-stat-note="events">of 10 routes</span>
       </article>
       <article class="tile">
-        <span class="tile__k">Matches today</span>
-        <strong class="tile__v">12</strong>
-        <span class="tile__n">3 awaiting result</span>
+        <span class="tile__k">Teams built</span>
+        <strong class="tile__v" data-stat="teams">00</strong>
+        <span class="tile__n">on the scoreboard</span>
       </article>
       <article class="tile">
-        <span class="tile__k">Spots left</span>
-        <strong class="tile__v">18</strong>
-        <span class="tile__n">spot entries only</span>
+        <span class="tile__k">Pending review</span>
+        <strong class="tile__v" data-stat="pending">00</strong>
+        <span class="tile__n">forms on hold</span>
       </article>
     </div>
 
@@ -145,127 +146,58 @@
         <p class="kicker">Events</p>
         <h2 class="pane__title">Route board</h2>
       </div>
-      <p class="pane__note">Ten routes &middot; nine sports</p>
+      <div class="pane__tools">
+        <p class="pane__note"><b data-event-count>10</b> routes</p>
+        <button class="hud-btn hud-btn--sm" type="button" data-act="new-event">New event</button>
+      </div>
     </div>
-    <ul class="rows">
-      <li class="row" data-event data-status="live">
-        <span class="row__id">01</span>
-        <span class="row__main"><b>Table Tennis</b><small>Singles &middot; Batch entry</small></span>
-        <span class="chip chip--live">Live</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="live">
-        <span class="row__id">02</span>
-        <span class="row__main"><b>Chess</b><small>Knockout &middot; Individual</small></span>
-        <span class="chip chip--live">Live</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">03</span>
-        <span class="row__main"><b>Carroms</b><small>Doubles &middot; Team entry</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">04</span>
-        <span class="row__main"><b>Arm Wrestling</b><small>Spot entry &middot; Venue only</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">05</span>
-        <span class="row__main"><b>Penalty Shootout</b><small>Spot entry &middot; Venue only</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">06</span>
-        <span class="row__main"><b>Throw In — Girls</b><small>Spot entry &middot; Venue only</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">07</span>
-        <span class="row__main"><b>Badminton — Girls</b><small>Doubles &middot; 3rd floor court</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="closed">
-        <span class="row__id">08</span>
-        <span class="row__main"><b>Badminton — Boys</b><small>Doubles &middot; 3rd floor court</small></span>
-        <span class="chip chip--off">Closed</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Open</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">09</span>
-        <span class="row__main"><b>Football 7-a-side</b><small>Group &middot; SH School ground</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-      <li class="row" data-event data-status="open">
-        <span class="row__id">10</span>
-        <span class="row__main"><b>Basketball 3x3</b><small>Group &middot; SH School court</small></span>
-        <span class="chip chip--open">Open</span>
-        <button class="hud-btn hud-btn--sm" type="button" data-event-toggle>Close</button>
-      </li>
-    </ul>
+    <ul class="rows" data-event-list></ul>
   </section>
 
   <section class="pane" id="pane-entries" role="tabpanel" aria-labelledby="tab-entries" tabindex="0" data-pane="entries" hidden>
     <div class="pane__head">
       <div>
         <p class="kicker">Entries</p>
-        <h2 class="pane__title">Queue</h2>
+        <h2 class="pane__title">Submitted forms</h2>
       </div>
-      <p class="pane__note"><b data-pending>05</b> awaiting review</p>
+      <p class="pane__note"><b data-pending>00</b> awaiting review</p>
     </div>
-    <ul class="rows" data-entry-list>
-      <li class="row" data-entry>
-        <span class="row__id">B04</span>
-        <span class="row__main"><b>Table Tennis — Singles</b><small>Batch 04 &middot; 25 Nov &middot; 09:41</small></span>
-        <span class="chip chip--hold">Hold</span>
-        <span class="row__act">
-          <button class="hud-btn hud-btn--sm" type="button" data-entry-approve>Approve</button>
-          <button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-entry-reject>Reject</button>
-        </span>
-      </li>
-      <li class="row" data-entry>
-        <span class="row__id">B02</span>
-        <span class="row__main"><b>Carroms — Doubles</b><small>Batch 02 &middot; 26 Nov &middot; 09:12</small></span>
-        <span class="chip chip--hold">Hold</span>
-        <span class="row__act">
-          <button class="hud-btn hud-btn--sm" type="button" data-entry-approve>Approve</button>
-          <button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-entry-reject>Reject</button>
-        </span>
-      </li>
-      <li class="row" data-entry>
-        <span class="row__id">B07</span>
-        <span class="row__main"><b>Football 7-a-side</b><small>Batch 07 &middot; 26 Nov &middot; 08:58</small></span>
-        <span class="chip chip--hold">Hold</span>
-        <span class="row__act">
-          <button class="hud-btn hud-btn--sm" type="button" data-entry-approve>Approve</button>
-          <button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-entry-reject>Reject</button>
-        </span>
-      </li>
-      <li class="row" data-entry>
-        <span class="row__id">B09</span>
-        <span class="row__main"><b>Basketball 3x3</b><small>Batch 09 &middot; 27 Nov &middot; 10:03</small></span>
-        <span class="chip chip--hold">Hold</span>
-        <span class="row__act">
-          <button class="hud-btn hud-btn--sm" type="button" data-entry-approve>Approve</button>
-          <button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-entry-reject>Reject</button>
-        </span>
-      </li>
-      <li class="row" data-entry>
-        <span class="row__id">B03</span>
-        <span class="row__main"><b>Chess — Knockout</b><small>Batch 03 &middot; 27 Nov &middot; 11:27</small></span>
-        <span class="chip chip--hold">Hold</span>
-        <span class="row__act">
-          <button class="hud-btn hud-btn--sm" type="button" data-entry-approve>Approve</button>
-          <button class="hud-btn hud-btn--sm hud-btn--quiet" type="button" data-entry-reject>Reject</button>
-        </span>
-      </li>
-    </ul>
+    <ul class="rows" data-entry-list></ul>
+  </section>
+
+  <section class="pane" id="pane-teams" role="tabpanel" aria-labelledby="tab-teams" tabindex="0" data-pane="teams" hidden>
+    <div class="pane__head">
+      <div>
+        <p class="kicker">Teams</p>
+        <h2 class="pane__title">Squads</h2>
+      </div>
+      <div class="pane__tools">
+        <p class="pane__note"><b data-team-count>00</b> teams</p>
+        <button class="hud-btn hud-btn--sm" type="button" data-act="new-team">New team</button>
+      </div>
+    </div>
+    <div class="split split--wide">
+      <ul class="rows" data-team-list></ul>
+      <article class="panel">
+        <h3 class="panel__title">Scoreboard <span class="panel__meta" data-board-meta>published teams</span></h3>
+        <ol class="board" data-board></ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-users" role="tabpanel" aria-labelledby="tab-users" tabindex="0" data-pane="users" hidden>
+    <div class="pane__head">
+      <div>
+        <p class="kicker">Access</p>
+        <h2 class="pane__title">Users</h2>
+      </div>
+      <div class="pane__tools">
+        <p class="pane__note"><b data-user-count>00</b> accounts</p>
+        <button class="hud-btn hud-btn--sm" type="button" data-act="new-user">Add user</button>
+      </div>
+    </div>
+    <ul class="rows" data-user-list></ul>
+    <p class="hintline">Permissions describe what a person may change in this console. They are stored on this device only — a real deployment still needs a server to enforce them.</p>
   </section>
 
   <section class="pane" id="pane-matches" role="tabpanel" aria-labelledby="tab-matches" tabindex="0" data-pane="matches" hidden>
@@ -375,6 +307,7 @@
         <div class="stack">
           <button class="hud-btn" type="button" data-diagnose>Run diagnostics</button>
           <button class="hud-btn hud-btn--ghost" type="button" data-purge>Purge intro cache</button>
+          <button class="hud-btn hud-btn--quiet" type="button" data-act="reset-data">Reset console data</button>
         </div>
       </article>
     </div>
@@ -391,6 +324,24 @@
   </footer>
 </main>
 
-<script type="module" src="js/admin.js?v=20261129g"></script>
+<div class="sheet" data-sheet hidden>
+  <button class="sheet__scrim" type="button" data-sheet-close aria-label="Close editor"></button>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <header class="sheet__bar">
+      <div>
+        <p class="kicker" data-sheet-kicker>Edit</p>
+        <h2 class="sheet__title" id="sheet-title" data-sheet-title>Record</h2>
+      </div>
+      <button class="sheet__close" type="button" data-sheet-close aria-label="Close editor">&times;</button>
+    </header>
+    <form class="sheet__body" id="sheet-form" data-sheet-form novalidate></form>
+    <footer class="sheet__foot">
+      <button class="hud-btn" type="submit" form="sheet-form" data-sheet-save>Save</button>
+      <button class="hud-btn hud-btn--ghost" type="button" data-sheet-close>Cancel</button>
+    </footer>
+  </div>
+</div>
+
+<script type="module" src="js/admin.js?v=20261129k"></script>
 </body>
 </html>
