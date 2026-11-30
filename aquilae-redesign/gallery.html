@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery | Aquilae</title>
+<meta name="description" content="Posters and photos from Aquilae 2026, the campus's biggest intra-college sport fest.">
+<meta name="theme-color" content="#080d29">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261130d">
+<script>document.documentElement.className += " js";</script>
+<script>
+(function () {
+  var d = document.documentElement, seen = false, reduce = false;
+  try { seen = sessionStorage.getItem("aquilae.boot") === "1"; } catch (e) {}
+  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (seen || reduce) { d.className += " is-booted"; return; }
+  try { sessionStorage.setItem("aquilae.boot", "1"); } catch (e) {}
+  d.className += " is-booting";
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    var el = document.querySelector("[data-boot]");
+    d.className = d.className.replace(" is-booting", "");
+    if (el) el.className += " is-out";
+    setTimeout(function () {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      d.className += " is-booted";
+    }, 720);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-boot-skip]") : null;
+    if (b) { e.preventDefault(); finish(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") finish(); });
+  var t0 = Date.now();
+  function tick() {
+    var n = document.querySelector("[data-boot-count]");
+    if (n) {
+      var p = Math.min(1, (Date.now() - t0) / 1800);
+      n.textContent = ("00" + Math.round(p * 100)).slice(-3);
+    }
+    if (!done) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  setTimeout(finish, 2050);
+})();
+</script>
+<script type="module" src="js/site.js?v=20261130d"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="boot" data-boot>
+  <div class="boot__panel" aria-hidden="true"></div>
+  <div class="boot__ui" aria-hidden="true">
+    <div class="boot__top"><span>Aquilae // 2026</span><span class="boot__count" data-boot-count>000</span></div>
+    <div class="boot__word"><span class="boot__letter" style="--i:0">A</span><span class="boot__letter" style="--i:1">q</span><span class="boot__letter" style="--i:2">u</span><span class="boot__letter" style="--i:3">i</span><span class="boot__letter" style="--i:4">l</span><span class="boot__letter" style="--i:5">a</span><span class="boot__letter" style="--i:6">e</span></div>
+    <div class="boot__log">
+      <p style="--i:0">mount /sports <b>: ok</b></p>
+      <p style="--i:1">load /routes <b>: 10 open</b></p>
+      <p style="--i:2">sync /scoreboard <b>: pending</b></p>
+      <p style="--i:3">enter campus <b>: ok</b></p>
+    </div>
+  </div>
+  <div class="boot__progress" aria-hidden="true"><i></i></div>
+  <button class="boot__skip" type="button" data-boot-skip>Skip intro</button>
+</div>
+<div class="site-wrapper">
+<header class="site-head">
+  <div class="site-head__row">
+    <div class="head-actions">
+      <a class="head-cta" href="register.html">Register</a>
+      <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+        <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
+        <span class="menu-btn__text">Menu</span>
+      </button>
+    </div>
+    <noscript>
+      <nav class="nojs-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="competitions.html">Competitions</a>
+        <a href="schedule.html">Schedule</a>
+        <a href="rules.html">Rules</a>
+        <a href="scoreboard.html">Scoreboard</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="register.html">Register</a>
+      </nav>
+    </noscript>
+  </div>
+</header>
+<div class="menu" id="site-menu" data-menu data-open="false" aria-hidden="true" inert role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
+  <div class="menu__bg" aria-hidden="true"></div>
+  <div class="menu__bar">
+    <span class="menu__brand">Aquilae<span>.</span></span>
+    <span class="menu__meta">23—30 Nov &amp; 16—17 Dec 2026 · Sacred Heart College</span>
+    <button class="menu__close" type="button" data-menu-close aria-label="Close menu"><i aria-hidden="true"></i></button>
+  </div>
+  <nav class="menu__nav" aria-label="Main">
+    <a class="menu__link" href="index.html" style="--i:0"><span class="menu__label">Home</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="competitions.html" style="--i:1"><span class="menu__label">Competitions</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="schedule.html" style="--i:2"><span class="menu__label">Schedule</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="rules.html" style="--i:3"><span class="menu__label">Rules</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="scoreboard.html" style="--i:4"><span class="menu__label">Scoreboard</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="gallery.html" style="--i:5" aria-current="page"><span class="menu__label">Gallery</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="register.html" style="--i:6"><span class="menu__label">Register</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+  </nav>
+  <div class="menu__foot">
+    <span><b>23—30</b> Nov · <b>16—17</b> Dec 2026</span>
+    <span>Sacred Heart College · East Campus</span>
+    <span><b>10</b> routes · <b>11</b> groups</span>
+  </div>
+</div>
+
+<main id="main">
+  <section class="page-hero">
+    <span class="eyebrow">Gallery</span>
+    <h1>The fest,<br>in frames.</h1>
+    <p>Stills, posters and the moments between events. The 2026 album fills in as the week runs.</p>
+  </section>
+
+  <section class="section section--tight">
+    <div class="figure-row" data-reveal>
+      <div class="figure" data-reveal-item><strong>01</strong><span>Poster live now</span></div>
+      <div class="figure" data-reveal-item><strong>08</strong><span>Frames reserved</span></div>
+      <div class="figure" data-reveal-item><strong>4:3</strong><span>Frame ratio</span></div>
+      <div class="figure" data-reveal-item><strong>2026</strong><span>Season</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head" data-reveal>
+      <span class="eyebrow">Album</span>
+      <div>
+        <h2 class="display">Frames from the week</h2>
+        <p class="lead">The poster is live. Each empty frame is a slot for a photo from the fest — drop the file in and swap the markup.</p>
+      </div>
+    </div>
+
+    <figure class="shot shot--poster">
+      <img src="video/aftermovie-2025-26.jpg" alt="Aquilae 2025-26 aftermovie poster" loading="lazy">
+      <figcaption><span>01</span><span>Aftermovie poster · 2025–26</span></figcaption>
+    </figure>
+
+    <div class="gallery" data-reveal>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">02</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>02</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">03</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>03</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">04</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>04</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">05</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>05</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">06</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>06</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">07</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>07</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">08</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>08</span><span>Add a frame</span></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot__empty"><span class="shot__idx">09</span><span class="shot__note">Awaiting photo</span></div>
+        <figcaption><span>09</span><span>Add a frame</span></figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p class="site-foot__mark">Aquilae</p>
+  <div class="site-foot__row">
+    <p class="site-foot__credit">made with immaculate swag by unni for she</p>
+    <nav class="site-foot__links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="competitions.html">Competitions</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="rules.html">Rules</a>
+      <a href="scoreboard.html">Scoreboard</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="register.html">Register</a>
+    </nav>
+    <p>© <span data-year>2026</span> Aquilae</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>

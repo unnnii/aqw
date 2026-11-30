@@ -1023,7 +1023,7 @@ html.menu-open .hero__star { animation-play-state: paused; }
   display: inline-block;
   padding: 0 0.08em 0.06em;
   color: rgba(255, 244, 218, 0.48);
-  font: 800 clamp(2.3rem, 6.2vw, 6rem)/1.0 var(--display);
+  font: 800 clamp(2.3rem, 5.6vw, 5.6rem)/1.0 var(--display);
   letter-spacing: 0.005em;
   text-transform: uppercase;
   text-decoration: none;
@@ -1298,3 +1298,68 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   font: 400 0.95rem/1.55 var(--serif);
 }
 .entry__result[hidden] { display: none; }
+
+
+/* ---------- Home board extras ---------- */
+.day--more {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.3s var(--ease);
+}
+.day--more h3 { margin-bottom: 0.35rem; }
+.day--more:hover { background: var(--raised); }
+.day__range { font: 400 0.82rem/1.5 var(--mono); color: var(--muted); }
+.day__go {
+  margin-top: auto;
+  color: var(--lime);
+  font: 700 0.68rem/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.site-foot__credit { text-transform: none; letter-spacing: 0.02em; }
+
+/* ---------- Gallery ---------- */
+.shot { margin: 0; border: var(--line); background: var(--paper); }
+.shot--poster { margin-bottom: 1.4rem; }
+.shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.shot figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0.95rem;
+  border-top: var(--line);
+  color: var(--muted);
+  font: 400 0.7rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.shot figcaption span:first-child { color: var(--gold); }
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--line); border-left: var(--line); }
+.gallery .shot { border: 0; border-right: var(--line); border-bottom: var(--line); }
+.shot__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  aspect-ratio: 4 / 3;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 16px, rgba(255, 244, 218, 0.035) 16px 17px),
+    var(--shell);
+  color: var(--gold);
+}
+.shot__idx {
+  font: 800 clamp(1.8rem, 3vw, 2.6rem)/1 var(--display);
+  color: rgba(255, 244, 218, 0.16);
+}
+.shot__note {
+  font: 700 0.6rem/1.2 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+@media (max-width: 900px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .gallery { grid-template-columns: 1fr; } }
