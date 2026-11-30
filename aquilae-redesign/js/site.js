@@ -64,6 +64,15 @@
     }
   });
 
+  var head = document.querySelector(".site-head");
+  if (head) {
+    var syncHead = function () {
+      head.classList.toggle("is-stuck", window.scrollY > 12);
+    };
+    syncHead();
+    window.addEventListener("scroll", syncHead, { passive: true });
+  }
+
   var year = document.querySelector("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());
 
