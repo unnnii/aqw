@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Console | Aquilae</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#04081a">
+<meta name="theme-color" content="#070b1e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261201o">
-<link rel="stylesheet" href="css/admin.css?v=20261201l">
-<script>document.documentElement.classList.add("hud-js", "hud-ready");</script>
+<link rel="stylesheet" href="css/admin.css?v=20261201p">
 </head>
 <body class="console">
 
@@ -40,28 +39,37 @@
 </div>
 
 <main class="ops" data-ops hidden>
+  <aside class="ops__side">
   <header class="ops__bar">
     <div class="ops__brand">
       <span class="ops__mark" aria-hidden="true">A</span>
       <span class="ops__name">Aquilae</span>
-      <span class="ops__tag">// OPS</span>
+      <span class="ops__tag">Console</span>
     </div>
-    <p class="ops__status"><i aria-hidden="true"></i><span>Node live</span></p>
+    <p class="ops__status"><i aria-hidden="true"></i><span>Local session</span></p>
     <p class="ops__clock"><b data-clock>--:--:--</b><span>IST</span></p>
     <button class="hud-btn hud-btn--ghost hud-btn--sm" type="button" data-signout>Sign out</button>
     <a class="hud-btn hud-btn--ghost hud-btn--sm" href="index.html">Exit</a>
   </header>
 
   <nav class="ops__tabs" role="tablist" aria-label="Console sections">
-    <button class="ops__tab" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true" tabindex="0" data-tab="overview">01 Overview</button>
-    <button class="ops__tab" role="tab" id="tab-events" aria-controls="pane-events" aria-selected="false" tabindex="-1" data-tab="events">02 Events</button>
-    <button class="ops__tab" role="tab" id="tab-dates" aria-controls="pane-dates" aria-selected="false" tabindex="-1" data-tab="dates">03 Dates</button>
-    <button class="ops__tab" role="tab" id="tab-entries" aria-controls="pane-entries" aria-selected="false" tabindex="-1" data-tab="entries">04 Entries</button>
-    <button class="ops__tab" role="tab" id="tab-scores" aria-controls="pane-scores" aria-selected="false" tabindex="-1" data-tab="scores">05 Scores</button>
-    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">06 Teams</button>
-    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">07 Users</button>
-    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">08 System</button>
+    <button class="ops__tab" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>
+    <button class="ops__tab" role="tab" id="tab-events" aria-controls="pane-events" aria-selected="false" tabindex="-1" data-tab="events">Events</button>
+    <button class="ops__tab" role="tab" id="tab-dates" aria-controls="pane-dates" aria-selected="false" tabindex="-1" data-tab="dates">Dates</button>
+    <button class="ops__tab" role="tab" id="tab-entries" aria-controls="pane-entries" aria-selected="false" tabindex="-1" data-tab="entries">Entries</button>
+    <button class="ops__tab" role="tab" id="tab-scores" aria-controls="pane-scores" aria-selected="false" tabindex="-1" data-tab="scores">Scores</button>
+    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">Teams</button>
+    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">Users</button>
+    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">System</button>
   </nav>
+
+  <footer class="ops__foot">
+    <span>Aquilae console &middot; internal</span>
+    <span>Not linked from the public site</span>
+  </footer>
+  </aside>
+
+  <div class="ops__main">
 
   <section class="pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" data-pane="overview">
     <div class="pane__head">
@@ -72,14 +80,48 @@
       <p class="pane__note">23—30 Nov &amp; 16—17 Dec 2026</p>
     </div>
 
-    <p class="hintline">
-      <b data-stat="entries">00</b> entries ·
-      <b data-stat="live">00</b> events live ·
-      <b data-stat="scores">00</b> scores ·
-      <b data-stat="teams">00</b> teams ·
-      <b data-stat="users">00</b> users
-    </p>
-    <p class="hintline">Pick a tab to edit routes, submitted forms, squads or access. Everything saves on this device only.</p>
+    <div class="stats">
+      <article class="stat">
+        <span class="stat__label">Entries</span>
+        <strong class="stat__value" data-stat="entries">00</strong>
+        <span class="stat__note">submitted forms</span>
+      </article>
+      <article class="stat">
+        <span class="stat__label">Events live</span>
+        <strong class="stat__value" data-stat="live">00</strong>
+        <span class="stat__note">of nine events</span>
+      </article>
+      <article class="stat">
+        <span class="stat__label">Scores</span>
+        <strong class="stat__value" data-stat="scores">00</strong>
+        <span class="stat__note">posted results</span>
+      </article>
+      <article class="stat">
+        <span class="stat__label">Teams</span>
+        <strong class="stat__value" data-stat="teams">00</strong>
+        <span class="stat__note">squads on file</span>
+      </article>
+      <article class="stat">
+        <span class="stat__label">Accounts</span>
+        <strong class="stat__value" data-stat="users">00</strong>
+        <span class="stat__note">console users</span>
+      </article>
+    </div>
+
+    <div class="split split--wide">
+      <article class="panel">
+        <h3 class="panel__title">Setting up the week</h3>
+        <ol class="steps">
+          <li><b>Add the events</b><span>Code, format, venue, and the fields each entry form collects.</span></li>
+          <li><b>Take entries</b><span>Search and filter forms as they arrive. System exports them as CSV.</span></li>
+          <li><b>Post results</b><span>One result per group per event. Totals recompute as you save.</span></li>
+        </ol>
+      </article>
+      <article class="panel">
+        <h3 class="panel__title">Storage</h3>
+        <p class="panel__text">Events, entries, teams and users are saved in this browser only. Clearing site data clears the console, and no other device sees these edits.</p>
+      </article>
+    </div>
   </section>
 
   <section class="pane" id="pane-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0" data-pane="events" hidden>
@@ -197,24 +239,16 @@
         <p class="kicker">System</p>
         <h2 class="pane__title">Console</h2>
       </div>
-      <p class="pane__note">Build 2026.11.29 &middot; node 01</p>
+      <p class="pane__note">Build 2026.11.29</p>
     </div>
 
     <div class="split">
       <article class="panel">
-        <h3 class="panel__title">HUD effects</h3>
+        <h3 class="panel__title">Interface</h3>
         <ul class="switches">
           <li>
-            <span class="switch__copy"><b>Scanlines</b><small>Overlay on every surface</small></span>
-            <button class="switch" type="button" aria-pressed="true" aria-label="Scanlines" data-effect="no-scan"><i></i></button>
-          </li>
-          <li>
-            <span class="switch__copy"><b>Grid field</b><small>Perspective wireframe</small></span>
-            <button class="switch" type="button" aria-pressed="true" aria-label="Grid field" data-effect="no-grid"><i></i></button>
-          </li>
-          <li>
-            <span class="switch__copy"><b>Motion</b><small>Drift and pulse loops</small></span>
-            <button class="switch" type="button" aria-pressed="true" aria-label="Motion" data-effect="no-motion"><i></i></button>
+            <span class="switch__copy"><b>Reduce motion</b><small>Stop non-essential transitions</small></span>
+            <button class="switch" type="button" aria-pressed="false" aria-label="Reduce motion" data-effect="no-motion"><i></i></button>
           </li>
         </ul>
       </article>
@@ -246,10 +280,7 @@
     </article>
   </section>
 
-  <footer class="ops__foot">
-    <span>Aquilae console &middot; internal</span>
-    <span>Not linked from the public site</span>
-  </footer>
+  </div>
 </main>
 
 <div class="sheet" data-sheet hidden>
@@ -270,6 +301,6 @@
   </div>
 </div>
 
-<script type="module" src="js/admin.js?v=20261201l"></script>
+<script type="module" src="js/admin.js?v=20261201p"></script>
 </body>
 </html>

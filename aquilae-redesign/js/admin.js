@@ -1082,7 +1082,6 @@ function playReveal() {
   ops.classList.add("is-live");
   if (firstReveal) ops.classList.add("is-chrome");
   firstReveal = false;
-  scrambleTitle(pane.querySelector(".pane__title"));
   countTiles(pane);
 }
 
@@ -1101,8 +1100,8 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-effect]"), functio
     var on = btn.getAttribute("aria-pressed") === "true";
     var cls = btn.dataset.effect;
     btn.setAttribute("aria-pressed", on ? "false" : "true");
-    root.classList.toggle(cls, on);
-    logLine("hud " + cls.replace("no-", "") + " — " + (on ? "off" : "on"), "quiet");
+    root.classList.toggle(cls, !on);
+    logLine(cls.replace("no-", "").replace("-", " ") + " — " + (!on ? "on" : "off"), "quiet");
   });
 });
 
