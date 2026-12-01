@@ -1409,26 +1409,12 @@ body::before { display: none; }
   color: var(--ink);
   font: 400 clamp(0.95rem, 1.4vw, 1.1rem)/1.5 var(--serif);
 }
-.hero__meta {
-  display: flex;
-  align-items: center;
-  padding: 1rem var(--pad);
-  border-top: var(--line);
-}
-.hero__meta div {
-  padding: 0;
-  border: 0;
-  color: var(--muted);
-  font: 400 0.8rem/1.4 var(--serif);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.hero__meta strong {
-  display: inline;
-  margin: 0 0.35rem 0 0;
-  color: var(--ink);
-  font: 700 1rem/1.2 var(--display);
-  letter-spacing: 0.01em;
+.hero__veil-date {
+  margin: 0;
+  color: var(--gold);
+  font: 600 0.72rem/1.4 var(--mono);
+  letter-spacing: 0.16em;
+  text-align: center;
   text-transform: uppercase;
 }
 
