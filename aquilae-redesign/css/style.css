@@ -727,7 +727,7 @@ details[open] summary::after { content: "−"; }
 .site-foot { border-top: var(--line); padding: 2.5rem var(--pad) 1.25rem; }
 .site-foot__mark {
   margin: 0;
-  font: 800 clamp(2.25rem, 9vw, 7rem)/0.95 var(--display);
+  font: 800 clamp(1.5rem, 4.5vw, 3.5rem)/0.95 var(--display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
