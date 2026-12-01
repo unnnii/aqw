@@ -1367,6 +1367,7 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   --pill-ink: var(--paper);
 }
 
+html, body { overflow-x: clip; }
 body { background: var(--paper); }
 body::before { display: none; }
 
