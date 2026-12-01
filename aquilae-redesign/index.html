@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201j">
+<link rel="stylesheet" href="css/style.css?v=20261201k">
 <script>document.documentElement.className += " js";</script>
 
-<script type="module" src="js/site.js?v=20261201d"></script>
+<script type="module" src="js/site.js?v=20261201k"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -127,14 +127,22 @@
       </div>
       <a class="btn btn--ghost" href="schedule.html">Full schedule</a>
     </div>
-    <ol class="date-list">
-      <li><time datetime="2026-11-23">23 Nov</time><p>Badminton league play opens on the 3rd floor court.</p></li>
-      <li><time datetime="2026-11-25">25 Nov</time><p>Chess in Room 301. Carroms in Rooms 211 and 209. Arm wrestling registration in Room 414.</p></li>
-      <li><time datetime="2026-11-26">26 Nov</time><p>Table tennis, arm wrestling and football begin. Basketball 3x3 starts at 2:00 pm.</p></li>
-      <li><time datetime="2026-11-27">27 Nov</time><p>Second day for table tennis, arm wrestling, football and basketball. Throw In opens.</p></li>
-      <li><time datetime="2026-11-30">30 Nov</time><p>Penalty Shootout opens. Final standings close the week.</p></li>
-      <li><time datetime="2026-12-16">16—17 Dec</time><p>December fixtures. Details to be posted.</p></li>
-    </ol>
+    <ul class="date-grid" data-date-grid aria-label="Event dates">
+      <li class="date-card"><span class="date-card__date">23 Nov</span><span class="date-card__name">Badminton</span></li>
+      <li class="date-card"><span class="date-card__date">25 Nov</span><span class="date-card__name">Chess</span></li>
+      <li class="date-card"><span class="date-card__date">25 Nov</span><span class="date-card__name">Carroms</span></li>
+      <li class="date-card"><span class="date-card__date">25–27 Nov</span><span class="date-card__name">Arm Wrestling</span></li>
+      <li class="date-card"><span class="date-card__date">26–27 Nov</span><span class="date-card__name">Table Tennis</span></li>
+      <li class="date-card"><span class="date-card__date">26–27 Nov</span><span class="date-card__name">Football 7-a-side</span></li>
+      <li class="date-card"><span class="date-card__date">26–27 Nov</span><span class="date-card__name">Basketball 3x3</span></li>
+      <li class="date-card"><span class="date-card__date">27 Nov</span><span class="date-card__name">Throw In</span></li>
+      <li class="date-card"><span class="date-card__date">30 Nov</span><span class="date-card__name">Penalty Shootout</span></li>
+      <li class="date-card"><span class="date-card__date">30 Nov</span><span class="date-card__name">Final standings</span></li>
+      <li class="date-card"><span class="date-card__date">16–17 Dec</span><span class="date-card__name">December fixtures</span></li>
+    </ul>
+    <div class="date-actions">
+      <button class="date-edit" type="button" data-dates-edit>Edit dates</button>
+    </div>
   </section>
 </main>
 
@@ -155,5 +163,22 @@
   </div>
 </footer>
 </div>
+
+<dialog class="date-editor" data-date-editor aria-labelledby="date-editor-title">
+  <div class="date-editor__form">
+    <div class="date-editor__head">
+      <h2 class="date-editor__title" id="date-editor-title">Edit dates</h2>
+      <button class="date-editor__close" type="button" data-date-close aria-label="Close">×</button>
+    </div>
+    <p class="date-editor__note">Change a name, remove a box, or add another. Saved in this browser.</p>
+    <div class="date-editor__rows" data-date-rows></div>
+    <div class="date-editor__actions">
+      <button class="btn btn--ghost btn--sm" type="button" data-date-add>Add date</button>
+      <span class="date-editor__spacer"></span>
+      <button class="btn btn--ghost btn--sm" type="button" data-date-reset>Reset</button>
+      <button class="btn btn--sm" type="button" data-date-save>Save</button>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>
