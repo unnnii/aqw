@@ -1385,7 +1385,7 @@ body::before { display: none; }
   display: inline-flex;
   align-items: baseline;
   color: var(--ink);
-  font: 800 1.15rem/1 var(--display);
+  font: 800 clamp(1.35rem, 2.4vw, 1.75rem)/1 var(--display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
   text-decoration: none;
@@ -1638,7 +1638,7 @@ html.reveal-on [data-reveal-item].is-in { translate: 0 0; }
 }
 @media (max-width: 620px) {
   .hero { padding-top: 4.15rem; min-height: calc(100svh - 4.15rem); }
-  .site-head__brand { font-size: 1rem; }
+  .site-head__brand { font-size: 1.25rem; }
   .board { padding-top: 2.2rem; }
   .board--page { padding-top: 4.9rem; }
   .board::before { display: none; }
