@@ -666,11 +666,17 @@ html.sheet-open { overflow: hidden; }
   .ops { grid-template-columns: minmax(0, 1fr); }
   .ops__side, .ops__main { min-width: 0; }
   .ops__side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--dash-line); padding: 0.9rem 1rem 0.6rem; }
-  .ops__bar { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 0.65rem; }
-  .ops__brand { grid-column: 1; }
-  .ops__status { grid-column: 1; }
-  .ops__clock { grid-column: 2; grid-row: 1; justify-self: end; }
-  .ops__bar > .hud-btn { grid-column: auto; }
+  .ops__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.5rem;
+    padding-bottom: 0.65rem;
+  }
+  .ops__brand { margin-right: auto; }
+  .ops__status { order: 3; flex: 1 1 100%; }
+  .ops__clock { order: 2; margin-left: auto; }
+  .ops__bar > .hud-btn { order: 2; }
   .ops__tabs { flex-direction: row; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; gap: 0.25rem; margin-top: 0.55rem; padding-bottom: 0.15rem; }
   .ops__tab { width: auto; white-space: nowrap; }
   .ops__foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; margin-top: 0.45rem; padding-top: 0.55rem; }
