@@ -10,69 +10,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201b">
+<link rel="stylesheet" href="css/style.css?v=20261201c">
 <script>document.documentElement.className += " js";</script>
-<script>
-(function () {
-  var d = document.documentElement, seen = false, reduce = false;
-  try { seen = sessionStorage.getItem("aquilae.boot") === "1"; } catch (e) {}
-  try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  if (seen || reduce) { d.className += " is-booted"; return; }
-  try { sessionStorage.setItem("aquilae.boot", "1"); } catch (e) {}
-  d.className += " is-booting";
-  var done = false;
-  function finish() {
-    if (done) return;
-    done = true;
-    var el = document.querySelector("[data-boot]");
-    d.className = d.className.replace(" is-booting", "");
-    if (el) el.className += " is-out";
-    setTimeout(function () {
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-      d.className += " is-booted";
-    }, 720);
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest ? e.target.closest("[data-boot-skip]") : null;
-    if (b) { e.preventDefault(); finish(); }
-  });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") finish(); });
-  var t0 = Date.now();
-  function tick() {
-    var n = document.querySelector("[data-boot-count]");
-    if (n) {
-      var p = Math.min(1, (Date.now() - t0) / 1800);
-      n.textContent = ("00" + Math.round(p * 100)).slice(-3);
-    }
-    if (!done) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-  setTimeout(finish, 2050);
-})();
-</script>
+
 <script type="module" src="js/site.js?v=20261130d"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="boot" data-boot>
-  <div class="boot__panel" aria-hidden="true"></div>
-  <div class="boot__ui" aria-hidden="true">
-    <div class="boot__top"><span>Aquilae // 2026</span><span class="boot__count" data-boot-count>000</span></div>
-    <div class="boot__word"><span class="boot__letter" style="--i:0">A</span><span class="boot__letter" style="--i:1">q</span><span class="boot__letter" style="--i:2">u</span><span class="boot__letter" style="--i:3">i</span><span class="boot__letter" style="--i:4">l</span><span class="boot__letter" style="--i:5">a</span><span class="boot__letter" style="--i:6">e</span></div>
-    <div class="boot__log">
-      <p style="--i:0">mount /sports <b>: ok</b></p>
-      <p style="--i:1">load /routes <b>: 10 open</b></p>
-      <p style="--i:2">sync /scoreboard <b>: pending</b></p>
-      <p style="--i:3">enter campus <b>: ok</b></p>
-    </div>
-  </div>
-  <div class="boot__progress" aria-hidden="true"><i></i></div>
-  <button class="boot__skip" type="button" data-boot-skip>Skip intro</button>
-</div>
+<div class="loadbar" data-loadbar aria-hidden="true"><i></i></div>
 <div class="site-wrapper">
 <header class="site-head">
   <div class="site-head__row">
+    <a class="site-head__brand" href="index.html">Aquilae<span>.</span></a>
     <div class="head-actions">
       <a class="head-cta" href="register.html">Register</a>
       <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
@@ -118,105 +68,72 @@
 
 <main id="main">
   <section class="hero">
-    <h1 class="hero__title">Aquilae<svg class="hero__star" viewBox="0 0 49 49" aria-hidden="true"><path d="m24.5 0 3.3 21.2L49 24.5l-21.2 3.3L24.5 49l-3.3-21.2L0 24.5l21.2-3.3L24.5 0z"/></svg></h1>
     <div class="sep" aria-hidden="true"><span>REGISTRATIONS OPEN</span></div>
     <div class="hero__stage" data-video-stage>
       <video class="hero__reel" src="video/aftermovie-2025-26.mp4" poster="video/aftermovie-2025-26.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Aquilae 2025-26 after movie"></video>
       <div class="hero__veil">
-        <p class="hero__veil-kicker">23—30 Nov &amp; 16—17 Dec</p>
-        <p class="hero__veil-title">Aquilae <span>2026</span></p>
+        <h1 class="hero__veil-title">Aquilae <span>2026</span></h1>
+        <p class="hero__veil-lead">The biggest intra-college competition on campus.</p>
         <div class="hero__veil-actions">
           <a class="btn" href="register.html">Register</a>
-          <a class="btn btn--ghost" href="rules.html">Rulebook</a>
+          <a class="btn btn--ghost" href="competitions.html">See the board</a>
         </div>
       </div>
     </div>
-    <div class="sep" aria-hidden="true"><span>AQUILAESHC2026</span></div>
     <div class="hero__meta">
       <div><strong>23—30 Nov &amp; 16—17 Dec</strong>2026</div>
     </div>
-    <div class="hero__statement">
-      <p class="statement">The biggest <em>intra-college</em> competition on campus.</p>
-      <div class="hero__actions">
-        <a class="btn" href="competitions.html">See the board</a>
-        <a class="btn btn--ghost" href="schedule.html">Schedule</a>
-      </div>
-    </div>
   </section>
 
   <section class="section">
-    <div class="section__head" data-reveal>
-      <span class="eyebrow">Scoreboard</span>
+    <div class="section__head">
       <div>
         <h2 class="display">Points on the board</h2>
         <p class="lead">Eleven groups, ranked by every point earned across the 2026 competitions.</p>
-        <div class="actions actions--end"><a class="btn" href="scoreboard.html">Open scoreboard</a></div>
       </div>
+      <a class="btn btn--ghost" href="scoreboard.html">Open scoreboard</a>
     </div>
-    <div class="table-wrap" data-reveal>
-      <table>
-        <caption>Top of the table</caption>
-        <thead><tr><th scope="col">Rank</th><th scope="col">Group</th><th scope="col">Points</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">1</th><td>BA, MA Eng &amp; B.Sc Eco</td><td>75</td></tr>
-          <tr><th scope="row">2</th><td>BBA IM &amp; BSW</td><td>50</td></tr>
-          <tr><th scope="row">3</th><td>B.Com CA &amp; MSW</td><td>30</td></tr>
-          <tr><th scope="row">3</th><td>BBA BA &amp; LSM</td><td>30</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <ol class="standings" aria-label="Top four groups">
+      <li class="standing standing--first">
+        <span class="standing__rank">1</span>
+        <span class="standing__group">BA, MA Eng &amp; B.Sc Eco</span>
+        <span class="standing__points">75<small>pts</small></span>
+      </li>
+      <li class="standing">
+        <span class="standing__rank">2</span>
+        <span class="standing__group">BBA IM &amp; BSW</span>
+        <span class="standing__points">50<small>pts</small></span>
+      </li>
+      <li class="standing">
+        <span class="standing__rank">3</span>
+        <span class="standing__group">B.Com CA &amp; MSW</span>
+        <span class="standing__points">30<small>pts</small></span>
+      </li>
+      <li class="standing">
+        <span class="standing__rank">3</span>
+        <span class="standing__group">BBA BA &amp; LSM</span>
+        <span class="standing__points">30<small>pts</small></span>
+      </li>
+    </ol>
   </section>
-
 
   <section class="section">
-    <div class="section__head" data-reveal>
-      <span class="eyebrow">Schedule</span>
+    <div class="section__head">
       <div>
         <h2 class="display">Dates on the wall</h2>
-        <p class="lead">Most events start at 1:45 pm. Basketball starts at 2:00 pm. Report early and carry your roll number.</p>
+        <p class="lead">Most events start at 1:45 pm. Basketball starts at 2:00 pm.</p>
       </div>
+      <a class="btn btn--ghost" href="schedule.html">Full schedule</a>
     </div>
-    <div class="days" data-reveal>
-      <div class="day" data-reveal-item>
-        <h3>23 Nov</h3>
-        <div class="slot"><time datetime="2026-11-23T13:45">From 1:45 pm</time><p>Badminton league play opens on the 3rd floor court.</p></div>
-      </div>
-      <div class="day" data-reveal-item>
-        <h3>25 Nov</h3>
-        <div class="slot"><time datetime="2026-11-25T13:45">1:45 pm</time><p>Chess opens in Room 301. Carroms opens in Rooms 211 and 209.</p></div>
-        <div class="slot"><time datetime="2026-11-25">All day</time><p>Arm wrestling registration and weighing in at Room 414.</p></div>
-      </div>
-      <div class="day" data-reveal-item>
-        <h3>26 Nov</h3>
-        <div class="slot"><time datetime="2026-11-26T13:45">1:45 pm</time><p>Table tennis, arm wrestling and football begin.</p></div>
-        <div class="slot"><time datetime="2026-11-26T14:00">2:00 pm</time><p>Basketball 3x3 begins at SH School Court.</p></div>
-      </div>
-      <div class="day" data-reveal-item>
-        <h3>27 Nov</h3>
-        <div class="slot"><time datetime="2026-11-27T13:45">1:45 pm</time><p>Second day for the 26 Nov events.</p></div>
-        <div class="slot"><time datetime="2026-11-27">Spot</time><p>Throw In opens during the semifinals and finals.</p></div>
-      </div>
-      <div class="day" data-reveal-item>
-        <h3>30 Nov</h3>
-        <div class="slot"><time datetime="2026-11-30">Spot</time><p>Penalty Shootout opens during the semifinals and finals.</p></div>
-        <div class="slot"><time datetime="2026-11-30">Final</time><p>Final standings close the week.</p></div>
-      </div>
-      <div class="day" data-reveal-item>
-        <h3>16 Dec</h3>
-        <div class="slot"><time datetime="2026-12-16">TBA</time><p>December fixtures will be posted here.</p></div>
-      </div>
-      <div class="day" data-reveal-item>
-        <h3>17 Dec</h3>
-        <div class="slot"><time datetime="2026-12-17">TBA</time><p>December fixtures will be posted here.</p></div>
-      </div>
-      <a class="day day--more" href="schedule.html" data-reveal-item>
-        <h3>All dates</h3>
-        <p class="day__range">23—30 Nov<br>16—17 Dec 2026</p>
-        <span class="day__go">Full schedule →</span>
-      </a>
-    </div>
+    <ol class="date-list">
+      <li><time datetime="2026-11-23">23 Nov</time><p>Badminton league play opens on the 3rd floor court.</p></li>
+      <li><time datetime="2026-11-25">25 Nov</time><p>Chess in Room 301. Carroms in Rooms 211 and 209. Arm wrestling registration in Room 414.</p></li>
+      <li><time datetime="2026-11-26">26 Nov</time><p>Table tennis, arm wrestling and football begin. Basketball 3x3 starts at 2:00 pm.</p></li>
+      <li><time datetime="2026-11-27">27 Nov</time><p>Second day for table tennis, arm wrestling, football and basketball. Throw In opens.</p></li>
+      <li><time datetime="2026-11-30">30 Nov</time><p>Penalty Shootout opens. Final standings close the week.</p></li>
+      <li><time datetime="2026-12-16">16—17 Dec</time><p>December fixtures. Details to be posted.</p></li>
+    </ol>
   </section>
-
 </main>
 
 <footer class="site-foot">
