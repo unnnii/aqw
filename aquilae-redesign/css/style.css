@@ -1676,3 +1676,32 @@ html.reveal-on [data-reveal-item].is-in { translate: 0 0; }
   .standing { transition: none; }
   .standing:hover { transform: none; }
 }
+
+/* ---------- Menu: fit the viewport and scroll when it cannot ---------- */
+.menu__nav {
+  justify-content: center;
+  justify-content: safe center;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 166, 92, 0.5) transparent;
+}
+.menu__nav::-webkit-scrollbar { width: 6px; }
+.menu__nav::-webkit-scrollbar-thumb {
+  background: rgba(201, 166, 92, 0.45);
+  border-radius: 3px;
+}
+.menu__nav::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-height: 800px) {
+  .menu__nav { gap: 0.1rem; padding: clamp(0.5rem, 2vh, 1.4rem) 0; }
+  .menu__link { font-size: min(clamp(2.05rem, 11.5vw, 5.6rem), 9.2vh); }
+}
+@media (max-height: 600px) {
+  .menu__nav { gap: 0; padding: 0.35rem 0; }
+  .menu__bar { gap: 0.5rem; }
+  .menu__foot { padding-top: 0.4rem; }
+  .menu__link { font-size: min(clamp(1.9rem, 10.5vw, 4rem), 9vh); }
+}
