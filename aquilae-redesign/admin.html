@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201k">
-<link rel="stylesheet" href="css/admin.css?v=20261129o">
+<link rel="stylesheet" href="css/style.css?v=20261201l">
+<link rel="stylesheet" href="css/admin.css?v=20261201l">
 <script>document.documentElement.classList.add("hud-js", "hud-ready");</script>
 </head>
 <body class="console">
@@ -55,11 +55,12 @@
   <nav class="ops__tabs" role="tablist" aria-label="Console sections">
     <button class="ops__tab" role="tab" id="tab-overview" aria-controls="pane-overview" aria-selected="true" tabindex="0" data-tab="overview">01 Overview</button>
     <button class="ops__tab" role="tab" id="tab-events" aria-controls="pane-events" aria-selected="false" tabindex="-1" data-tab="events">02 Events</button>
-    <button class="ops__tab" role="tab" id="tab-entries" aria-controls="pane-entries" aria-selected="false" tabindex="-1" data-tab="entries">03 Entries</button>
-    <button class="ops__tab" role="tab" id="tab-scores" aria-controls="pane-scores" aria-selected="false" tabindex="-1" data-tab="scores">04 Scores</button>
-    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">05 Teams</button>
-    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">06 Users</button>
-    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">07 System</button>
+    <button class="ops__tab" role="tab" id="tab-dates" aria-controls="pane-dates" aria-selected="false" tabindex="-1" data-tab="dates">03 Dates</button>
+    <button class="ops__tab" role="tab" id="tab-entries" aria-controls="pane-entries" aria-selected="false" tabindex="-1" data-tab="entries">04 Entries</button>
+    <button class="ops__tab" role="tab" id="tab-scores" aria-controls="pane-scores" aria-selected="false" tabindex="-1" data-tab="scores">05 Scores</button>
+    <button class="ops__tab" role="tab" id="tab-teams" aria-controls="pane-teams" aria-selected="false" tabindex="-1" data-tab="teams">06 Teams</button>
+    <button class="ops__tab" role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false" tabindex="-1" data-tab="users">07 Users</button>
+    <button class="ops__tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-tab="system">08 System</button>
   </nav>
 
   <section class="pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0" data-pane="overview">
@@ -93,6 +94,25 @@
       </div>
     </div>
     <ul class="rows" data-event-list></ul>
+  </section>
+
+  <section class="pane" id="pane-dates" role="tabpanel" aria-labelledby="tab-dates" tabindex="0" data-pane="dates" hidden>
+    <div class="pane__head">
+      <div>
+        <p class="kicker">Dates</p>
+        <h2 class="pane__title">Dates on the wall</h2>
+      </div>
+      <div class="pane__tools">
+        <p class="pane__note"><b data-dates-count>11</b> boxes</p>
+        <button class="hud-btn hud-btn--sm" type="button" data-dates-add>Add date</button>
+      </div>
+    </div>
+    <p class="hintline">These are the small event boxes on the home page. Edits save in this browser.</p>
+    <div class="date-rows" data-dates-rows></div>
+    <div class="date-rows__foot">
+      <button class="hud-btn hud-btn--ghost hud-btn--sm" type="button" data-dates-reset>Reset to placeholders</button>
+      <button class="hud-btn hud-btn--sm" type="button" data-dates-save>Save dates</button>
+    </div>
   </section>
 
   <section class="pane" id="pane-entries" role="tabpanel" aria-labelledby="tab-entries" tabindex="0" data-pane="entries" hidden>
@@ -250,6 +270,6 @@
   </div>
 </div>
 
-<script type="module" src="js/admin.js?v=20261129o"></script>
+<script type="module" src="js/admin.js?v=20261201l"></script>
 </body>
 </html>

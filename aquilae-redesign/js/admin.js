@@ -1331,3 +1331,175 @@ if (signoutBtn) {
     showGate();
   });
 }
+
+
+/* ---------- Dates on the wall (shared with the home page) ---------- */
+
+(function () {
+  var rowsEl = document.querySelector("[data-dates-rows]");
+  if (!rowsEl) return;
+
+  var KEY = "aquilae.dates.v1";
+  var DEFAULTS = [
+  {
+    "date": "23 Nov",
+    "event": "Badminton"
+  },
+  {
+    "date": "25 Nov",
+    "event": "Chess"
+  },
+  {
+    "date": "25 Nov",
+    "event": "Carroms"
+  },
+  {
+    "date": "25–27 Nov",
+    "event": "Arm Wrestling"
+  },
+  {
+    "date": "26–27 Nov",
+    "event": "Table Tennis"
+  },
+  {
+    "date": "26–27 Nov",
+    "event": "Football 7-a-side"
+  },
+  {
+    "date": "26–27 Nov",
+    "event": "Basketball 3x3"
+  },
+  {
+    "date": "27 Nov",
+    "event": "Throw In"
+  },
+  {
+    "date": "30 Nov",
+    "event": "Penalty Shootout"
+  },
+  {
+    "date": "30 Nov",
+    "event": "Final standings"
+  },
+  {
+    "date": "16–17 Dec",
+    "event": "December fixtures"
+  }
+];
+  var countEl = document.querySelector("[data-dates-count]");
+
+  function read() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return DEFAULTS.slice();
+      var data = JSON.parse(raw);
+      if (!Array.isArray(data)) return DEFAULTS.slice();
+      return data.filter(function (item) {
+        return item && typeof item.date === "string" && typeof item.event === "string" && item.event.trim();
+      }).map(function (item) {
+        return { date: item.date, event: item.event };
+      });
+    } catch (error) {
+      return DEFAULTS.slice();
+    }
+  }
+
+  function write(list) {
+    try { window.localStorage.setItem(KEY, JSON.stringify(list)); } catch (error) {}
+  }
+
+  function updateCount() {
+    if (countEl) countEl.textContent = String(rowsEl.querySelectorAll(".date-row").length);
+  }
+
+  function makeRow(item) {
+    var row = document.createElement("div");
+    row.className = "date-row";
+
+    var dateField = document.createElement("label");
+    dateField.className = "fld";
+    var dateLabel = document.createElement("span");
+    dateLabel.textContent = "Date";
+    var dateInput = document.createElement("input");
+    dateInput.type = "text";
+    dateInput.value = item.date;
+    dateInput.placeholder = "23 Nov";
+    dateField.appendChild(dateLabel);
+    dateField.appendChild(dateInput);
+
+    var eventField = document.createElement("label");
+    eventField.className = "fld";
+    var eventLabel = document.createElement("span");
+    eventLabel.textContent = "Event";
+    var eventInput = document.createElement("input");
+    eventInput.type = "text";
+    eventInput.value = item.event;
+    eventInput.placeholder = "Event name";
+    eventField.appendChild(eventLabel);
+    eventField.appendChild(eventInput);
+
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "hud-btn hud-btn--ghost hud-btn--sm";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", function () {
+      row.remove();
+      updateCount();
+    });
+
+    row.appendChild(dateField);
+    row.appendChild(eventField);
+    row.appendChild(remove);
+    return row;
+  }
+
+  function render(list) {
+    rowsEl.textContent = "";
+    list.forEach(function (item) { rowsEl.appendChild(makeRow(item)); });
+    updateCount();
+  }
+
+  function collect() {
+    var list = [];
+    Array.prototype.forEach.call(rowsEl.querySelectorAll(".date-row"), function (row) {
+      var inputs = row.querySelectorAll("input");
+      var date = inputs[0].value.trim();
+      var event = inputs[1].value.trim();
+      if (event) list.push({ date: date, event: event });
+    });
+    return list;
+  }
+
+  render(read());
+
+  var add = document.querySelector("[data-dates-add]");
+  if (add) {
+    add.addEventListener("click", function () {
+      rowsEl.appendChild(makeRow({ date: "", event: "" }));
+      updateCount();
+      var rows = rowsEl.querySelectorAll(".date-row");
+      var last = rows[rows.length - 1];
+      var input = last && last.querySelector("input");
+      if (input) input.focus();
+    });
+  }
+
+  var save = document.querySelector("[data-dates-save]");
+  if (save) {
+    save.addEventListener("click", function () {
+      var list = collect();
+      write(list);
+      render(list);
+      logLine("dates on the wall — " + list.length + " boxes saved", "good");
+    });
+  }
+
+  var reset = document.querySelector("[data-dates-reset]");
+  if (reset) {
+    reset.addEventListener("click", function () {
+      try { window.localStorage.removeItem(KEY); } catch (error) {}
+      render(DEFAULTS.slice());
+      logLine("dates on the wall — reset to placeholders", "good");
+    });
+  }
+})();
