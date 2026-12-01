@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home | Aquilae</title>
-<meta name="description" content="Aquilae is the campus's biggest intra-college sport fest, running 23–30 November and 16–17 December 2026. Ten entry routes, eleven groups, one campus.">
+<meta name="description" content="Aquilae is the campus's biggest intra-college sport fest, running 23–30 November and 16–17 December 2026. Eleven groups, one scoreboard.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261201c">
 <script>document.documentElement.className += " js";</script>
 
-<script type="module" src="js/site.js?v=20261130d"></script>
+<script type="module" src="js/site.js?v=20261201d"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,8 +61,8 @@
   </nav>
   <div class="menu__foot">
     <span><b>23—30</b> Nov · <b>16—17</b> Dec 2026</span>
-    <span>Sacred Heart College · East Campus</span>
-    <span><b>10</b> routes · <b>11</b> groups</span>
+    <span>Sacred Heart College</span>
+    <span><b>11</b> groups</span>
   </div>
 </div>
 
@@ -85,15 +85,17 @@
     </div>
   </section>
 
-  <section class="section">
-    <div class="section__head">
-      <div>
-        <h2 class="display">Points on the board</h2>
-        <p class="lead">Eleven groups, ranked by every point earned across the 2026 competitions.</p>
+  <section class="board">
+    <div class="board__inner">
+      <div class="board__head">
+        <div>
+          <p class="board__kicker">Scoreboard</p>
+          <h2 class="board__title">Points on the board</h2>
+          <p class="board__lead">Eleven groups, ranked by every point earned across the 2026 competitions.</p>
+        </div>
+        <a class="btn btn--onred" href="scoreboard.html">Open scoreboard</a>
       </div>
-      <a class="btn btn--ghost" href="scoreboard.html">Open scoreboard</a>
-    </div>
-    <ol class="standings" aria-label="Top four groups">
+      <ol class="standings" aria-label="Top four groups">
       <li class="standing standing--first">
         <span class="standing__rank">1</span>
         <span class="standing__group">BA, MA Eng &amp; B.Sc Eco</span>
@@ -114,7 +116,8 @@
         <span class="standing__group">BBA BA &amp; LSM</span>
         <span class="standing__points">30<small>pts</small></span>
       </li>
-    </ol>
+      </ol>
+    </div>
   </section>
 
   <section class="section">

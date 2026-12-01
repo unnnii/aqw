@@ -1,3 +1,14 @@
+/* Loading bar: fill while the document loads, then fade out. */
+(function () {
+  var bar = document.querySelector("[data-loadbar]");
+  if (!bar) return;
+  var finish = function () { bar.classList.add("is-done"); };
+  requestAnimationFrame(function () { bar.classList.add("is-live"); });
+  if (document.readyState === "complete") finish();
+  else window.addEventListener("load", finish, { once: true });
+  window.setTimeout(finish, 5000);
+})();
+
 /* Aquilae site behaviour: nav, footer year, live status, ticker strips and
    additive scroll reveals. No third-party scripts; everything stays readable
    if this file fails. */
