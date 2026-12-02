@@ -23,7 +23,7 @@ The root `index.html` is a redirect into `aquilae-redesign/`, which holds the ac
 | **Events** | 10 across individual, doubles, team and spot-entry routes |
 | **Stack** | HTML, CSS, vanilla JS |
 | **Build step** | None — open and serve |
-| **Backend** | None yet (see [Upcoming changes](#upcoming-changes)) |
+| **Backend** | Supabase (`batch_entries`, `team_entries`) via a public insert-only key |
 | **Hosting** | GitHub Pages, `main` branch, repo root |
 
 ## Pages
@@ -36,8 +36,9 @@ The root `index.html` is a redirect into `aquilae-redesign/`, which holds the ac
 | `aquilae-redesign/schedule.html` | Schedule | Day-by-day fixtures for the seven listed dates, plus reporting rules |
 | `aquilae-redesign/rules.html` | Rules | General instructions and per-event rules |
 | `aquilae-redesign/scoreboard.html` | Scoreboard | Group standings and the points-per-placing table |
-| `aquilae-redesign/gallery.html` | Gallery | 2025–26 aftermovie poster and eight reserved frames |
-| `aquilae-redesign/register.html` | Register | One-event entry form with client-side checks only |
+| `aquilae-redesign/gallery.html` | Gallery (hidden) | 2025–26 aftermovie poster and eight reserved frames. Unlinked and `noindex` for now |
+| `aquilae-redesign/register.html` | Register | Batch entry form: captain details and one participant row per event |
+| `aquilae-redesign/register-team.html` | Team entry | Team form: captain details and one member row per player |
 | `aquilae-redesign/admin.html` | Console | Operator console: overview, events, entries, scores, teams, users, system. `noindex`, not linked from the public nav |
 | `aquilae-redesign/404.html` | 404 | Not-found page in the same visual language |
 
@@ -45,16 +46,15 @@ The root `index.html` is a redirect into `aquilae-redesign/`, which holds the ac
 
 This is the next pass on the site, ordered by what blocks launch. Each item is drawn from a placeholder or gap that is currently shipped in the code.
 
-### 1. Make registration actually submit
+### 1. Harden registration
 
-Right now `register.html` validates the form and echoes a summary back, but nothing leaves the browser. The page says so explicitly.
+Both forms now post to Supabase with the public insert-only key, and show a confirmation or an error inline.
 
-- Add a small API endpoint (Supabase, Cloudflare Worker or equivalent) that accepts an entry and returns a receipt.
-- Validate server-side: required fields, roll number format, duplicate entry per player/event, event capacity and open/closed status.
-- Show a real confirmation state with an entry reference, and an error state that does not lose the typed answers.
-- Keep the current markup and no-JS fallback; only the submit path changes.
+- Add an entry reference or receipt to the confirmation panel, not just a summary line.
+- Confirm server-side constraints cover duplicate roll numbers, event capacity and open/closed status.
+- Keep the no-JS fallback and the two forms in step as events change.
 
-**Touches:** `aquilae-redesign/register.html`, `aquilae-redesign/js/register.js`, new API route.
+**Touches:** `aquilae-redesign/register.html`, `aquilae-redesign/register-team.html`, `aquilae-redesign/js/register.js`.
 
 ### 2. Replace the console's browser gate with real auth
 
@@ -109,7 +109,7 @@ The schedule page carries a deliberate placeholder: "Add the organiser contact d
 
 ### 7. Unify the event list
 
-The event catalogue lives twice: `js/config.js` (`window.AQUILAE_EVENTS`) and `seedDB()` in `js/admin.js`. Names, routes and statuses can drift.
+The event catalogue lives twice: `js/config.js` (`window.AQUIL_EVENTS`) and `seedDB()` in `js/admin.js`. Names, routes and statuses can drift.
 
 - Move the catalogue to one JSON file or an API endpoint.
 - Let the console edit that source, and have the public board and registration form read from it.
@@ -128,6 +128,8 @@ The event catalogue lives twice: `js/config.js` (`window.AQUILAE_EVENTS`) and `s
 **Touches:** every page head, repo root, GitHub Pages settings.
 
 ## Recently shipped
+
+- **3 Dec 2026** — Registration goes live: batch and team forms post to Supabase; gallery unlinked and `noindex` for now.
 
 - **30 Nov 2026** — Content pass: new dates, scoreboard moved up top, competition board in registration, gallery page, footer credit.
 - **30 Nov 2026** — Full-bleed hero film with the AQUILAE 2026 veil and a persistent Register bar.
@@ -150,15 +152,16 @@ The event catalogue lives twice: `js/config.js` (`window.AQUILAE_EVENTS`) and `s
     ├── scoreboard.html
     ├── gallery.html
     ├── register.html
+    ├── register-team.html
     ├── admin.html              # operator console (noindex)
     ├── 404.html
     ├── css/
     │   ├── style.css           # shared design system and public pages
     │   └── admin.css           # console / HUD skin
     ├── js/
-    │   ├── config.js           # event catalogue used by registration
+    │   ├── config.js           # Supabase config, events, groups, courses
     │   ├── site.js             # menu, boot intro, ticker, reveals
-    │   ├── register.js         # registration form behaviour
+    │   ├── register.js         # batch and team forms, Supabase POST
     │   └── admin.js            # console data model and editors
     ├── img/
     │   └── menu-contour.svg
@@ -184,8 +187,8 @@ There is no install, build or test step. Edit the file, refresh the browser.
 
 - **No framework, no dependencies.** Fonts are the only third-party request (Albert Sans and JetBrains Mono via Google Fonts). All behaviour is hand-written ES5-style JavaScript.
 - **`js/site.js`** handles the full-screen menu (focus trap, Escape, inert), the one-per-session boot intro, the sticky header state, the marquee strips and the additive scroll reveals. It exits cleanly if elements are missing.
-- **`js/config.js`** holds the event list read by the registration form. Closed events and spot-entry events are filtered out.
-- **`js/register.js`** fills the event select, validates the entry and prints a local summary. It does not transmit anything.
+- **`js/config.js`** holds the Supabase connection, event catalogue, groups, courses and years read by both registration forms. Closed and spot-entry events are filtered out of the menus.
+- **`js/register.js`** builds participant and member rows, validates both forms and posts entries to `batch_entries` or `team_entries` with the public insert-only key. It never reads from the database.
 - **`js/admin.js`** seeds and persists the console database, renders every tab, computes standings, and exports entries as CSV. It is intentionally local-only for now.
 - **`css/style.css`** and `css/admin.css` carry the design system. Motion respects `prefers-reduced-motion`, the intro can be skipped, and content stays readable if JavaScript fails.
 
@@ -198,13 +201,15 @@ There is no install, build or test step. Edit the file, refresh the browser.
 | `aquilae.console.session` | `sessionStorage` | Signed-in flag for the current tab |
 | `aquilae.boot` | `sessionStorage` | Skips the intro once per session |
 
-> **Important:** everything in the console is per-browser and unencrypted. Clearing site data resets it to the seed data. This is a working model, not production auth or storage — items 1–3 above are what change that.
+> **Important:** everything in the console is per-browser and unencrypted. Clearing site data resets it to the seed data. This is a working model, not production auth or storage — the console items above are what change that.
+
+Registration is the exception: entries go straight to the shared Supabase project. Row level security allows `INSERT` for the `anon` role only, so the browser can submit an entry but cannot read, edit or list anything.
 
 ## Editing content
 
 | What | Where |
 |---|---|
-| Events, routes, statuses | `js/config.js` and `seedDB()` in `js/admin.js` (until unified) |
+| Events, routes, statuses | `js/config.js` for the forms; `seedDB()` in `js/admin.js` for the console (until unified) |
 | Dates and venues | `competitions.html`, `schedule.html`, `index.html` |
 | Standings and points | `scoreboard.html` and the home top-four table |
 | Rules | `rules.html` |
@@ -222,7 +227,7 @@ After editing CSS or JS, bump the `?v=` query string on the affected pages so Pa
 
 ## Credits
 
-Built and maintained by **unni**. Footer credit: *made with immaculate swag by unni for she.*
+Built and maintained by **unni**. Footer credit: *made with immaculate swag by unni for SHC.*
 
 ## License
 
