@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Register | Aquilae</title>
-<meta name="description" content="Demo registration form for Aquilae. No entries are stored yet.">
+<title>Individual entry | Aquilae</title>
+<meta name="description" content="Batch entry for Aquilae 2026: one form per batch, with every participant and the event they are playing.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201o">
+<link rel="stylesheet" href="css/style.css?v=20261203a">
 <script>document.documentElement.className += " js";</script>
 
 <script type="module" src="js/site.js?v=20261201o"></script>
-<script src="js/config.js?v=20261129s"></script>
-<script type="module" src="js/register.js?v=20261129s"></script>
+<script src="js/config.js?v=20261203a"></script>
+<script type="module" src="js/register.js?v=20261203a"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -39,7 +39,6 @@
         <a href="schedule.html">Schedule</a>
         <a href="rules.html">Rules</a>
         <a href="scoreboard.html">Scoreboard</a>
-        <a href="gallery.html">Gallery</a>
         <a href="register.html">Register</a>
       </nav>
     </noscript>
@@ -58,8 +57,7 @@
     <a class="menu__link" href="schedule.html" style="--i:2"><span class="menu__label">Schedule</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
     <a class="menu__link" href="rules.html" style="--i:3"><span class="menu__label">Rules</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
     <a class="menu__link" href="scoreboard.html" style="--i:4"><span class="menu__label">Scoreboard</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="gallery.html" style="--i:5"><span class="menu__label">Gallery</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="register.html" style="--i:6" aria-current="page"><span class="menu__label">Register</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
+    <a class="menu__link" href="register.html" style="--i:5" aria-current="page"><span class="menu__label">Register</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
   </nav>
   <div class="menu__foot">
     <span><b>23—30</b> Nov · <b>16—17</b> Dec 2026</span>
@@ -69,50 +67,66 @@
 </div>
 
 <main id="main">
-  <section class="page-hero page-hero--slim">
-    <h1>Enter one event</h1>
-    <p>Batch and team events take entries here. Spot events are filled at the venue.</p>
+  <section class="page-hero">
+    <span class="eyebrow">Register</span>
+    <h1>Individual<br>events</h1>
+    <p>One form per batch. The batch captain enters their own details, then adds every participant and the event they are playing.</p>
   </section>
 
   <section class="section">
-    <form id="entry-form" class="entry">
-      <div class="entry__field">
-        <label for="entry-event">Event</label>
-        <select id="entry-event" name="event" required></select>
+    <div class="register">
+      <div class="register__switch" data-reveal>
+        <p>Applying for a team event?</p>
+        <a class="btn btn--ghost" href="register-team.html">Team entry</a>
       </div>
-
-      <div class="entry__field">
-        <label for="entry-player">Full name</label>
-        <input id="entry-player" name="player" autocomplete="name" required>
+      <div class="notice">
+        <strong>Spot registration only.</strong> Arm Wrestling, Throw In and Penalty Shootout are entered at the venue, not on this form. Dates and times are on the <a href="rules.html">rules page</a>.
       </div>
+      <div class="notice notice--status" data-form-status hidden role="alert"></div>
+      <noscript><div class="notice">This form needs JavaScript to send your entry. Turn it on in your browser, or ask an organiser to take your details.</div></noscript>
 
-      <div class="entry__field">
-        <label for="entry-batch">Class &amp; batch</label>
-        <input id="entry-batch" name="batch" placeholder="B.Com BA, Batch 05" required>
-      </div>
-
-      <div class="entry__field">
-        <label for="entry-roll">Roll number</label>
-        <input id="entry-roll" name="roll" required>
-      </div>
-
-      <div class="entry__field">
-        <label for="entry-phone">Phone</label>
-        <input id="entry-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
-      </div>
-
-      <div class="entry__field">
-        <label for="entry-partner">Partner or team <span class="entry__optional">optional</span></label>
-        <input id="entry-partner" name="partner">
-      </div>
-
-      <div class="entry__actions">
-        <button class="btn" type="submit">Check entry</button>
-        <p class="entry__note">Nothing is sent from here yet — entries are not connected. <a href="rules.html">Read the rules</a>.</p>
-      </div>
-
-      <p class="entry__result" id="entry-result" role="status" hidden></p>
-    </form>
+      <form method="post" action="#" data-register-form data-form-kind="batch">
+        <div class="form-grid">
+          <div class="field field-full">
+            <h2 class="form-head">Batch captain</h2>
+            <span class="hint">Your own details. We call you about your batch's entries.</span>
+          </div>
+          <div class="field"><label for="captain">Full name</label><input id="captain" name="captain" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="captain_roll">Roll number</label><input id="captain_roll" name="captain_roll" type="text" required><span class="hint">As printed on your college ID.</span></div>
+          <div class="field"><label for="captain_class">Class</label><input id="captain_class" name="captain_class" type="text" placeholder="e.g. B.Com BA" required><span class="hint">Write it in words, as it appears on your ID.</span></div>
+          <div class="field"><label for="captain_year">Year</label><select id="captain_year" name="captain_year" required><option value="">Choose a year</option>
+                <option value="1">1st year</option>
+                <option value="2">2nd year</option>
+                <option value="3">3rd year</option></select></div>
+          <div class="field"><label for="batch_group">Group</label><select id="batch_group" name="batch_group" required><option value="">Choose a group</option>
+                <option value="bcom-tax-a-mcom">B.Com Tax A &amp; M.Com</option>
+                <option value="bcom-tax-b">B.Com Tax B</option>
+                <option value="bcom-ca-msw">B.Com CA &amp; MSW</option>
+                <option value="bcom-fa-msc-evs">B.Com FA &amp; M.Sc EVS</option>
+                <option value="bcom-ba">B.Com BA</option>
+                <option value="bsc-msc-psy">B.Sc &amp; M.Sc Psy</option>
+                <option value="bba-im-bsw">BBA IM &amp; BSW</option>
+                <option value="bba-ba-lsm">BBA BA &amp; LSM</option>
+                <option value="bca-msc-ai">BCA + M.Sc AI</option>
+                <option value="bsc-ca-bcom-tt-gt">B.Sc CA, B.Com TT &amp; GT</option>
+                <option value="ba-ma-eng-bsc-eco">BA, MA Eng &amp; B.Sc Eco</option></select><span class="hint">The combined group your batch is under.</span></div>
+          <div class="field field-full"><label for="phone">Contact number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required><span class="hint">One number per batch, the captain's. WhatsApp is fine.</span></div>
+          <div class="field field-full" role="group" aria-labelledby="participants-label">
+            <h2 class="form-head" id="participants-label">Participants</h2>
+            <span class="hint">One row per participant per event. If someone is playing two events, add them twice.</span>
+            <div class="members" data-participants></div>
+            <div class="members-actions">
+              <button class="btn btn--ghost" type="button" data-participant-add>+ Add participant</button>
+              <span class="members-count" data-participants-count></span>
+            </div>
+          </div>
+          <div class="field field-full"><label class="check" for="agree"><input id="agree" name="agree_rules" type="checkbox" value="yes" required><span>I have read the <a href="rules.html">rules</a> and the details above are correct.</span></label></div>
+          <div class="field field-full"><button class="btn reg-submit" type="submit">Submit batch entry</button></div>
+        </div>
+        <input type="text" name="_gotcha" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+      </form>
+      <div class="notice notice--success" data-form-success hidden role="status"><strong>Batch entry received.</strong> <span data-form-success-detail></span></div>
+    </div>
   </section>
 </main>
 
@@ -126,7 +140,6 @@
       <a href="schedule.html">Schedule</a>
       <a href="rules.html">Rules</a>
       <a href="scoreboard.html">Scoreboard</a>
-      <a href="gallery.html">Gallery</a>
       <a href="register.html">Register</a>
     </nav>
     <p>© <span data-year>2026</span> Aquilae</p>
