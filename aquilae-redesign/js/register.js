@@ -150,7 +150,7 @@
   }
 
   function field(labelText, control) {
-    var wrap = el('div', 'field');
+    var wrap = el('label', 'field');
     var label = el('span', 'member-label');
     label.textContent = labelText;
     wrap.appendChild(label);
@@ -370,6 +370,13 @@
     var hintLine = form.querySelector('[data-members-hint]');
     var eventSelect = form.elements['event'];
     if (!list || !addButton || !eventSelect) { return; }
+
+    /* A link like register-team.html?event=football-7s opens the form with
+     * the event already chosen and the minimum squad rows ready. */
+    var presetEvent = preset && bySlug[preset];
+    if (presetEvent && presetEvent.kind === 'team' && !presetEvent.closed) {
+      eventSelect.value = preset;
+    }
 
     function rows() {
       return Array.prototype.slice.call(list.querySelectorAll('[data-row]'));
