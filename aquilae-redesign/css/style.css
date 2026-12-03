@@ -908,9 +908,12 @@ html.reveal-on [data-reveal-item]:nth-child(6) { transition-delay: 300ms; }
   color: var(--ink);
   visibility: hidden;
   opacity: 0;
-  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+  transition: opacity 0.22s ease, visibility 0s linear 0.3s;
 }
-.menu { outline: 0; overflow: hidden; contain: layout paint; }
+/* Overlay: keep the clip, drop paint containment (it makes the browser repaint
+   the whole full-screen layer while the links move) and let the fade ride the
+   compositor. */
+.menu { outline: 0; overflow: hidden; contain: layout; will-change: opacity; }
 .menu[data-open="true"] {
   visibility: visible;
   opacity: 1;
@@ -923,6 +926,20 @@ html.menu-open .sep__track,
 html.menu-open .hero::before,
 html.menu-open .hero::after,
 html.menu-open .hero__star { animation-play-state: paused; }
+
+/* Locking the page for the overlay removes the scrollbar, which reflows the
+   whole document at the first frame of the fade. Reserve the gutter so nothing
+   jumps. */
+html.menu-open { scrollbar-gutter: stable; overscroll-behavior: none; }
+
+/* The overlay is opaque, so nothing behind it is visible while it animates. A
+   stuck header re-blurring a playing video costs a frame every tick, so hold
+   the blur for the length of the menu. */
+html.menu-open .site-head,
+html.menu-open .site-head.is-stuck {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 .menu__bg {
   position: absolute;
@@ -953,6 +970,7 @@ html.menu-open .hero__star { animation-play-state: paused; }
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.3s ease, transform 0.3s var(--ease);
+  will-change: transform, opacity;
 }
 .menu[data-open="true"] .menu__bar {
   opacity: 1;
@@ -1026,6 +1044,7 @@ html.menu-open .hero__star { animation-play-state: paused; }
   opacity: 0;
   transform: translateY(0.5em);
   transition: color 0.3s var(--ease), opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  will-change: transform, opacity;
 }
 .menu[data-open="true"] .menu__link {
   opacity: 1;
@@ -1071,7 +1090,7 @@ html.menu-open .hero__star { animation-play-state: paused; }
 
 @media (hover: hover) {
   .menu__link:hover .menu__ch,
-  .menu__link:focus-visible .menu__ch { transform: translateY(-0.075em); }
+  .menu__link:focus-visible .menu__ch { transform: translateY(-0.075em); will-change: transform; }
 }
 
 .menu__foot {
