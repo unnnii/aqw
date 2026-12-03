@@ -12,6 +12,7 @@
   var events = window.AQUIL_ACTIVE_EVENTS || [];
   var bySlug = window.AQUIL_EVENT_BY_SLUG || {};
   var groups = window.AQUIL_GROUPS || [];
+  var courses = window.AQUIL_COURSES || [];
   var years = window.AQUIL_YEARS || [];
   if (!cfg) { return; }
 
