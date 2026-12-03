@@ -1356,7 +1356,8 @@ function applyPermissions() {
     if (tab.getAttribute("aria-selected") === "true") current = tab;
   });
 
-  if (!current || current.hidden) {
+  var onOverview = current && current.dataset.tab === "overview";
+  if (!current || current.hidden || (!isOwner() && onOverview)) {
     var first = null;
     /* A limited operator lands on their work, not on a read-only overview. */
     tabs.forEach(function (tab) {
