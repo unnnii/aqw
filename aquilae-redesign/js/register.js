@@ -1,29 +1,23 @@
-/* Aquilae 2026 — registration submission.
+/* Aquilae 2026 — the one registration form.
  *
- * Batch/individual events post one row per batch to batch_entries, with every
- * participant and the event they are playing. Team events post one row per
- * team to team_entries. Both use the public insert-only key, so the browser
+ * A single form covers every event on the board. A solo event posts one row
+ * per participant to batch_entries; a group event posts the captain plus the
+ * squad to team_entries. Both use the public insert-only key, so the browser
  * can write an entry but cannot read anything back.
  */
 (function () {
   'use strict';
 
   var cfg = window.AQUIL_SUPABASE;
-  var events = window.AQUIL_EVENTS || [];
+  var events = window.AQUIL_ACTIVE_EVENTS || [];
   var bySlug = window.AQUIL_EVENT_BY_SLUG || {};
-  var courses = window.AQUIL_COURSES || [];
   var groups = window.AQUIL_GROUPS || [];
   var years = window.AQUIL_YEARS || [];
-  var individualEvents = window.AQUIL_INDIVIDUAL_EVENTS || [];
   if (!cfg) { return; }
 
   var LABELS = {};
-  events.forEach(function (event) { LABELS[event.slug] = event.label; });
+  (window.AQUIL_EVENTS || []).forEach(function (event) { LABELS[event.slug] = event.label; });
   groups.forEach(function (group) { LABELS[group.value] = group.label; });
-
-  var eventOptions = individualEvents.map(function (event) {
-    return { value: event.slug, label: event.label };
-  });
 
   var preset = null;
   try {
@@ -31,9 +25,11 @@
   } catch (e) {
     preset = null;
   }
-  if (preset && (!bySlug[preset] || bySlug[preset].closed)) { preset = null; }
+  if (preset && (!bySlug[preset] || bySlug[preset].closed || bySlug[preset].disabled)) {
+    preset = null;
+  }
 
-  function api(path) { return cfg.url + '/rest/v1/' + path; }
+  function api(pathText) { return cfg.url + '/rest/v1/' + pathText; }
 
   function headers() {
     return {
@@ -44,9 +40,9 @@
   }
 
   function text(form, name) {
-    var field = form.elements[name];
-    if (!field) { return ''; }
-    return String(field.value || '').trim();
+    var box = form.elements[name];
+    if (!box) { return ''; }
+    return String(box.value || '').trim();
   }
 
   function number(form, name) {
@@ -71,7 +67,7 @@
       return 'Too many entries in a short time. Wait a minute and try again.';
     }
     if (code === '23514' || response.status === 400) {
-      return 'Some details were rejected. Check the phone number, roll number, group and events.';
+      return 'Some details were rejected. Check the phone number, roll number, group and event.';
     }
     if (response.status === 429) {
       return 'Too many entries in a short time. Wait a minute and try again.';
@@ -114,7 +110,7 @@
       submit.textContent = 'Sending…';
       submit.disabled = true;
     } else {
-      submit.textContent = submit.dataset.label || 'Submit';
+      submit.textContent = submit.dataset.label || 'Submit entry';
       submit.disabled = false;
     }
   }
@@ -213,273 +209,165 @@
     return { row: row, grid: grid };
   }
 
-  function rankingField() {
-    var wrap = field('Chess ranking', textInput('participant_ranking', 'e.g. FIDE 1450, or your college rank'));
-    wrap.className = 'field field-full';
-    wrap.setAttribute('data-ranking', '');
-    wrap.hidden = true;
-    return wrap;
-  }
-
-  function syncRanking(row) {
-    if (!row) { return; }
-    var select = row.querySelector('[name="participant_event"]');
-    var wrap = row.querySelector('[data-ranking]');
-    if (!select || !wrap) { return; }
-    var needed = select.value === 'chess';
-    wrap.hidden = !needed;
-    var input = wrap.querySelector('input');
-    if (input) { input.required = needed; }
-  }
-
-  function participantRow(presetEvent) {
+  function personRow() {
     var parts = rowShell('');
     parts.grid.appendChild(field('Name', textInput('participant_name', 'Full name')));
+    parts.grid.appendChild(field('Class', textInput('participant_class', 'e.g. B.Com BA')));
     parts.grid.appendChild(field('Year', selectBox('participant_year', years, 'Year')));
     parts.grid.appendChild(field('Roll number', textInput('participant_roll', 'e.g. 21BCA045')));
-    parts.grid.appendChild(field('Event', selectBox('participant_event', eventOptions, 'Event')));
-    parts.grid.appendChild(rankingField());
-
-    if (presetEvent) {
-      var select = parts.grid.querySelector('[name="participant_event"]');
-      if (select) { select.value = presetEvent; }
-    }
-
-    syncRanking(parts.row);
     return parts.row;
-  }
-
-  function participantsFrom(form) {
-    var list = form.querySelector('[data-participants]') || form;
-    return Array.prototype.slice.call(list.querySelectorAll('[data-row]'))
-      .map(function (row) {
-        var value = function (name) {
-          var input = row.querySelector('[name="' + name + '"]');
-          return input ? String(input.value || '').trim() : '';
-        };
-        var event = value('participant_event');
-        var entry = {
-          name: value('participant_name'),
-          year: value('participant_year'),
-          roll: value('participant_roll'),
-          event: event
-        };
-        var ranking = value('participant_ranking');
-        if (event === 'chess' && ranking) { entry.ranking = ranking; }
-        return entry;
-      })
-      .filter(function (participant) {
-        return participant.name || participant.year || participant.roll || participant.event;
-      });
-  }
-
-  function initParticipants(form) {
-    var list = form.querySelector('[data-participants]');
-    var addButton = form.querySelector('[data-participant-add]');
-    var countLine = form.querySelector('[data-participants-count]');
-    if (!list || !addButton) { return; }
-
-    function rows() {
-      return Array.prototype.slice.call(list.querySelectorAll('[data-row]'));
-    }
-
-    function update() {
-      var all = rows();
-
-      all.forEach(function (row, index) {
-        var title = row.querySelector('[data-row-title]');
-        if (title) { title.textContent = 'Participant ' + (index + 1); }
-      });
-
-      if (countLine) {
-        var total = all.length;
-        countLine.textContent = total + (total === 1 ? ' participant' : ' participants') +
-          (total === 0 ? ' — add at least one' : '');
-        countLine.setAttribute('data-ok', total > 0 ? 'true' : 'false');
-      }
-    }
-
-    addButton.addEventListener('click', function () {
-      var row = participantRow(null);
-      list.appendChild(row);
-      update();
-      var input = row.querySelector('input');
-      if (input) { input.focus(); }
-    });
-
-    list.addEventListener('change', function (e) {
-      var target = e.target;
-      if (!target || !target.getAttribute) { return; }
-      if (target.getAttribute('name') !== 'participant_event') { return; }
-      syncRanking(target.closest ? target.closest('[data-row]') : null);
-    });
-
-    list.addEventListener('click', function (e) {
-      var button = e.target.closest ? e.target.closest('[data-row-remove]') : null;
-      if (!button) { return; }
-      var row = button.closest('[data-row]');
-      if (row && row.parentNode) {
-        row.parentNode.removeChild(row);
-        update();
-      }
-    });
-
-    var fromEvent = individualEvents.some(function (event) { return event.slug === preset; });
-    list.appendChild(participantRow(fromEvent ? preset : null));
-    update();
-  }
-
-  function memberRow() {
-    var parts = rowShell('');
-    parts.grid.appendChild(field('Name', textInput('member_name', 'Full name')));
-    parts.grid.appendChild(field('Course', selectBox('member_course', courses, 'Course')));
-    parts.grid.appendChild(field('Year', selectBox('member_year', years, 'Year')));
-    parts.grid.appendChild(field('Roll number', textInput('member_roll', 'e.g. 21BCA045')));
-    return parts.row;
-  }
-
-  function membersFrom(form) {
-    var list = form.querySelector('[data-members]') || form;
-    return Array.prototype.slice.call(list.querySelectorAll('[data-row]'))
-      .map(function (row) {
-        var value = function (name) {
-          var input = row.querySelector('[name="' + name + '"]');
-          return input ? String(input.value || '').trim() : '';
-        };
-        return {
-          name: value('member_name'),
-          course: value('member_course'),
-          year: value('member_year') ? Number(value('member_year')) : null,
-          roll: value('member_roll')
-        };
-      })
-      .filter(function (member) {
-        return member.name || member.course || member.year || member.roll;
-      });
-  }
-
-  function minimumFor(form) {
-    var event = bySlug[text(form, 'event')];
-    return (event && event.minPlayers) || 2;
-  }
-
-  function initMembers(form) {
-    var list = form.querySelector('[data-members]');
-    var addButton = form.querySelector('[data-member-add]');
-    var countLine = form.querySelector('[data-members-count]');
-    var hintLine = form.querySelector('[data-members-hint]');
-    var eventSelect = form.elements['event'];
-    if (!list || !addButton || !eventSelect) { return; }
-
-    /* A link like register-team.html?event=football-7s opens the form with
-     * the event already chosen and the minimum squad rows ready. */
-    var presetEvent = preset && bySlug[preset];
-    if (presetEvent && presetEvent.kind === 'team' && !presetEvent.closed) {
-      eventSelect.value = preset;
-    }
-
-    function rows() {
-      return Array.prototype.slice.call(list.querySelectorAll('[data-row]'));
-    }
-
-    function update() {
-      var all = rows();
-
-      all.forEach(function (row, index) {
-        var title = row.querySelector('[data-row-title]');
-        if (title) { title.textContent = 'Member ' + (index + 1); }
-      });
-
-      var chosen = !!bySlug[text(form, 'event')];
-      var min = minimumFor(form);
-      var total = all.length;
-
-      if (hintLine) {
-        hintLine.textContent = 'List every player, including the captain if they play.' +
-          (chosen ? ' This event needs at least ' + min + '.' : '');
-      }
-      if (countLine) {
-        countLine.textContent = total + (total === 1 ? ' player' : ' players') +
-          (chosen && total < min ? ' — add ' + (min - total) + ' more' : '');
-        countLine.setAttribute('data-ok', !chosen || total >= min ? 'true' : 'false');
-      }
-    }
-
-    addButton.addEventListener('click', function () {
-      var row = memberRow();
-      list.appendChild(row);
-      update();
-      var input = row.querySelector('input');
-      if (input) { input.focus(); }
-    });
-
-    list.addEventListener('click', function (e) {
-      var button = e.target.closest ? e.target.closest('[data-row-remove]') : null;
-      if (!button) { return; }
-      var row = button.closest('[data-row]');
-      if (row && row.parentNode) {
-        row.parentNode.removeChild(row);
-        update();
-      }
-    });
-
-    eventSelect.addEventListener('change', function () {
-      var want = minimumFor(form);
-      while (rows().length < want) { list.appendChild(memberRow()); }
-      update();
-    });
-
-    if (eventSelect.value) {
-      var start = minimumFor(form);
-      for (var i = 0; i < start; i++) { list.appendChild(memberRow()); }
-    }
-
-    update();
-  }
-
-  function batchPayload(form) {
-    return {
-      captain: text(form, 'captain'),
-      captain_roll: text(form, 'captain_roll'),
-      captain_class: text(form, 'captain_class'),
-      captain_year: number(form, 'captain_year'),
-      batch_group: text(form, 'batch_group'),
-      phone: text(form, 'phone'),
-      participants: participantsFrom(form)
-    };
-  }
-
-  function teamPayload(form) {
-    return {
-      event: text(form, 'event'),
-      team: text(form, 'team'),
-      captain: text(form, 'captain'),
-      captain_roll: text(form, 'captain_roll'),
-      captain_class: text(form, 'captain_class'),
-      captain_year: number(form, 'captain_year'),
-      team_group: text(form, 'team_group'),
-      phone: text(form, 'phone'),
-      members: membersFrom(form)
-    };
   }
 
   var forms = document.querySelectorAll('[data-register-form]');
 
   Array.prototype.forEach.call(forms, function (form) {
-    var kind = form.getAttribute('data-form-kind');
+    var eventSelect = form.elements['event'];
+    var list = form.querySelector('[data-participants]');
+    var addButton = form.querySelector('[data-participant-add]');
+    var countLine = form.querySelector('[data-participants-count]');
+    var titleLine = form.querySelector('[data-roster-title]');
+    var hintLine = form.querySelector('[data-roster-hint]');
+    var captainHint = form.querySelector('[data-captain-hint]');
+    var eventHint = form.querySelector('[data-event-hint]');
+    var teamField = form.querySelector('[data-team-field]');
+    var teamInput = form.elements['team'];
+    if (!eventSelect || !list) { return; }
 
-    if (kind === 'team') { initMembers(form); }
-    if (kind === 'batch') { initParticipants(form); }
+    /* Fill the event menu from config so the board and the form cannot drift. */
+    while (eventSelect.options.length > 1) { eventSelect.remove(1); }
+    events.forEach(function (event) {
+      var option = document.createElement('option');
+      option.value = event.slug;
+      option.textContent = event.label + (event.kind === 'team' ? ' — group' : ' — solo');
+      eventSelect.appendChild(option);
+    });
+
+    if (preset) { eventSelect.value = preset; }
+
+    function chosen() { return bySlug[text(form, 'event')] || null; }
+    function rows() { return Array.prototype.slice.call(list.querySelectorAll('[data-row]')); }
+
+    function isGroup() {
+      var event = chosen();
+      return !!event && event.kind === 'team';
+    }
+
+    function minimum() {
+      var event = chosen();
+      if (!event) { return 1; }
+      return event.kind === 'team' ? (event.minPlayers || 2) : 1;
+    }
+
+    function update() {
+      var group = isGroup();
+      var min = minimum();
+      var all = rows();
+
+      all.forEach(function (row, index) {
+        var title = row.querySelector('[data-row-title]');
+        if (title) { title.textContent = (group ? 'Player ' : 'Participant ') + (index + 1); }
+      });
+
+      if (teamField) { teamField.hidden = !group; }
+      if (teamInput) { teamInput.required = group; }
+
+      if (titleLine) { titleLine.textContent = group ? 'Squad' : 'Participants'; }
+      if (hintLine) {
+        hintLine.textContent = group
+          ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event needs at least ' + min + '.'
+          : 'One row per person entering. Add as many rows as your batch needs.';
+      }
+      if (captainHint) {
+        captainHint.textContent = group
+          ? 'The team captain. We call them about this entry.'
+          : 'Your own details. We call you about this entry.';
+      }
+      if (eventHint) {
+        var event = chosen();
+        eventHint.textContent = event
+          ? (group ? 'Group event — ' + min + ' people or more.' : 'Solo event — one person per row.')
+          : 'Every event on the competitions board. Impromptu is spot entry only.';
+      }
+
+      if (countLine) {
+        var total = all.length;
+        var noun = group ? (total === 1 ? ' player' : ' players') : (total === 1 ? ' participant' : ' participants');
+        var tail = '';
+        if (group && total < min) {
+          tail = ' — add ' + (min - total) + ' more';
+        } else if (total === 0) {
+          tail = ' — add at least one';
+        }
+        countLine.textContent = total + noun + tail;
+        countLine.setAttribute('data-ok', total > 0 && (!group || total >= min) ? 'true' : 'false');
+      }
+    }
+
+    function addRow(focus) {
+      var row = personRow();
+      list.appendChild(row);
+      update();
+      if (focus) {
+        var input = row.querySelector('input');
+        if (input) { input.focus(); }
+      }
+      return row;
+    }
+
+    function fillSquad() {
+      if (!isGroup()) { return; }
+      var min = minimum();
+      while (rows().length < min) { addRow(false); }
+      update();
+    }
+
+    /* A shared group link opens with a full squad already listed. */
+    if (preset) { fillSquad(); }
+    if (!rows().length) { addRow(false); }
+    update();
+
+    eventSelect.addEventListener('change', function () {
+      fillSquad();
+      update();
+    });
+
+    if (addButton) {
+      addButton.addEventListener('click', function () { addRow(true); });
+    }
+
+    list.addEventListener('click', function (e) {
+      var button = e.target.closest ? e.target.closest('[data-row-remove]') : null;
+      if (!button) { return; }
+      var row = button.closest('[data-row]');
+      if (row && row.parentNode) {
+        row.parentNode.removeChild(row);
+        update();
+      }
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-
       clearError(form);
 
       var trap = form.elements['_gotcha'];
       if (trap && String(trap.value || '').trim() !== '') {
         showSuccess(form, 'Your entry is in.');
+        return;
+      }
+
+      var event = chosen();
+      if (!event) {
+        showError(form, 'Choose an event.');
+        eventSelect.focus();
+        return;
+      }
+      if (event.closed) {
+        showError(form, 'Entries for ' + event.label + ' have closed.');
+        return;
+      }
+      if (event.disabled || event.spot) {
+        showError(form, event.label + ' takes spot registration only. Enter at the venue.');
         return;
       }
 
@@ -490,96 +378,90 @@
         return;
       }
 
-      if (kind === 'team') {
-        var team = teamPayload(form);
-        if (!team.event) {
-          showError(form, 'Choose an event.');
-          form.elements['event'].focus();
-          return;
-        }
+      var group = event.kind === 'team';
+      var min = minimum();
+      var people = rows().map(function (row) {
+        var value = function (name) {
+          var input = row.querySelector('[name="' + name + '"]');
+          return input ? String(input.value || '').trim() : '';
+        };
+        return {
+          name: value('participant_name'),
+          className: value('participant_class'),
+          year: value('participant_year'),
+          roll: value('participant_roll')
+        };
+      });
 
-        var picked = bySlug[team.event];
-        if (picked && picked.closed) {
-          showError(form, 'Entries for ' + picked.label + ' have closed.');
-          form.elements['event'].focus();
-          return;
-        }
-
-        if (!team.team_group) {
-          showError(form, 'Choose your group.');
-          form.elements['team_group'].focus();
-          return;
-        }
-
-        var min = minimumFor(form);
-        var total = team.members.length;
-        if (total < min) {
-          showError(form, 'This event needs at least ' + min +
-            ' players. Add ' + (min - total) + ' more.');
-          var addMember = form.querySelector('[data-member-add]');
-          if (addMember) { addMember.focus(); }
-          return;
-        }
-
-        var incompleteTeam = team.members.some(function (member) {
-          return !member.name || !member.roll || !member.course || !member.year;
-        });
-        if (incompleteTeam) {
-          showError(form, 'Fill in name, course, year and roll number for every member.');
-          return;
-        }
-
-        var teamLabel = LABELS[team.event] || team.event;
-        send('team_entries', form, team, teamLabel + ' · ' + team.team);
+      var complete = people.every(function (person) {
+        return person.name && person.className && person.year && person.roll;
+      });
+      if (!complete) {
+        showError(form, 'Fill in name, class, year and roll number for everyone listed.');
         return;
       }
 
-      var batch = batchPayload(form);
-      if (!batch.batch_group) {
+      var groupValue = text(form, 'entry_group');
+      if (!groupValue) {
         showError(form, 'Choose your group.');
-        form.elements['batch_group'].focus();
-        return;
-      }
-      if (!batch.participants.length) {
-        showError(form, 'Add at least one participant.');
-        var addParticipant = form.querySelector('[data-participant-add]');
-        if (addParticipant) { addParticipant.focus(); }
+        form.elements['entry_group'].focus();
         return;
       }
 
-      var incomplete = batch.participants.some(function (participant) {
-        return !participant.name || !participant.year || !participant.roll || !participant.event;
+      if (group) {
+        var teamName = text(form, 'team');
+        if (!teamName) {
+          showError(form, 'Give your team a name.');
+          if (teamInput) { teamInput.focus(); }
+          return;
+        }
+        if (people.length < min) {
+          showError(form, 'This event needs at least ' + min + ' players. Add ' + (min - people.length) + ' more.');
+          if (addButton) { addButton.focus(); }
+          return;
+        }
+
+        var members = people.map(function (person) {
+          return {
+            name: person.name,
+            course: person.className,
+            year: Number(person.year),
+            roll: person.roll
+          };
+        });
+
+        send('team_entries', form, {
+          event: event.slug,
+          team: teamName,
+          captain: text(form, 'captain'),
+          captain_roll: text(form, 'captain_roll'),
+          captain_class: text(form, 'captain_class'),
+          captain_year: number(form, 'captain_year'),
+          team_group: groupValue,
+          phone: text(form, 'phone'),
+          members: members
+        }, event.label + ' · ' + teamName);
+        return;
+      }
+
+      var participants = people.map(function (person) {
+        return {
+          name: person.name,
+          year: person.year,
+          roll: person.roll,
+          event: event.slug
+        };
       });
-      if (incomplete) {
-        showError(form, 'Fill in name, year, roll number and event for every participant.');
-        return;
-      }
 
-      var missingRanking = batch.participants.some(function (participant) {
-        return participant.event === 'chess' && !participant.ranking;
-      });
-      if (missingRanking) {
-        showError(form, 'Add a chess ranking for every chess participant.');
-        return;
-      }
-
-      var refused = null;
-      batch.participants.some(function (participant) {
-        var event = bySlug[participant.event];
-        if (event && (event.closed || event.disabled)) { refused = event; return true; }
-        return false;
-      });
-      if (refused) {
-        showError(form, refused.spot
-          ? refused.label + ' takes spot registration only. Enter at the venue.'
-          : 'Entries for ' + refused.label + ' have closed.');
-        return;
-      }
-
-      var groupLabel = LABELS[batch.batch_group] || batch.batch_group;
-      var count = batch.participants.length;
-      send('batch_entries', form, batch,
-        groupLabel + ' · ' + count + (count === 1 ? ' participant' : ' participants'));
+      send('batch_entries', form, {
+        captain: text(form, 'captain'),
+        captain_roll: text(form, 'captain_roll'),
+        captain_class: text(form, 'captain_class'),
+        captain_year: number(form, 'captain_year'),
+        batch_group: groupValue,
+        phone: text(form, 'phone'),
+        participants: participants
+      }, event.label + ' · ' + people.length + (people.length === 1 ? ' participant' : ' participants'));
     });
   });
 })();
