@@ -212,7 +212,13 @@
   function personRow() {
     var parts = rowShell('');
     parts.grid.appendChild(field('Name', textInput('participant_name', 'Full name')));
-    parts.grid.appendChild(field('Class', textInput('participant_class', 'e.g. B.Com BA')));
+
+    /* Group entries send a course slug to team_entries; solo entries do not
+     * collect a course at all, so the field hides itself for solo events. */
+    var course = field('Course', selectBox('participant_course', courses, 'Course'));
+    course.setAttribute('data-course', '');
+    parts.grid.appendChild(course);
+
     parts.grid.appendChild(field('Year', selectBox('participant_year', years, 'Year')));
     parts.grid.appendChild(field('Roll number', textInput('participant_roll', 'e.g. 21BCA045')));
     return parts.row;
@@ -266,6 +272,8 @@
       all.forEach(function (row, index) {
         var title = row.querySelector('[data-row-title]');
         if (title) { title.textContent = (group ? 'Player ' : 'Participant ') + (index + 1); }
+        var course = row.querySelector('[data-course]');
+        if (course) { course.hidden = !group; }
       });
 
       if (teamField) { teamField.hidden = !group; }
@@ -387,17 +395,19 @@
         };
         return {
           name: value('participant_name'),
-          className: value('participant_class'),
+          course: value('participant_course'),
           year: value('participant_year'),
           roll: value('participant_roll')
         };
       });
 
       var complete = people.every(function (person) {
-        return person.name && person.className && person.year && person.roll;
+        return person.name && person.year && person.roll && (!group || person.course);
       });
       if (!complete) {
-        showError(form, 'Fill in name, class, year and roll number for everyone listed.');
+        showError(form, group
+          ? 'Fill in name, course, year and roll number for every player.'
+          : 'Fill in name, year and roll number for everyone listed.');
         return;
       }
 
@@ -424,7 +434,7 @@
         var members = people.map(function (person) {
           return {
             name: person.name,
-            course: person.className,
+            course: person.course,
             year: Number(person.year),
             roll: person.roll
           };
