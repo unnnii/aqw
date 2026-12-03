@@ -18,12 +18,31 @@
   var closeBtn = document.querySelector("[data-menu-close]");
   var root = document.documentElement;
 
+  /* A looping reel behind an opaque overlay still decodes every frame. Hold it
+     while the menu is up so opening and closing stay on the compositor. */
+  function holdVideos(open) {
+    var reels = document.querySelectorAll("video");
+    Array.prototype.forEach.call(reels, function (reel) {
+      if (open) {
+        if (!reel.paused) {
+          reel.dataset.menuPaused = "1";
+          reel.pause();
+        }
+      } else if (reel.dataset.menuPaused === "1") {
+        delete reel.dataset.menuPaused;
+        var played = reel.play();
+        if (played && played.catch) played.catch(function () {});
+      }
+    });
+  }
+
   function setMenu(open) {
     if (!menu || !openBtn) return;
     menu.setAttribute("data-open", String(open));
     menu.setAttribute("aria-hidden", String(!open));
     openBtn.setAttribute("aria-expanded", String(open));
     root.classList.toggle("menu-open", open);
+    holdVideos(open);
     if (open) {
       menu.removeAttribute("inert");
       menu.focus({ preventScroll: true });
