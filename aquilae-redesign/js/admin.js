@@ -121,7 +121,19 @@ var PERMS = [
   ["users", "Users"]
 ];
 
+var ALL_PERMS = PERMS.map(function (p) { return p[0]; });
+
 var ROLES = ["Admin", "Coordinator", "Scorer", "Desk"];
+
+/* What each role ticks by default in the account editor. Scorer is the
+ * scores-only account: results and nothing else. The checkboxes stay free, so
+ * a role is a starting point rather than a cage. */
+var ROLE_PERMS = {
+  Admin: ALL_PERMS.slice(),
+  Coordinator: ["entries", "events", "teams"],
+  Scorer: ["scores"],
+  Desk: ["entries"]
+};
 
 var GROUPS = [
   "BA, MA Eng & B.Sc Eco",
@@ -208,7 +220,8 @@ function contactLine(user) {
   var perms = user.perms && user.perms.length
     ? user.perms.map(permLabel).join(", ")
     : "no permissions";
-  return user.email + " · " + user.role + " · " + perms;
+  var signin = user.password ? "sign-in ready" : "no password";
+  return user.email + " · " + user.role + " · " + perms + " · " + signin;
 }
 
 function renderEvents() {
@@ -438,6 +451,7 @@ function startScoreEdit(row) {
 if (scoreForm) {
   scoreForm.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (!can("scores")) { showScoreError("This account cannot edit results."); return; }
     if (scoreError) scoreError.hidden = true;
     var el = scoreForm.elements;
     var group = String(el.group.value || "");
@@ -779,19 +793,22 @@ function openTeam(tm) {
 
 function openUser(u) {
   var isNew = !u;
-  u = u || { name: "", email: "", role: "Desk", active: true, perms: ["entries"] };
+  u = u || { name: "", email: "", role: "Desk", active: true, perms: ["entries"], password: "" };
   var body =
     field("Name", "name", u.name) +
     field("Email", "email", u.email, "email") +
     '<div class="fld__pair">' + selectField("Role", "role", u.role, ROLES.map(function (r) { return [r, r]; })) +
       '<div class="fld fld--toggle"><span>Account</span><label class="check"><input type="checkbox" name="active"' + (u.active ? " checked" : "") + '> Active</label></div>' +
     "</div>" +
+    field("Sign-in password", "password", u.password || "", "password",
+      ' placeholder="' + (isNew ? "At least " + MIN_PASS + " characters" : "Leave blank to keep the current one") + '" autocomplete="new-password" spellcheck="false"') +
     '<div class="fld"><span>Permissions</span><div class="perm-grid">' +
       PERMS.map(function (p) {
         return '<label class="check check--cell"><input type="checkbox" name="perm" value="' + p[0] + '"' +
           (u.perms.indexOf(p[0]) > -1 ? " checked" : "") + "> " + esc(p[1]) + "</label>";
       }).join("") +
     "</div></div>" +
+    '<p class="hintline">A <b>Scorer</b> role ticks Scores only: that account signs in and edits results, and no other tab appears. Role presets just tick the boxes — you can still fine-tune them.</p>' +
     '<p class="sheet__err" data-sheet-err hidden></p>';
 
   openSheet({
@@ -803,23 +820,47 @@ function openUser(u) {
       var email = trim(d.get("email"));
       if (!name) { showError("Name the user first."); return false; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showError("Enter a valid email address."); return false; }
+      var pass = String(d.get("password") || "");
+      if (pass && pass.length < MIN_PASS) { showError("Use at least " + MIN_PASS + " characters for the password."); return false; }
+      if (isNew && !pass) { showError("Set a sign-in password for the new account."); return false; }
       var perms = [];
       Array.prototype.forEach.call(sheetForm.querySelectorAll('[name="perm"]:checked'), function (input) {
         perms.push(input.value);
       });
+      if (!perms.length) { showError("Tick at least one permission, or the account can do nothing."); return false; }
       var payload = { name: name, email: email, role: d.get("role"), active: !!sheetForm.querySelector('[name="active"]').checked, perms: perms };
+      if (pass) payload.password = pass;
       if (u.id) {
         Object.assign(u, payload);
+        if (!u.password) u.password = "";
         logLine(u.name + " — " + u.role + " · " + (perms.length ? perms.join("/") : "no permissions"), "good");
+        if (operator.id === u.id) {
+          operator = { id: u.id, name: u.name, role: u.role, perms: u.perms.slice() };
+          setSession(operator);
+        }
       } else {
         payload.id = uid("U");
+        payload.password = pass;
         db.users.push(payload);
         logLine(payload.name + " — account created", "good");
       }
       saveDB();
       renderAll();
+      applyPermissions();
     }
   });
+
+  /* Picking a role is the quick path: Scorer ticks Scores and nothing else. */
+  var roleSel = sheetForm.querySelector('[name="role"]');
+  if (roleSel) {
+    roleSel.addEventListener("change", function () {
+      var preset = ROLE_PERMS[roleSel.value];
+      if (!preset) return;
+      Array.prototype.forEach.call(sheetForm.querySelectorAll('[name="perm"]'), function (input) {
+        input.checked = preset.indexOf(input.value) > -1;
+      });
+    });
+  }
 }
 
 function trim(v) { return String(v == null ? "" : v).trim(); }
@@ -861,11 +902,29 @@ function remove(list, id, label, type) {
   logLine(label + " — removed", "warn");
 }
 
+/* Which permission each control needs. Anything not listed is harmless. */
+var ACT_PERM = {
+  "new-event": "events", "edit-event": "events", "remove-event": "events",
+  "edit-entry": "entries",
+  "edit-score": "scores", "remove-score": "scores",
+  "new-team": "teams", "edit-team": "teams", "remove-team": "teams",
+  "new-user": "users", "edit-user": "users", "remove-user": "users",
+  "reset-data": "users"
+};
+
 document.addEventListener("click", function (e) {
   var btn = e.target.closest ? e.target.closest("[data-act]") : null;
   if (!btn) return;
   var act = btn.dataset.act;
   var id = btn.dataset.id;
+
+  /* The visible tabs are the first line of defence; this is the second. An
+     account that reaches a control by any other route is still refused. */
+  var need = ACT_PERM[act];
+  if (need && !can(need)) {
+    window.alert("This account can change " + permLabel(need) + " only.");
+    return;
+  }
 
   if (act === "new-event") { openEvent(null); return; }
   if (act === "edit-event") { openEvent(findIn(db.events, id)); return; }
@@ -964,8 +1023,12 @@ var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
 var panes = Array.prototype.slice.call(document.querySelectorAll("[data-pane]"));
 
 function selectTab(name, moveFocus) {
+  var target = null;
+  tabs.forEach(function (tab) { if (tab.dataset.tab === name) target = tab; });
+  /* A hidden tab is not a destination, even if something asks for it. */
+  if (!target || target.hidden) return;
   tabs.forEach(function (tab) {
-    var on = tab.dataset.tab === name;
+    var on = tab === target;
     tab.setAttribute("aria-selected", on ? "true" : "false");
     tab.tabIndex = on ? 0 : -1;
     if (on && moveFocus) tab.focus();
@@ -973,13 +1036,16 @@ function selectTab(name, moveFocus) {
   panes.forEach(function (pane) { pane.hidden = pane.dataset.pane !== name; });
 }
 
-tabs.forEach(function (tab, i) {
+tabs.forEach(function (tab) {
   tab.addEventListener("click", function () { selectTab(tab.dataset.tab); playReveal(); });
   tab.addEventListener("keydown", function (e) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-    selectTab(next.dataset.tab, true);
+    var live = tabs.filter(function (t) { return !t.hidden; });
+    var at = live.indexOf(tab);
+    if (at < 0) return;
+    var step = e.key === "ArrowRight" ? 1 : -1;
+    selectTab(live[(at + step + live.length) % live.length].dataset.tab, true);
     playReveal();
   });
 });
@@ -1239,15 +1305,78 @@ function writeAuth(value) {
   try { localStorage.setItem(AUTH_KEY, JSON.stringify(value)); } catch (e) {}
 }
 
-function sessionOn() {
-  try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch (e) { return false; }
+/* Who is signed in. The owner account made at the gate is the master; every
+ * other operator comes from the Users list and carries only the permissions
+ * ticked on that record. The session is per tab, so signing out closes it. */
+var operator = { id: "guest", name: "", role: "", perms: [] };
+
+function can(perm) { return operator.perms.indexOf(perm) > -1; }
+function isOwner() { return operator.id === "master"; }
+
+function readSession() {
+  try {
+    var raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    /* Sessions written before accounts existed were just "1" — read them as
+       the master so nobody is locked out by the upgrade. */
+    if (raw === "1") {
+      return { id: "master", name: (readAuth() || {}).username || "Operator", role: "Admin", perms: ALL_PERMS.slice() };
+    }
+    var data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.perms)) return null;
+    return data;
+  } catch (e) { return null; }
 }
 
-function setSession(on) {
+function setSession(session) {
   try {
-    if (on) sessionStorage.setItem(SESSION_KEY, "1");
+    if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
     else sessionStorage.removeItem(SESSION_KEY);
   } catch (e) {}
+}
+
+function sessionOn() { return !!readSession(); }
+
+/* Hide every tab the operator cannot use, then drop them on the first one they
+ * can. The panes stay in the DOM; this and the action guard below are what keep
+ * a limited account out of them. Dates ride on the Events permission because
+ * they are the same public schedule; System is owner-only. */
+function applyPermissions() {
+  var allowed = { overview: true, dates: can("events"), system: isOwner() || can("users") };
+  PERMS.forEach(function (p) { allowed[p[0]] = can(p[0]); });
+
+  tabs.forEach(function (tab) {
+    var ok = !!allowed[tab.dataset.tab];
+    tab.hidden = !ok;
+    tab.setAttribute("aria-hidden", ok ? "false" : "true");
+  });
+
+  var current = null;
+  tabs.forEach(function (tab) {
+    if (tab.getAttribute("aria-selected") === "true") current = tab;
+  });
+
+  if (!current || current.hidden) {
+    var first = null;
+    /* A limited operator lands on their work, not on a read-only overview. */
+    tabs.forEach(function (tab) {
+      if (first || tab.hidden || tab.dataset.tab === "overview") return;
+      first = tab;
+    });
+    if (!first) {
+      tabs.forEach(function (tab) {
+        if (!first && !tab.hidden) first = tab;
+      });
+    }
+    if (first) selectTab(first.dataset.tab);
+  }
+
+  var status = document.querySelector(".ops__status span");
+  if (status) {
+    status.textContent = operator.name
+      ? operator.name + " · " + (operator.role || "operator")
+      : "Local session";
+  }
 }
 
 var MIN_USER = 2;
@@ -1262,6 +1391,7 @@ function gateErrorText(msg) {
 function openConsole() {
   if (gate) gate.hidden = true;
   if (opsEl) opsEl.hidden = false;
+  applyPermissions();
   playReveal();
 }
 
@@ -1281,9 +1411,11 @@ function showGate() {
 }
 
 if (gate) {
-  if (sessionOn()) {
+  var resumed = readSession();
+  if (resumed) {
+    operator = resumed;
     openConsole();
-    logLine("operator " + (readAuth() || {}).username + " — session resumed", "good");
+    logLine("operator " + operator.name + " — session resumed (" + (operator.perms.length ? operator.perms.join("/") : "no permissions") + ")", "good");
   } else {
     showGate();
   }
@@ -1306,6 +1438,19 @@ if (gateSetup) {
   });
 }
 
+/* A user record can be signed into by name or email. The gate looks at the
+ * owner account first, then the Users list, and hands back only the permissions
+ * stored on that record. */
+function accountByLogin(name) {
+  var key = trim(name).toLowerCase();
+  if (!key) return null;
+  for (var i = 0; i < db.users.length; i++) {
+    var user = db.users[i];
+    if (trim(user.name).toLowerCase() === key || trim(user.email).toLowerCase() === key) return user;
+  }
+  return null;
+}
+
 if (gateLogin) {
   gateLogin.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1313,18 +1458,37 @@ if (gateLogin) {
     var data = new FormData(gateLogin);
     var user = trim(data.get("username"));
     var pass = String(data.get("password") || "");
-    var match = auth && user.toLowerCase() === String(auth.username).toLowerCase() && pass === auth.password;
-    if (!match) { gateErrorText("Wrong username or password."); return; }
-    setSession(true);
+    var session = null;
+    var error = "Wrong username or password.";
+
+    if (auth && user.toLowerCase() === String(auth.username).toLowerCase()) {
+      if (pass === auth.password) {
+        session = { id: "master", name: auth.username, role: "Admin", perms: ALL_PERMS.slice() };
+      }
+    } else {
+      var account = accountByLogin(user);
+      if (account && account.active && account.password && account.password === pass) {
+        session = { id: account.id, name: account.name, role: account.role, perms: (account.perms || []).slice() };
+      } else if (account && !account.active) {
+        error = "That account is switched off.";
+      } else if (account && !account.password) {
+        error = "That account has no sign-in password yet.";
+      }
+    }
+
+    if (!session) { gateErrorText(error); return; }
+    operator = session;
+    setSession(session);
     gateLogin.reset();
     openConsole();
-    logLine("operator " + auth.username + " — session open", "good");
+    logLine("operator " + session.name + " — session open (" + (session.perms.length ? session.perms.join("/") : "no permissions") + ")", "good");
   });
 }
 
 if (signoutBtn) {
   signoutBtn.addEventListener("click", function () {
-    setSession(false);
+    setSession(null);
+    operator = { id: "guest", name: "", role: "", perms: [] };
     if (sheet && !sheet.hidden) closeSheet();
     resetScoreForm();
     showGate();
