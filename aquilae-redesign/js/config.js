@@ -9,30 +9,36 @@ window.AQUIL_SUPABASE = {
   key: 'sb_publishable_0MqgKOCfdpS2RjkFNjLWnw_gQrVZmFL'
 };
 
-/* kind decides which table an entry goes to; slug is what the forms send
- * and what ?event= matches. disabled hides an event from the forms without
- * deleting its code. closed keeps it listed but refuses new entries. spot
- * events are entered at the venue, not on a form. minPlayers is the minimum
- * squad a team event needs; the captain is a contact, not an automatic
- * player, so only listed members count. */
+/* The board, in order. slug is what the forms send and what ?event= matches.
+ * Both solo and group events register through the one form, so kind only sets
+ * the wording and minPlayers is the smallest squad a group entry accepts.
+ * disabled removes an event from the form without deleting its slug, closed
+ * keeps it listed but refuses new entries, and spot events are entered at the
+ * venue rather than online. */
 window.AQUIL_EVENTS = [
-  { slug: 'table-tennis-boys',  label: 'Table Tennis (Boys)',  kind: 'individual' },
-  { slug: 'table-tennis-girls', label: 'Table Tennis (Girls)', kind: 'individual' },
-  { slug: 'carroms-boys',       label: 'Carroms (Boys)',       kind: 'team', minPlayers: 2 },
-  { slug: 'carroms-girls',      label: 'Carroms (Girls)',      kind: 'team', minPlayers: 2 },
-  { slug: 'chess',              label: 'Chess',                kind: 'individual' },
-  { slug: 'arm-wrestling',      label: 'Arm Wrestling',        kind: 'individual', disabled: true, spot: true },
-  { slug: 'penalty-shootout',   label: 'Penalty Shootout',     kind: 'individual', disabled: true, spot: true },
-  { slug: 'throw-in-girls',     label: 'Throw In (Girls)',     kind: 'individual', disabled: true, spot: true },
-  { slug: 'badminton-boys',     label: 'Badminton (Boys)',     kind: 'team', minPlayers: 2, closed: true },
-  { slug: 'badminton-girls',    label: 'Badminton (Girls)',    kind: 'team', minPlayers: 2 },
-  { slug: 'football-7s',        label: 'Football 7-a-side',    kind: 'team', minPlayers: 10 },
-  { slug: 'basketball-3s',      label: 'Basketball 3x3',       kind: 'team', minPlayers: 3 },
-
-  /* The unsplit slugs are kept so older entries still read properly. No form
-   * offers them. */
-  { slug: 'table-tennis',       label: 'Table Tennis (unsplit)', kind: 'individual', disabled: true },
-  { slug: 'carroms',            label: 'Carroms (unsplit)',      kind: 'team', minPlayers: 2, disabled: true }
+  { slug: 'spell-bee',           label: 'Spell Bee',                              kind: 'individual' },
+  { slug: 'pic-story',           label: 'Pic Story',                              kind: 'individual' },
+  { slug: 'visual-vortex',       label: 'Visual Vortex',                          kind: 'individual' },
+  { slug: 'blackout-poem',       label: 'Blackout Poem',                          kind: 'individual' },
+  { slug: 'east-quest',          label: 'East Quest (Treasure Hunt)',             kind: 'team', minPlayers: 2 },
+  { slug: 'popzilla',            label: 'Popzilla (Quiz)',                        kind: 'team', minPlayers: 2 },
+  { slug: 'gambit',              label: 'Gambit (Debate)',                        kind: 'team', minPlayers: 2 },
+  { slug: 'walk-of-fame',        label: 'Walk of Fame',                           kind: 'team', minPlayers: 2 },
+  { slug: 'thousand-words',      label: 'Thousand Words',                         kind: 'individual' },
+  { slug: 'impromptu',           label: 'Impromptu (Spot Dance)',                 kind: 'individual', disabled: true, spot: true },
+  { slug: 'adzap',               label: 'Adzap',                                  kind: 'team', minPlayers: 3 },
+  { slug: 'dionysia-malayalam',  label: 'Dionysia (Malayalam)',                   kind: 'team', minPlayers: 2 },
+  { slug: 'dionysia-english',    label: 'Dionysia (English)',                     kind: 'team', minPlayers: 2 },
+  { slug: 'mellow-tunes',        label: 'Mellow Tunes (Eastern Group Singing)',   kind: 'team', minPlayers: 2 },
+  { slug: 'swar-aarohan',        label: 'Swar Aarohan (Solo Eastern Singing)',    kind: 'individual' },
+  { slug: 'rhythm-and-groove',   label: 'Rhythm and Groove (Eastern Group Dance)', kind: 'team', minPlayers: 3 },
+  { slug: 'fae-painting',        label: 'Fae Painting',                           kind: 'individual' },
+  { slug: 'art-installation',    label: 'Art Installation',                       kind: 'team', minPlayers: 2 },
+  { slug: 'voix-en-lumiere',     label: 'Voix en Lumière (Western Solo Singing)', kind: 'individual' },
+  { slug: 'jam',                 label: 'Jam',                                    kind: 'individual' },
+  { slug: 'allegra',             label: 'Allegra (Western Group Singing)',        kind: 'team', minPlayers: 2 },
+  { slug: 'step-up',             label: 'Step Up (Western Group Dance)',          kind: 'team', minPlayers: 3 },
+  { slug: 'ipl-auction',         label: 'IPL Auction',                            kind: 'team', minPlayers: 2 }
 ];
 
 window.AQUIL_EVENT_BY_SLUG = {};
