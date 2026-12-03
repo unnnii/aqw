@@ -25,7 +25,7 @@ window.AQUIL_EVENTS = [
   { slug: 'gambit',              label: 'Gambit (Debate)',                        kind: 'team', minPlayers: 2 },
   { slug: 'walk-of-fame',        label: 'Walk of Fame',                           kind: 'team', minPlayers: 2 },
   { slug: 'thousand-words',      label: 'Thousand Words',                         kind: 'individual' },
-  { slug: 'impromptu',           label: 'Impromptu (Spot Dance)',                 kind: 'individual', disabled: true, spot: true },
+  { slug: 'impromptu',           label: 'Impromptu (Spot Dance)',                 kind: 'individual' },
   { slug: 'adzap',               label: 'Adzap',                                  kind: 'team', minPlayers: 3 },
   { slug: 'dionysia-malayalam',  label: 'Dionysia (Malayalam)',                   kind: 'team', minPlayers: 2 },
   { slug: 'dionysia-english',    label: 'Dionysia (English)',                     kind: 'team', minPlayers: 2 },
