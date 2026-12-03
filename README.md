@@ -20,7 +20,7 @@ The root `index.html` is a redirect into `aquilae-redesign/`, which holds the ac
 | **Dates** | 23–30 November and 16–17 December 2026 |
 | **Venue** | Sacred Heart College, East Campus |
 | **Groups** | 11 |
-| **Events** | 10 across individual, doubles, team and spot-entry routes |
+| **Events** | 23 across solo and group routes |
 | **Stack** | HTML, CSS, vanilla JS |
 | **Build step** | None — open and serve |
 | **Backend** | Supabase (`batch_entries`, `team_entries`) via a public insert-only key |
@@ -32,7 +32,7 @@ The root `index.html` is a redirect into `aquilae-redesign/`, which holds the ac
 |---|---|---|
 | `index.html` | Redirect | Sends visitors to `aquilae-redesign/index.html` |
 | `aquilae-redesign/index.html` | Home | Hero aftermovie, top of the table, dates, event cards, register CTA |
-| `aquilae-redesign/competitions.html` | Competitions | The 23-event cultural board: formats, entry routes and open/spot status |
+| `aquilae-redesign/competitions.html` | Competitions | The 23-event cultural board: formats, entry routes and open status |
 | `aquilae-redesign/schedule.html` | Schedule | Day-by-day fixtures for the seven listed dates, plus reporting rules |
 | `aquilae-redesign/rules.html` | Rules | General instructions and per-event rules |
 | `aquilae-redesign/scoreboard.html` | Scoreboard | Group standings and the points-per-placing table |
@@ -190,7 +190,7 @@ There is no install, build or test step. Edit the file, refresh the browser.
 
 - **No framework, no dependencies.** Fonts are the only third-party request (Albert Sans and JetBrains Mono via Google Fonts). All behaviour is hand-written ES5-style JavaScript.
 - **`js/site.js`** handles the full-screen menu (focus trap, Escape, inert), the one-per-session boot intro, the sticky header state, the marquee strips and the additive scroll reveals. It exits cleanly if elements are missing.
-- **`js/config.js`** holds the Supabase connection, the 23-event catalogue, groups, courses and years read by the entry form. Closed and spot-entry events are filtered out of its menu.
+- **`js/config.js`** holds the Supabase connection, the 23-event catalogue, groups, courses and years read by the entry form. Closed and disabled events are filtered out of its menu.
 - **`js/register.js`** builds the participant rows, adapts the one form for solo or group events, validates it and posts entries to `batch_entries` or `team_entries` with the public insert-only key. It never reads from the database.
 - **`js/admin.js`** seeds and persists the console database, renders every tab, computes standings, and exports entries as CSV. It signs operators in against the owner account or a Users-tab record, and hides the tabs a limited account cannot use. It is intentionally local-only for now.
 - **`css/style.css`** and `css/admin.css` carry the design system. Motion respects `prefers-reduced-motion`, the intro can be skipped, and content stays readable if JavaScript fails.
