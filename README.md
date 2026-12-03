@@ -129,6 +129,8 @@ The event catalogue lives twice: `js/config.js` (`window.AQUIL_EVENTS`) and `see
 
 ## Recently shipped
 
+- **3 Dec 2026** — Console accounts: each user signs in with their own password and sees only the tabs their permissions allow; the Scorer role is scores-only.
+- **3 Dec 2026** — Overlay menu eased up: the hero reel and the blurred header hold still while it is open, and the fade rides the compositor.
 - **3 Dec 2026** — Registration goes live: batch and team forms post to Supabase; gallery unlinked and `noindex` for now.
 
 - **30 Nov 2026** — Content pass: new dates, scoreboard moved up top, competition board in registration, gallery page, footer credit.
@@ -189,16 +191,16 @@ There is no install, build or test step. Edit the file, refresh the browser.
 - **`js/site.js`** handles the full-screen menu (focus trap, Escape, inert), the one-per-session boot intro, the sticky header state, the marquee strips and the additive scroll reveals. It exits cleanly if elements are missing.
 - **`js/config.js`** holds the Supabase connection, event catalogue, groups, courses and years read by both registration forms. Closed and spot-entry events are filtered out of the menus.
 - **`js/register.js`** builds participant and member rows, validates both forms and posts entries to `batch_entries` or `team_entries` with the public insert-only key. It never reads from the database.
-- **`js/admin.js`** seeds and persists the console database, renders every tab, computes standings, and exports entries as CSV. It is intentionally local-only for now.
+- **`js/admin.js`** seeds and persists the console database, renders every tab, computes standings, and exports entries as CSV. It signs operators in against the owner account or a Users-tab record, and hides the tabs a limited account cannot use. It is intentionally local-only for now.
 - **`css/style.css`** and `css/admin.css` carry the design system. Motion respects `prefers-reduced-motion`, the intro can be skipped, and content stays readable if JavaScript fails.
 
 ## Data and storage (current model)
 
 | Key | Storage | Holds |
 |---|---|---|
-| `aquilae.console.db.v1` | `localStorage` | Events, entries, teams, users and scores |
-| `aquilae.console.auth.v1` | `localStorage` | Demo console username and password |
-| `aquilae.console.session` | `sessionStorage` | Signed-in flag for the current tab |
+| `aquilae.console.db.v1` | `localStorage` | Events, entries, teams, users (with sign-in passwords) and scores |
+| `aquilae.console.auth.v1` | `localStorage` | Owner console username and password |
+| `aquilae.console.session` | `sessionStorage` | Signed-in operator and the permissions it carries |
 | `aquilae.boot` | `sessionStorage` | Skips the intro once per session |
 
 > **Important:** everything in the console is per-browser and unencrypted. Clearing site data resets it to the seed data. This is a working model, not production auth or storage — the console items above are what change that.
