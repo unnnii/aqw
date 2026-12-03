@@ -1432,7 +1432,9 @@ if (gateSetup) {
     if (pass.length < MIN_PASS) { gateErrorText("Use at least " + MIN_PASS + " characters for the password."); return; }
     if (pass !== String(data.get("confirm") || "")) { gateErrorText("The passwords do not match."); return; }
     writeAuth({ username: user, password: pass });
-    setSession(true);
+    /* First-run setup creates the owner: full access, master session. */
+    operator = { id: "master", name: user, role: "Admin", perms: ALL_PERMS.slice() };
+    setSession(operator);
     gateSetup.reset();
     openConsole();
     logLine("operator " + user + " — access created", "good");
