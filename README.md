@@ -32,13 +32,13 @@ The root `index.html` is a redirect into `aquilae-redesign/`, which holds the ac
 |---|---|---|
 | `index.html` | Redirect | Sends visitors to `aquilae-redesign/index.html` |
 | `aquilae-redesign/index.html` | Home | Hero aftermovie, top of the table, dates, event cards, register CTA |
-| `aquilae-redesign/competitions.html` | Competitions | The full board: dates, venues, formats, entry routes, open/live/closed status |
+| `aquilae-redesign/competitions.html` | Competitions | The 23-event cultural board: formats, entry routes and open/spot status |
 | `aquilae-redesign/schedule.html` | Schedule | Day-by-day fixtures for the seven listed dates, plus reporting rules |
 | `aquilae-redesign/rules.html` | Rules | General instructions and per-event rules |
 | `aquilae-redesign/scoreboard.html` | Scoreboard | Group standings and the points-per-placing table |
 | `aquilae-redesign/gallery.html` | Gallery (hidden) | 2025–26 aftermovie poster and eight reserved frames. Unlinked and `noindex` for now |
-| `aquilae-redesign/register.html` | Register | Batch entry form: captain details and one participant row per event |
-| `aquilae-redesign/register-team.html` | Team entry | Team form: captain details and one member row per player |
+| `aquilae-redesign/register.html` | Register | The one entry form: event, captain details and one row per participant |
+| `aquilae-redesign/register-team.html` | Redirect | Sends old team-entry links to `register.html` |
 | `aquilae-redesign/admin.html` | Console | Operator console: overview, events, entries, scores, teams, users, system. `noindex`, not linked from the public nav |
 | `aquilae-redesign/404.html` | 404 | Not-found page in the same visual language |
 
@@ -48,7 +48,7 @@ This is the next pass on the site, ordered by what blocks launch. Each item is d
 
 ### 1. Harden registration
 
-Both forms now post to Supabase with the public insert-only key, and show a confirmation or an error inline.
+The one form now posts to Supabase with the public insert-only key, and shows a confirmation or an error inline. Solo events go to `batch_entries`; group events go to `team_entries`.
 
 - Add an entry reference or receipt to the confirmation panel, not just a summary line.
 - Confirm server-side constraints cover duplicate roll numbers, event capacity and open/closed status.
@@ -131,6 +131,7 @@ The event catalogue lives twice: `js/config.js` (`window.AQUIL_EVENTS`) and `see
 
 - **3 Dec 2026** — Console accounts: each user signs in with their own password and sees only the tabs their permissions allow; the Scorer role is scores-only.
 - **3 Dec 2026** — Overlay menu eased up: the hero reel and the blurred header hold still while it is open, and the fade rides the compositor.
+- **3 Dec 2026** — Competitions board moves to the 23-event cultural programme; registration is now one adaptive form for solo and group entries.
 - **3 Dec 2026** — Registration goes live: batch and team forms post to Supabase; gallery unlinked and `noindex` for now.
 
 - **30 Nov 2026** — Content pass: new dates, scoreboard moved up top, competition board in registration, gallery page, footer credit.
@@ -189,8 +190,8 @@ There is no install, build or test step. Edit the file, refresh the browser.
 
 - **No framework, no dependencies.** Fonts are the only third-party request (Albert Sans and JetBrains Mono via Google Fonts). All behaviour is hand-written ES5-style JavaScript.
 - **`js/site.js`** handles the full-screen menu (focus trap, Escape, inert), the one-per-session boot intro, the sticky header state, the marquee strips and the additive scroll reveals. It exits cleanly if elements are missing.
-- **`js/config.js`** holds the Supabase connection, event catalogue, groups, courses and years read by both registration forms. Closed and spot-entry events are filtered out of the menus.
-- **`js/register.js`** builds participant and member rows, validates both forms and posts entries to `batch_entries` or `team_entries` with the public insert-only key. It never reads from the database.
+- **`js/config.js`** holds the Supabase connection, the 23-event catalogue, groups, courses and years read by the entry form. Closed and spot-entry events are filtered out of its menu.
+- **`js/register.js`** builds the participant rows, adapts the one form for solo or group events, validates it and posts entries to `batch_entries` or `team_entries` with the public insert-only key. It never reads from the database.
 - **`js/admin.js`** seeds and persists the console database, renders every tab, computes standings, and exports entries as CSV. It signs operators in against the owner account or a Users-tab record, and hides the tabs a limited account cannot use. It is intentionally local-only for now.
 - **`css/style.css`** and `css/admin.css` carry the design system. Motion respects `prefers-reduced-motion`, the intro can be skipped, and content stays readable if JavaScript fails.
 
