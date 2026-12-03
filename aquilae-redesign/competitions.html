@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Competitions | Aquilae</title>
-<meta name="description" content="The full Aquilae competition board with dates, venues, formats and entry routes.">
+<meta name="description" content="The full Aquilae 2026 board: 23 solo and group events with formats, entry routes and open status.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,16 +67,16 @@
 <main id="main">
   <section class="page-hero">
     <span class="eyebrow">Competitions</span>
-    <h1>Ten routes.<br>Eleven groups.</h1>
-    <p>Some are batch entry, some are team entry, and three are filled at the venue. Every route, date and room is on this page.</p>
+    <h1>23 events.<br>One entry form.</h1>
+    <p>Solo and group events share one form. Pick the event, add the captain and list everyone taking part.</p>
   </section>
 
   <section class="section section--tight">
     <div class="figure-row" data-reveal>
-      <div class="figure" data-reveal-item><strong>10</strong><span>Entry routes</span></div>
-      <div class="figure" data-reveal-item><strong>11</strong><span>Groups</span></div>
-      <div class="figure" data-reveal-item><strong>03</strong><span>Spot-only events</span></div>
-      <div class="figure" data-reveal-item><strong>01</strong><span>Route closed</span></div>
+      <div class="figure" data-reveal-item><strong>23</strong><span>Events</span></div>
+      <div class="figure" data-reveal-item><strong>13</strong><span>Group events</span></div>
+      <div class="figure" data-reveal-item><strong>10</strong><span>Solo events</span></div>
+      <div class="figure" data-reveal-item><strong>01</strong><span>Entry form</span></div>
     </div>
   </section>
 
@@ -84,22 +84,35 @@
     <div class="section__head" data-reveal>
       <span class="eyebrow">Full board</span>
       <div>
-        <h2 class="display">Every route</h2>
-        <p class="lead">Dates, venues and entry routes follow the event data in <code>js/config.js</code>.</p>
+        <h2 class="display">Every event</h2>
+        <p class="lead">Formats and entry routes follow the event data in <code>js/config.js</code>. Dates and venues for the cultural board are still being confirmed.</p>
       </div>
     </div>
 
     <div class="index" data-reveal>
-      <a class="index__row" href="register.html" data-reveal-item><span class="index__num">01</span><span class="index__name">Table Tennis</span><span class="index__meta">26 to 27 Nov<br>English Lobby</span><span class="index__meta">Singles<br>Batch entry</span><span class="card__tag">Open</span></a>
-      <a class="index__row" href="register.html?event=chess" data-reveal-item><span class="index__num">02</span><span class="index__name">Chess</span><span class="index__meta">25 to 26 Nov<br>Room 301</span><span class="index__meta">Knockout<br>Batch entry</span><span class="card__tag">Open</span></a>
-      <a class="index__row" href="register-team.html" data-reveal-item><span class="index__num">03</span><span class="index__name">Carroms</span><span class="index__meta">25 to 26 Nov<br>Rooms 211 and 209</span><span class="index__meta">Double<br>Team entry</span><span class="card__tag">Open</span></a>
-      <a class="index__row" href="register.html" data-reveal-item><span class="index__num">04</span><span class="index__name">Arm Wrestling</span><span class="index__meta">26 to 27 Nov<br>Main Lobby</span><span class="index__meta">Individual<br>Spot entry</span><span class="card__tag card__tag--spot">Spot only</span></a>
-      <a class="index__row" href="register.html" data-reveal-item><span class="index__num">05</span><span class="index__name">Penalty Shootout</span><span class="index__meta">27 and 30 Nov<br>At the venue</span><span class="index__meta">Individual<br>Spot entry</span><span class="card__tag card__tag--spot">Spot only</span></a>
-      <a class="index__row" href="register.html" data-reveal-item><span class="index__num">06</span><span class="index__name">Throw In (Girls)</span><span class="index__meta">27 and 30 Nov<br>At the venue</span><span class="index__meta">Individual<br>Spot entry</span><span class="card__tag card__tag--spot">Spot only</span></a>
-      <a class="index__row" href="register-team.html" data-reveal-item><span class="index__num">07</span><span class="index__name">Badminton (Boys)</span><span class="index__meta">23 Nov onwards<br>3rd floor court</span><span class="index__meta">Doubles<br>Team entry</span><span class="card__tag card__tag--closed">Closed</span></a>
-      <a class="index__row" href="register-team.html?event=badminton-girls" data-reveal-item><span class="index__num">08</span><span class="index__name">Badminton (Girls)</span><span class="index__meta">23 Nov onwards<br>3rd floor court</span><span class="index__meta">Doubles<br>Team entry</span><span class="card__tag">Open</span></a>
-      <a class="index__row" href="register-team.html?event=football-7s" data-reveal-item><span class="index__num">09</span><span class="index__name">Football 7-a-side</span><span class="index__meta">26 to 27 Nov<br>SH School Ground</span><span class="index__meta">Group<br>Team entry</span><span class="card__tag">Open</span></a>
-      <a class="index__row" href="register-team.html?event=basketball-3s" data-reveal-item><span class="index__num">10</span><span class="index__name">Basketball 3x3</span><span class="index__meta">26 to 27 Nov<br>SH School Court</span><span class="index__meta">Group<br>Team entry</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=spell-bee" data-reveal-item><span class="index__num">01</span><span class="index__name">Spell Bee</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=pic-story" data-reveal-item><span class="index__num">02</span><span class="index__name">Pic Story</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=visual-vortex" data-reveal-item><span class="index__num">03</span><span class="index__name">Visual Vortex</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=blackout-poem" data-reveal-item><span class="index__num">04</span><span class="index__name">Blackout Poem</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=east-quest" data-reveal-item><span class="index__num">05</span><span class="index__name">East Quest (Treasure Hunt)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=popzilla" data-reveal-item><span class="index__num">06</span><span class="index__name">Popzilla (Quiz)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=gambit" data-reveal-item><span class="index__num">07</span><span class="index__name">Gambit (Debate)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=walk-of-fame" data-reveal-item><span class="index__num">08</span><span class="index__name">Walk of Fame</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=thousand-words" data-reveal-item><span class="index__num">09</span><span class="index__name">Thousand Words</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="rules.html" data-reveal-item><span class="index__num">10</span><span class="index__name">Impromptu (Spot Dance)</span><span class="index__meta">Solo<br>Spot entry</span><span class="index__meta">One row per person</span><span class="card__tag card__tag--spot">Spot only</span></a>
+      <a class="index__row" href="register.html?event=adzap" data-reveal-item><span class="index__num">11</span><span class="index__name">Adzap</span><span class="index__meta">Group · 3+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=dionysia-malayalam" data-reveal-item><span class="index__num">12</span><span class="index__name">Dionysia (Malayalam)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=dionysia-english" data-reveal-item><span class="index__num">13</span><span class="index__name">Dionysia (English)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=mellow-tunes" data-reveal-item><span class="index__num">14</span><span class="index__name">Mellow Tunes (Eastern Group Singing)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=swar-aarohan" data-reveal-item><span class="index__num">15</span><span class="index__name">Swar Aarohan (Solo Eastern Singing)</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=rhythm-and-groove" data-reveal-item><span class="index__num">16</span><span class="index__name">Rhythm and Groove (Eastern Group Dance)</span><span class="index__meta">Group · 3+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=fae-painting" data-reveal-item><span class="index__num">17</span><span class="index__name">Fae Painting</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=art-installation" data-reveal-item><span class="index__num">18</span><span class="index__name">Art Installation</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=voix-en-lumiere" data-reveal-item><span class="index__num">19</span><span class="index__name">Voix en Lumière (Western Solo Singing)</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=jam" data-reveal-item><span class="index__num">20</span><span class="index__name">Jam</span><span class="index__meta">Solo<br>Online entry</span><span class="index__meta">One row per person</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=allegra" data-reveal-item><span class="index__num">21</span><span class="index__name">Allegra (Western Group Singing)</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=step-up" data-reveal-item><span class="index__num">22</span><span class="index__name">Step Up (Western Group Dance)</span><span class="index__meta">Group · 3+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
+      <a class="index__row" href="register.html?event=ipl-auction" data-reveal-item><span class="index__num">23</span><span class="index__name">IPL Auction</span><span class="index__meta">Group · 2+<br>Online entry</span><span class="index__meta">Captain + squad</span><span class="card__tag">Open</span></a>
     </div>
   </section>
 
@@ -107,18 +120,18 @@
     <div class="grid grid--3" data-reveal>
       <div class="card" data-reveal-item>
         <span class="card__num">Route 01</span>
-        <span class="card__name">Batch entry</span>
-        <span class="card__meta">One captain lists the players for table tennis and chess. Each row carries its own event.</span>
+        <span class="card__name">Solo events</span>
+        <span class="card__meta">Spell Bee, Pic Story, Visual Vortex, Blackout Poem, Thousand Words, Swar Aarohan, Fae Painting, Voix en Lumière and Jam. One row per person on the form.</span>
       </div>
       <div class="card" data-reveal-item>
         <span class="card__num">Route 02</span>
-        <span class="card__name">Team entry</span>
-        <span class="card__meta">Carroms, badminton girls, football 7-a-side and basketball 3x3 take a captain and a squad.</span>
+        <span class="card__name">Group events</span>
+        <span class="card__meta">East Quest, Popzilla, Gambit, Walk of Fame, Adzap, both Dionysia rounds, Mellow Tunes, Rhythm and Groove, Art Installation, Allegra, Step Up and IPL Auction. A captain plus the full squad.</span>
       </div>
       <div class="card" data-reveal-item>
         <span class="card__num">Route 03</span>
         <span class="card__name">Spot entry</span>
-        <span class="card__meta">Arm wrestling, penalty shootout and throw in are filled at the venue. Bring your roll number and turn up early.</span>
+        <span class="card__meta">Impromptu (Spot Dance) is filled at the venue. Bring your roll number and turn up early.</span>
       </div>
     </div>
   </section>
