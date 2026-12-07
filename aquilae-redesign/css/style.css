@@ -740,13 +740,20 @@ details[open] summary::after { content: "−"; }
   margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: var(--line);
-  font: 400 0.7rem/1.5 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 0.92rem/1.65 var(--display);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
 }
-.site-foot__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-.site-foot__links a { text-decoration: none; }
-.site-foot__links a:hover { text-decoration: underline; }
+.site-foot__row p { margin: 0; }
+.site-foot__links { display: flex; flex-wrap: wrap; gap: 0.55rem 1.5rem; }
+.site-foot__links a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.site-foot__links a:hover { color: var(--lime); border-bottom-color: var(--lime); }
 
 /* ---------- Reveal ---------- */
 
@@ -1621,16 +1628,27 @@ body::before { display: none; }
   background: rgba(19, 28, 70, 0.52);
 }
 .date-card__date {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   color: var(--gold);
-  font: 600 0.6rem/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 0.82rem/1 var(--display);
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.date-card__date::before {
+  content: "";
+  width: 0.7rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
 }
 .date-card__name {
   color: var(--ink);
-  font: 700 0.95rem/1.15 var(--display);
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  font: 700 1rem/1.2 var(--display);
+  letter-spacing: 0;
+  text-transform: none;
   overflow-wrap: anywhere;
 }
 /* Scoreboard supporting table. */
@@ -1711,7 +1729,7 @@ html.reveal-on [data-reveal-item].is-in { translate: 0 0; }
   .standing__points small { display: none; }
   .date-grid { gap: 0.6rem; }
   .date-card { min-height: 5.2rem; padding: 0.7rem 0.75rem 0.75rem; gap: 1.2rem; }
-  .date-card__name { font-size: 0.86rem; }
+  .date-card__name { font-size: 0.92rem; }
   .section__head > .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
