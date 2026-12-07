@@ -4,110 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Register | Aquilae</title>
-<meta name="description" content="One entry form for Aquilae 2026: pick your event, add the captain's details and list everyone taking part.">
+<meta name="description" content="One entry form for all 23 Aquilae 2026-27 events. Pick your event, add the captain's details and list everyone taking part.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261203b">
-<script>document.documentElement.className += " js";</script>
-
-<script type="module" src="js/site.js?v=20261207a"></script>
-<script src="js/config.js?v=20261207a"></script>
-<script type="module" src="js/register.js?v=20261207a"></script>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/register.css?v=20261207b">
+<script>document.documentElement.className += ' js';</script>
 </head>
+
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="loadbar" data-loadbar aria-hidden="true"><i></i></div>
-<div class="site-wrapper">
-<header class="site-head">
-  <div class="site-head__row">
-    <a class="site-head__brand" href="index.html">Aquilae<span>.</span></a>
-    <div class="head-actions">
-      <a class="head-cta" href="register.html">Register</a>
-      <button class="menu-btn" type="button" data-menu-open aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
-        <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
-        <span class="menu-btn__text">Menu</span>
-      </button>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="wordmark" href="index.html">Aquilae<span aria-hidden="true">.</span></a>
+    <div class="mast-tools">
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
     </div>
-    <noscript>
-      <nav class="nojs-nav" aria-label="Main">
-        <a href="index.html">Home</a>
-        <a href="competitions.html">Competitions</a>
-        <a href="schedule.html">Schedule</a>
-        <a href="rules.html">Rules</a>
-        <a href="scoreboard.html">Scoreboard</a>
-        <a href="register.html">Register</a>
-      </nav>
-    </noscript>
+    <nav class="nav" id="site-nav" data-nav aria-label="Main">
+      <a href="competitions.html">Competitions</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="rules.html">Rules</a>
+      <a href="scoreboard.html">Scoreboard</a>
+      <a class="btn btn-volt" href="register.html" aria-current="page">Register</a>
+    </nav>
   </div>
 </header>
-<div class="menu" id="site-menu" data-menu data-open="false" aria-hidden="true" inert role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1">
-  <div class="menu__bg" aria-hidden="true"></div>
-  <div class="menu__bar">
-    <span class="menu__brand">Aquilae<span>.</span></span>
-    <span class="menu__meta">23—30 Nov &amp; 16—17 Dec 2026 · Sacred Heart College</span>
-    <button class="menu__close" type="button" data-menu-close aria-label="Close menu"><i aria-hidden="true"></i></button>
-  </div>
-  <nav class="menu__nav" aria-label="Main">
-    <a class="menu__link" href="index.html" style="--i:0"><span class="menu__label">Home</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="competitions.html" style="--i:1"><span class="menu__label">Competitions</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="schedule.html" style="--i:2"><span class="menu__label">Schedule</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="rules.html" style="--i:3"><span class="menu__label">Rules</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="scoreboard.html" style="--i:4"><span class="menu__label">Scoreboard</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-    <a class="menu__link" href="register.html" style="--i:5" aria-current="page"><span class="menu__label">Register</span><svg class="menu__scrawl" viewBox="0 0 412 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M1 15C40 4 74 25 113 15S178 3 217 14s83 13 123 2 55-6 71 1"/></svg></a>
-  </nav>
-  <div class="menu__foot">
-    <span><b>23—30</b> Nov · <b>16—17</b> Dec 2026</span>
-    <span>Sacred Heart College</span>
-    <span><b>11</b> groups</span>
-  </div>
-</div>
 
 <main id="main">
-  <section class="page-hero">
-    <span class="eyebrow">Register</span>
-    <h1>One form.<br>Every event.</h1>
-    <p>Pick your event, add the captain's details, then list everyone taking part. Group events fill out a squad; solo events take one row per person.</p>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Event entries</h1>
+      <p class="lede">One form for every event. Pick your event, add the captain's details, then list everyone taking part. Group events fill a squad; solo events take one row per person.</p>
+    </div>
   </section>
 
-  <section class="section">
-    <div class="register">
-      <div class="notice">
-        <strong>One form, any event.</strong> Group events need the full squad in one entry; solo events take one row per person.
-      </div>
-      <div class="notice notice--status" data-form-status hidden role="alert"></div>
-      <noscript><div class="notice">This form needs JavaScript to send your entry. Turn it on in your browser, or ask an organiser to take your details.</div></noscript>
+  <section class="section" id="entry-form">
+    <div class="wrap entry entry-single">
 
-      <form method="post" action="#" data-register-form>
-        <div class="form-grid">
-          <div class="field field-full">
-            <label for="event">Event</label>
-            <select id="event" name="event" required data-event-select>
-              <option value="">Choose an event</option>
-            </select>
-            <span class="hint" data-event-hint>Pick an event to see its format and squad size.</span>
-          </div>
-          <div class="field field-full" data-team-field hidden>
-            <label for="team">Team / batch name</label>
-            <input id="team" name="team" type="text" placeholder="e.g. The Late Comers">
-            <span class="hint">What the announcer should call your group.</span>
-          </div>
+      <div>
+        <div class="notice">
+          <strong>One form, every event.</strong> Group events need the full squad in one entry; solo events take one row per person. Squad sizes and full rules are in the <a href="rules.html">rule book</a>.
+        </div>
 
-          <div class="field field-full">
-            <h2 class="form-head">Captain / contact</h2>
-            <span class="hint" data-captain-hint>Your own details. We call you about this entry.</span>
-          </div>
-          <div class="field"><label for="captain">Full name</label><input id="captain" name="captain" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="captain_roll">Roll number</label><input id="captain_roll" name="captain_roll" type="text" required><span class="hint">As printed on your college ID.</span></div>
-          <div class="field"><label for="captain_class">Class</label><input id="captain_class" name="captain_class" type="text" placeholder="e.g. B.Com BA" required><span class="hint">Write it in words, as it appears on your ID.</span></div>
-          <div class="field"><label for="captain_year">Year</label><select id="captain_year" name="captain_year" required><option value="">Choose a year</option>
+        <div class="notice notice--status" data-form-status hidden role="alert"></div>
+
+        <noscript>
+          <div class="notice">This form needs JavaScript to send your entry. Turn it on in your browser, or ask an organiser to take your details.</div>
+        </noscript>
+
+        <form method="post" action="#" data-register-form>
+          <div class="form-grid">
+
+            <div class="field field-full">
+              <label for="event">Event</label>
+              <select id="event" name="event" required data-event-select>
+                <option value="">Choose an event</option>
+              </select>
+              <span class="hint" data-event-hint>Pick an event to see its format and squad size.</span>
+            </div>
+
+            <div class="field field-full" data-team-field hidden>
+              <label for="team">Team / batch name</label>
+              <input id="team" name="team" type="text" placeholder="e.g. The Late Comers">
+              <span class="hint">What the announcer should call your group.</span>
+            </div>
+
+            <div class="field field-full">
+              <h2 class="form-head">Captain / contact</h2>
+              <span class="hint" data-captain-hint>Your own details. We call you about this entry.</span>
+            </div>
+
+            <div class="field">
+              <label for="captain">Full name</label>
+              <input id="captain" name="captain" type="text" autocomplete="name" required>
+            </div>
+
+            <div class="field">
+              <label for="captain_roll">Roll number</label>
+              <input id="captain_roll" name="captain_roll" type="text" required>
+              <span class="hint">As printed on your college ID.</span>
+            </div>
+
+            <div class="field">
+              <label for="captain_class">Class</label>
+              <input id="captain_class" name="captain_class" type="text" placeholder="e.g. B.Com Tax A" required>
+              <span class="hint">Write it in words, as it appears on your ID.</span>
+            </div>
+
+            <div class="field">
+              <label for="captain_year">Year</label>
+              <select id="captain_year" name="captain_year" required>
+                <option value="">Choose a year</option>
                 <option value="1">1st year</option>
                 <option value="2">2nd year</option>
-                <option value="3">3rd year</option></select></div>
-          <div class="field"><label for="entry_group">Group</label><select id="entry_group" name="entry_group" required><option value="">Choose a group</option>
+                <option value="3">3rd year</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="entry_group">Group</label>
+              <select id="entry_group" name="entry_group" required>
+                <option value="">Choose a group</option>
                 <option value="bcom-tax-a-mcom">B.Com Tax A &amp; M.Com</option>
                 <option value="bcom-tax-b">B.Com Tax B</option>
                 <option value="bcom-ca-msw">B.Com CA &amp; MSW</option>
@@ -118,45 +119,94 @@
                 <option value="bba-ba-lsm">BBA BA &amp; LSM</option>
                 <option value="bca-msc-ai">BCA + M.Sc AI</option>
                 <option value="bsc-ca-bcom-tt-gt">B.Sc CA, B.Com TT &amp; GT</option>
-                <option value="ba-ma-eng-bsc-eco">BA, MA Eng &amp; B.Sc Eco</option></select><span class="hint">The combined group you are entering under.</span></div>
-          <div class="field field-full"><label for="phone">Contact number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required><span class="hint">One number per entry, the captain's. WhatsApp is fine.</span></div>
-
-          <div class="field field-full" role="group" aria-labelledby="participants-label">
-            <h2 class="form-head" id="participants-label" data-roster-title>Participants</h2>
-            <span class="hint" data-roster-hint>One row per person entering. Add as many rows as your batch needs.</span>
-            <div class="members" data-participants></div>
-            <div class="members-actions">
-              <button class="btn btn--ghost" type="button" data-participant-add>+ Add participant</button>
-              <span class="members-count" data-participants-count></span>
+                <option value="ba-ma-eng-bsc-eco">BA, MA Eng &amp; B.Sc Eco</option>
+              </select>
+              <span class="hint">The combined group you are entering under.</span>
             </div>
+
+            <div class="field field-full">
+              <label for="phone">Contact number</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+              <span class="hint">One number per entry, the captain's. WhatsApp is fine.</span>
+            </div>
+
+            <div class="field field-full">
+              <h2 class="form-head" data-roster-title>Participants</h2>
+              <span class="hint" data-roster-hint>One row per person entering. Add as many rows as your batch needs.</span>
+              <div class="members" data-participants></div>
+              <div class="members-actions">
+                <button class="btn btn-line" type="button" data-participant-add>+ Add participant</button>
+                <span class="members-count" data-participants-count></span>
+              </div>
+            </div>
+
+            <div class="field field-full">
+              <label class="check" for="agree">
+                <input id="agree" name="agree_rules" type="checkbox" value="yes" required>
+                <span>I have read the <a href="rules.html">rules</a> and the details above are correct.</span>
+              </label>
+            </div>
+
+            <div class="field field-full">
+              <button class="btn btn-volt btn-block" type="submit">Submit entry</button>
+            </div>
+
           </div>
 
-          <div class="field field-full"><label class="check" for="agree"><input id="agree" name="agree_rules" type="checkbox" value="yes" required><span>I have read the <a href="rules.html">rules</a> and the details above are correct.</span></label></div>
-          <div class="field field-full"><button class="btn reg-submit" type="submit">Submit entry</button></div>
+          <input type="text" name="_gotcha" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+        </form>
+
+        <div class="notice notice--success" data-form-success hidden role="status">
+          <strong>Entry received.</strong> <span data-form-success-detail></span>
         </div>
-        <input type="text" name="_gotcha" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
-      </form>
-      <div class="notice notice--success" data-form-success hidden role="status"><strong>Entry received.</strong> <span data-form-success-detail></span></div>
+      </div>
+
     </div>
   </section>
+
 </main>
 
-<footer class="site-foot">
-  <p class="site-foot__mark">Aquilae</p>
-  <div class="site-foot__row">
-    <p class="site-foot__credit">made with immaculate swag by unni for SHC</p>
-    <nav class="site-foot__links" aria-label="Footer">
-      <a href="index.html">Home</a>
-      <a href="competitions.html">Competitions</a>
-      <a href="schedule.html">Schedule</a>
-      <a href="rules.html">Rules</a>
-      <a href="rulebook/aquilae-rule-book-2026-27.pdf" target="_blank" rel="noopener">Rulebook (PDF)</a>
-      <a href="scoreboard.html">Scoreboard</a>
-      <a href="register.html">Register</a>
-    </nav>
-    <p>© <span data-year>2026</span> Aquilae</p>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2>Aquilae 2026</h2>
+        <p>Sacred Heart College East Campus.</p>
+      </div>
+      <div class="col">
+        <a href="index.html">Home</a>
+        <a href="competitions.html">Competitions</a>
+        <a href="schedule.html">Schedule</a>
+        <a href="rules.html">Rules</a>
+        <a href="rulebook/aquilae-rule-book-2026-27.pdf" target="_blank" rel="noopener">Rule book (PDF)</a>
+        <a href="scoreboard.html">Scoreboard</a>
+        <a href="register.html">Register</a>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>&copy; <span data-year>2026</span> Aquilae</span>
+      <span>made with &lt;3 by unni for SHC</span>
+    </div>
   </div>
 </footer>
-</div>
+
+<script>
+(function () {
+  var toggle = document.querySelector("[data-nav-toggle]");
+  var nav = document.querySelector("[data-nav]");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-year]"), function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+})();
+</script>
+<script src="js/config.js?v=20261207b"></script>
+<script type="module" src="js/register.js?v=20261207b"></script>
+
 </body>
 </html>
