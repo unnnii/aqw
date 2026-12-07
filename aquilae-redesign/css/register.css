@@ -4,18 +4,18 @@
 
 :root {
   --color-paper: #080d29;
-  --color-paper-2: rgba(63, 43, 92, 0.42);
-  --color-paper-3: rgba(63, 43, 92, 0.62);
+  --color-paper-2: rgba(19, 28, 70, 0.62);
+  --color-paper-3: #131c46;
   --color-ink: #fff4da;
   --color-ink-2: #e9dcc6;
-  --color-muted: #ab9ec6;
-  --color-rule: rgba(255, 240, 183, 0.18);
+  --color-muted: #b6a9c9;
+  --color-rule: rgba(201, 166, 92, 0.24);
   --color-rule-2: #c9a65c;
   --color-accent: #9ccb3b;
   --color-accent-ink: #0a1030;
-  --color-accent-deep: #ff8a3d;
+  --color-accent-deep: #c9a65c;
   --color-focus: #ffc46b;
-  --color-slot: rgba(255, 240, 183, 0.35);
+  --color-slot: rgba(201, 166, 92, 0.32);
 
   --font-display: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Albert Sans", ui-sans-serif, system-ui, sans-serif;
@@ -98,23 +98,10 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
 /* Theme ------------------------------------------------------------------- */
 /* From the 2026 sponsorship deck: indigo night with nebula light, gold
  * hairlines, lime for anything you can press, cream serif headings. */
-html { background: #05091f; }
+html { background: var(--color-paper); }
 body { background: transparent; }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(58% 42% at 10% 0%, rgba(186, 52, 160, 0.72), transparent 66%),
-    radial-gradient(50% 36% at 92% 4%, rgba(0, 132, 214, 0.55), transparent 68%),
-    radial-gradient(64% 40% at 50% 104%, rgba(255, 140, 60, 0.55), transparent 64%),
-    radial-gradient(40% 32% at 84% 62%, rgba(132, 52, 178, 0.48), transparent 72%),
-    radial-gradient(36% 26% at 18% 78%, rgba(163, 40, 145, 0.35), transparent 74%),
-    #080d29;
-}
-h1, h2 { color: #ffedbc; }
+body::before { display: none; }
+h1, h2 { color: var(--color-ink); }
 ::placeholder { color: var(--color-muted); opacity: 1; }
 input[type="checkbox"] { accent-color: var(--color-accent); }
 select option { background: var(--color-paper); color: var(--color-ink); }
@@ -537,3 +524,10 @@ body.is-tv .scoreboard-live { display: none; }
 .wordmark span { color: var(--color-accent); }
 #entry-form { scroll-margin-top: var(--space-lg); }
 .entry-single { margin-left: auto; margin-right: auto; }
+
+/* Match the rest of the Aquilae site: flat indigo field, gold hairlines. */
+.mast { background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.notice { border-left-color: var(--color-rule-2); }
+.notice--status { border-left-color: var(--color-rule-2); background: var(--color-paper-2); }
+.notice--success { border-left-color: var(--color-accent); background: rgba(156, 203, 59, 0.10); }
+input, select, textarea { background: var(--color-paper-3); border-color: rgba(201, 166, 92, 0.4); }
