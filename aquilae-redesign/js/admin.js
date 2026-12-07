@@ -1505,51 +1505,99 @@ if (signoutBtn) {
   var rowsEl = document.querySelector("[data-dates-rows]");
   if (!rowsEl) return;
 
-  var KEY = "aquilae.dates.v1";
+  var KEY = "aquilae.dates.v2";
   var DEFAULTS = [
   {
-    "date": "23 Nov",
-    "event": "Badminton"
+    "date": "15 Dec",
+    "event": "Spell Bee"
   },
   {
-    "date": "25 Nov",
-    "event": "Chess"
+    "date": "15 Dec",
+    "event": "Visual Vortex"
   },
   {
-    "date": "25 Nov",
-    "event": "Carroms"
+    "date": "15 Dec",
+    "event": "East Quest"
   },
   {
-    "date": "25–27 Nov",
-    "event": "Arm Wrestling"
+    "date": "15 Dec",
+    "event": "Art Installation"
   },
   {
-    "date": "26–27 Nov",
-    "event": "Table Tennis"
+    "date": "15 Dec",
+    "event": "Blackout Poem"
   },
   {
-    "date": "26–27 Nov",
-    "event": "Football 7-a-side"
+    "date": "15 Dec",
+    "event": "Pic Story"
   },
   {
-    "date": "26–27 Nov",
-    "event": "Basketball 3x3"
+    "date": "15 Dec",
+    "event": "Popzilla"
   },
   {
-    "date": "27 Nov",
-    "event": "Throw In"
+    "date": "15 Dec",
+    "event": "Gambit"
   },
   {
-    "date": "30 Nov",
-    "event": "Penalty Shootout"
+    "date": "16 Dec",
+    "event": "Thousand Words"
   },
   {
-    "date": "30 Nov",
-    "event": "Final standings"
+    "date": "16 Dec",
+    "event": "Impromptu"
+  },
+  {
+    "date": "16 Dec",
+    "event": "Adzap"
+  },
+  {
+    "date": "16 Dec",
+    "event": "Fae Painting"
+  },
+  {
+    "date": "16 Dec",
+    "event": "Dionysia (Malayalam)"
+  },
+  {
+    "date": "16 Dec",
+    "event": "Mellow Tunes"
+  },
+  {
+    "date": "16 Dec",
+    "event": "Voix en Lumière"
+  },
+  {
+    "date": "16 Dec",
+    "event": "Rhythm & Groove"
   },
   {
     "date": "16–17 Dec",
-    "event": "December fixtures"
+    "event": "IPL Auction"
+  },
+  {
+    "date": "17 Dec",
+    "event": "Swar Aarohan"
+  },
+  {
+    "date": "17 Dec",
+    "event": "Jam"
+  },
+  {
+    "date": "17 Dec",
+    "event": "Dionysia (English)"
+  },
+  {
+    "date": "17 Dec",
+    "event": "Allegra"
+  },
+  {
+    "date": "17 Dec",
+    "event": "Step Up"
+  },
+  {
+    "date": "17 Dec",
+    "event": "Walk of Fame"
   }
 ];
   var countEl = document.querySelector("[data-dates-count]");
@@ -1589,7 +1637,7 @@ if (signoutBtn) {
     var dateInput = document.createElement("input");
     dateInput.type = "text";
     dateInput.value = item.date;
-    dateInput.placeholder = "23 Nov";
+    dateInput.placeholder = "15 Dec";
     dateField.appendChild(dateLabel);
     dateField.appendChild(dateInput);
 

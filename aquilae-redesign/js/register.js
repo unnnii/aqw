@@ -265,9 +265,22 @@
       return event.kind === 'team' ? (event.minPlayers || 2) : 1;
     }
 
+    function maximum() {
+      var event = chosen();
+      if (!event || event.kind !== 'team') { return Infinity; }
+      return event.maxPlayers || Infinity;
+    }
+
+    function sizeLabel(min, max) {
+      if (max && max !== min) { return min + '\u2013' + max + ' players'; }
+      var exact = max || min;
+      return exact + (exact === 1 ? ' player' : ' players');
+    }
+
     function update() {
       var group = isGroup();
       var min = minimum();
+      var max = maximum();
       var all = rows();
 
       all.forEach(function (row, index) {
@@ -283,7 +296,7 @@
       if (titleLine) { titleLine.textContent = group ? 'Squad' : 'Participants'; }
       if (hintLine) {
         hintLine.textContent = group
-          ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event needs at least ' + min + '.'
+          ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event takes ' + sizeLabel(min, max) + '.'
           : 'One row per person entering. Add as many rows as your batch needs.';
       }
       if (captainHint) {
@@ -294,8 +307,8 @@
       if (eventHint) {
         var event = chosen();
         eventHint.textContent = event
-          ? (group ? 'Group event — ' + min + ' people or more.' : 'Solo event — one person per row.')
-          : 'Every event on the competitions board. Impromptu is spot entry only.';
+          ? (group ? 'Group event — ' + sizeLabel(min, max) + '.' : 'Solo event — one person per row.')
+          : 'Pick an event to see its format and squad size.';
       }
 
       if (countLine) {
@@ -304,11 +317,18 @@
         var tail = '';
         if (group && total < min) {
           tail = ' — add ' + (min - total) + ' more';
+        } else if (group && max < Infinity && total > max) {
+          tail = ' — remove ' + (total - max);
         } else if (total === 0) {
           tail = ' — add at least one';
         }
         countLine.textContent = total + noun + tail;
-        countLine.setAttribute('data-ok', total > 0 && (!group || total >= min) ? 'true' : 'false');
+        countLine.setAttribute('data-ok', total > 0 && (!group || (total >= min && total <= max)) ? 'true' : 'false');
+      }
+
+      if (addButton) {
+        addButton.disabled = group && max < Infinity && all.length >= max;
+        addButton.textContent = group ? '+ Add player' : '+ Add participant';
       }
     }
 
@@ -389,6 +409,7 @@
 
       var group = event.kind === 'team';
       var min = minimum();
+      var max = maximum();
       var people = rows().map(function (row) {
         var value = function (name) {
           var input = row.querySelector('[name="' + name + '"]');
@@ -431,6 +452,11 @@
           if (addButton) { addButton.focus(); }
           return;
         }
+        if (people.length > max) {
+          var extra = people.length - max;
+          showError(form, 'This event takes at most ' + max + ' players. Remove ' + extra + (extra === 1 ? ' row.' : ' rows.'));
+          return;
+        }
 
         var members = people.map(function (person) {
           return {
@@ -465,6 +491,7 @@
       });
 
       send('batch_entries', form, {
+        event: event.slug,
         captain: text(form, 'captain'),
         captain_roll: text(form, 'captain_roll'),
         captain_class: text(form, 'captain_class'),

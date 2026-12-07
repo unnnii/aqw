@@ -10,8 +10,8 @@ window.AQUIL_SUPABASE = {
 };
 
 /* The board, in order. slug is what the forms send and what ?event= matches.
- * Both solo and group events register through the one form, so kind only sets
- * the wording and minPlayers is the smallest squad a group entry accepts.
+ * Both solo and team events register through the one form. For team events,
+ * minPlayers and maxPlayers are the squad size printed in the rule book.
  * disabled removes an event from the form without deleting its slug, closed
  * keeps it listed but refuses new entries, and spot events are entered at the
  * venue rather than online. */
@@ -20,24 +20,24 @@ window.AQUIL_EVENTS = [
   { slug: 'pic-story',           label: 'Pic Story',                              kind: 'individual' },
   { slug: 'visual-vortex',       label: 'Visual Vortex',                          kind: 'individual' },
   { slug: 'blackout-poem',       label: 'Blackout Poem',                          kind: 'individual' },
-  { slug: 'east-quest',          label: 'East Quest (Treasure Hunt)',             kind: 'team', minPlayers: 2 },
-  { slug: 'popzilla',            label: 'Popzilla (Quiz)',                        kind: 'team', minPlayers: 2 },
-  { slug: 'gambit',              label: 'Gambit (Debate)',                        kind: 'team', minPlayers: 2 },
-  { slug: 'walk-of-fame',        label: 'Walk of Fame',                           kind: 'team', minPlayers: 2 },
+  { slug: 'east-quest',          label: 'East Quest (Treasure Hunt)',             kind: 'team', minPlayers: 5,  maxPlayers: 5 },
+  { slug: 'popzilla',            label: 'Popzilla (Quiz)',                        kind: 'team', minPlayers: 2,  maxPlayers: 2 },
+  { slug: 'gambit',              label: 'Gambit (Debate)',                        kind: 'team', minPlayers: 2,  maxPlayers: 2 },
+  { slug: 'walk-of-fame',        label: 'Walk of Fame',                           kind: 'team', minPlayers: 14, maxPlayers: 20 },
   { slug: 'thousand-words',      label: 'Thousand Words',                         kind: 'individual' },
   { slug: 'impromptu',           label: 'Impromptu (Spot Dance)',                 kind: 'individual' },
-  { slug: 'adzap',               label: 'Adzap',                                  kind: 'team', minPlayers: 3 },
-  { slug: 'dionysia-malayalam',  label: 'Dionysia (Malayalam)',                   kind: 'team', minPlayers: 2 },
-  { slug: 'dionysia-english',    label: 'Dionysia (English)',                     kind: 'team', minPlayers: 2 },
-  { slug: 'mellow-tunes',        label: 'Mellow Tunes (Eastern Group Singing)',   kind: 'team', minPlayers: 2 },
+  { slug: 'adzap',               label: 'Adzap',                                  kind: 'team', minPlayers: 3,  maxPlayers: 6 },
+  { slug: 'dionysia-malayalam',  label: 'Dionysia (Malayalam)',                   kind: 'team', minPlayers: 3,  maxPlayers: 6 },
+  { slug: 'dionysia-english',    label: 'Dionysia (English)',                     kind: 'team', minPlayers: 3,  maxPlayers: 6 },
+  { slug: 'mellow-tunes',        label: 'Mellow Tunes (Eastern Group Singing)',   kind: 'team', minPlayers: 4,  maxPlayers: 10 },
   { slug: 'swar-aarohan',        label: 'Swar Aarohan (Solo Eastern Singing)',    kind: 'individual' },
-  { slug: 'rhythm-and-groove',   label: 'Rhythm and Groove (Eastern Group Dance)', kind: 'team', minPlayers: 3 },
+  { slug: 'rhythm-and-groove',   label: 'Rhythm and Groove (Eastern Group Dance)', kind: 'team', minPlayers: 7, maxPlayers: 16 },
   { slug: 'fae-painting',        label: 'Fae Painting',                           kind: 'individual' },
-  { slug: 'art-installation',    label: 'Art Installation',                       kind: 'team', minPlayers: 2 },
+  { slug: 'art-installation',    label: 'Art Installation',                       kind: 'team', minPlayers: 10, maxPlayers: 10 },
   { slug: 'voix-en-lumiere',     label: 'Voix en Lumière (Western Solo Singing)', kind: 'individual' },
   { slug: 'jam',                 label: 'Jam',                                    kind: 'individual' },
-  { slug: 'allegra',             label: 'Allegra (Western Group Singing)',        kind: 'team', minPlayers: 2 },
-  { slug: 'step-up',             label: 'Step Up (Western Group Dance)',          kind: 'team', minPlayers: 3 },
+  { slug: 'allegra',             label: 'Allegra (Western Group Singing)',        kind: 'team', minPlayers: 4,  maxPlayers: 8 },
+  { slug: 'step-up',             label: 'Step Up (Western Group Dance)',          kind: 'team', minPlayers: 7,  maxPlayers: 16 },
   { slug: 'ipl-auction',         label: 'IPL Auction',                            kind: 'team', minPlayers: 2 }
 ];
 
