@@ -1632,7 +1632,7 @@ body::before { display: none; }
   align-items: center;
   gap: 0.45rem;
   color: var(--gold);
-  font: 500 0.82rem/1 var(--display);
+  font: 500 0.95rem/1 var(--display);
   letter-spacing: 0;
   text-transform: none;
   font-variant-numeric: tabular-nums;
