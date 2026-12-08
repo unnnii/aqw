@@ -32,14 +32,16 @@ No Docker, no Postgres, no Supabase.
 sudo DOMAIN=aquilae.example.com bash bootstrap.sh
 ```
 
-No domain yet? Run it bare and it uses the box's first IP with Caddy's internal
-CA (self-signed, browsers warn until you trust the root CA):
+No domain yet? Run it bare. It serves the box on its own LAN address over
+plain HTTP and, if Tailscale is up, adds real HTTPS on the tailnet name
+(`https://<host>.<tailnet>.ts.net`) through `tailscale serve`:
 
 ```bash
 sudo bash bootstrap.sh
 # or pick a mode explicitly
-sudo TLS_MODE=internal DOMAIN=172.16.20.184 bash bootstrap.sh
-sudo TLS_MODE=off DOMAIN=172.16.20.184 bash bootstrap.sh
+sudo TLS_MODE=lan DOMAIN=172.16.20.184 bash bootstrap.sh   # LAN HTTP + Tailscale HTTPS
+sudo TLS_MODE=off DOMAIN=172.16.20.184 bash bootstrap.sh   # LAN HTTP only
+sudo TLS_MODE=internal DOMAIN=172.16.20.184 bash bootstrap.sh  # self-signed HTTPS
 ```
 
 Optional, if you do not want a generated superuser password:
@@ -59,8 +61,9 @@ The script is idempotent. It:
 - allows 22/80/443 only
 - downloads PocketBase `0.40.6` (override with `PB_VERSION`)
 - copies the static site into `pb_public/`
-- copies migrations/hooks and installs the systemd unit
-- validates and installs the Caddyfile
+- copies migrations/hooks, installs the systemd unit
+- writes and validates the Caddyfile
+- points `tailscale serve` at the loopback listener when Tailscale is present
 - creates the superuser and runs the migrations
 - starts both services and checks `/api/health`
 
@@ -203,14 +206,15 @@ directory before the fest.
 
 ## 8. Security status
 
-- [x] `/api` only on loopback, Caddy owns 443
+- [x] `/api` only on loopback, Caddy owns port 80 (and 443 behind Tailscale)
 - [x] `pb_data` 0700, service user `aquilae`
 - [x] no public read on entry PII
 - [x] entry writes only through a validated hook
 - [x] registration rate-limited per IP
 - [x] security headers on the site
 - [x] systemd hardening (`ProtectSystem`, `NoNewPrivileges`, `PrivateTmp`)
-- [ ] dashboard IP allowlist (commented block in `Caddyfile.template`)
+- [ ] HTTPS on the LAN address (Tailscale name is HTTPS; LAN is plain HTTP)
+- [ ] dashboard IP allowlist (Tailscale-only access is the current answer)
 - [ ] root SSH off after your key is installed (`PermitRootLogin no`,
       `PasswordAuthentication no`)
 - [ ] nightly off-box backup, one restore tested

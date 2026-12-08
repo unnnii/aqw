@@ -1,9 +1,12 @@
-/* Aquilae 2026 — Supabase connection and the event lists the forms read.
+/* Aquilae 2026 — where the forms post, and the event lists they read.
  *
- * The publishable key is designed to be public: row level security allows
- * INSERT on the two entry tables and nothing else. The service_role key is
- * never used by the site and must not be added here.
+ * Entries go to PocketBase on the same origin. The route validates and writes
+ * in one transaction, and the entry tables have no public read access, so a
+ * browser can submit an entry but can never read anyone else's.
  */
+window.AQUIL_ENTRIES_ENDPOINT = window.AQUIL_ENTRIES_ENDPOINT || '/api/entries';
+
+/* Kept only so older cached pages do not throw. Nothing reads it any more. */
 window.AQUIL_SUPABASE = {
   url: 'https://rbmmhasdshbgxhjmshdk.supabase.co',
   key: 'sb_publishable_0MqgKOCfdpS2RjkFNjLWnw_gQrVZmFL'

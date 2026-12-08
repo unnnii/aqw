@@ -1,16 +1,16 @@
 /* Aquilae 2026 — the entry forms.
  *
- * The individual page lists individual events and posts one row per participant to
- * batch_entries. The group page lists team events and posts the captain plus
- * the squad to team_entries. Both pages run this file; the form's
- * data-entry-mode tells it which half of the board to show. Both use the
- * public insert-only key, so the browser can write an entry but cannot read
- * anything back.
+ * The individual page lists individual events and posts the captain plus the
+ * participant list to POST /api/entries. The group page lists team events and
+ * posts the captain plus the squad to the same route. Both pages run this
+ * file; the form's data-entry-mode tells it which half of the board to show.
+ * The endpoint validates everything and writes in one transaction, and the
+ * entry tables have no public read access.
  */
 (function () {
   'use strict';
 
-  var cfg = window.AQUIL_SUPABASE;
+  var endpoint = window.AQUIL_ENTRIES_ENDPOINT || '/api/entries';
   var events = window.AQUIL_ACTIVE_EVENTS || [];
   var bySlug = window.AQUIL_EVENT_BY_SLUG || {};
   var groups = window.AQUIL_GROUPS || [];
@@ -32,16 +32,6 @@
     preset = null;
   }
 
-  function api(pathText) { return cfg.url + '/rest/v1/' + pathText; }
-
-  function headers() {
-    return {
-      apikey: cfg.key,
-      Authorization: 'Bearer ' + cfg.key,
-      'Content-Type': 'application/json'
-    };
-  }
-
   function text(form, name) {
     var box = form.elements[name];
     if (!box) { return ''; }
@@ -60,24 +50,15 @@
   }
 
   function errorMessage(response, body) {
-    var code = body && body.code;
-    if (response.status === 401 || response.status === 403) {
-      return 'The site is not allowed to save entries right now. Tell an organiser.';
-    }
-    if (code === 'PGRST205' || response.status === 404) {
-      return 'Registration is not set up yet. Tell an organiser the database tables are missing.';
-    }
-    if (code === '23505') {
-      return 'This roll number already has an entry. Ask an organiser to delete the old one before entering again.';
-    }
-    if (code === 'P0004') {
-      return 'Too many entries in a short time. Wait a minute and try again.';
-    }
-    if (code === '23514' || response.status === 400) {
-      return 'Some details were rejected. Check the phone number, roll number, group and event.';
+    var message = body && body.message;
+    if (message && response.status < 500) {
+      return message;
     }
     if (response.status === 429) {
       return 'Too many entries in a short time. Wait a minute and try again.';
+    }
+    if (response.status === 404) {
+      return 'Registration is not set up yet. Tell an organiser.';
     }
     if (response.status >= 500) {
       return 'The server had a problem. Try again in a minute.';
@@ -122,13 +103,13 @@
     }
   }
 
-  function send(table, form, payload, summary) {
+  function send(form, payload, summary) {
     busy(form, true);
     clearError(form);
 
-    fetch(api(table), {
+    fetch(endpoint, {
       method: 'POST',
-      headers: headers(),
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     }).then(function (response) {
       if (response.ok) {
@@ -518,7 +499,7 @@
           };
         });
 
-        send('team_entries', form, {
+        send(form, {
           event: event.slug,
           team: teamName,
           captain: text(form, 'captain'),
@@ -541,7 +522,7 @@
         };
       });
 
-      send('batch_entries', form, {
+      send(form, {
         event: event.slug,
         captain: text(form, 'captain'),
         captain_roll: text(form, 'captain_roll'),

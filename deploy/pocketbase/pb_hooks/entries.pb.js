@@ -11,15 +11,15 @@
  * Everything is validated here and written in one transaction, so a partial
  * team can never land. The record API for entries/entry_members has no rules,
  * so nothing can bypass this route.
+ *
+ * NOTE: PocketBase re-evaluates handler bodies in a pooled runtime, so every
+ * helper has to live inside the handler. Do not hoist them to file scope.
  */
 
-(function () {
-  "use strict";
+const ENTRY_RATE_WINDOW_MS = 60 * 1000;
+const ENTRY_RATE_MAX = 8;
 
-  const WINDOW_MS = 60 * 1000;
-  const MAX_PER_WINDOW = 8;
-  const HITS = {};
-
+routerAdd("POST", "/api/entries", (e) => {
   function text(value) {
     return String(value === null || value === undefined ? "" : value).replace(/\s+/g, " ").trim();
   }
@@ -37,40 +37,67 @@
     return text(a).toLowerCase() === text(b).toLowerCase();
   }
 
-  function clientIP(e) {
-    const forwarded = text(e.request.header.get("X-Forwarded-For"));
-    if (forwarded) {
-      return forwarded.split(",")[0].trim();
-    }
-    return e.realIP();
+  function header(info, name) {
+    const headers = (info && info.headers) || {};
+    if (headers[name] !== undefined) return text(headers[name]);
+    const snake = name.replace(/-/g, "_").toLowerCase();
+    if (headers[snake] !== undefined) return text(headers[snake]);
+    return "";
   }
 
-  function tooMany(ip) {
-    const now = Date.now();
-    const recent = (HITS[ip] || []).filter(function (t) {
-      return now - t < WINDOW_MS;
-    });
-    recent.push(now);
-    HITS[ip] = recent;
-    if (Object.keys(HITS).length > 2000) {
-      for (const key in HITS) {
-        delete HITS[key];
-      }
-    }
-    return recent.length > MAX_PER_WINDOW;
+  function clientIP(info) {
+    const forwarded = header(info, "x-forwarded-for");
+    if (forwarded) return forwarded.split(",")[0].trim();
+    try {
+      if (typeof e.realIP === "function") return e.realIP();
+      if (typeof e.RealIP === "function") return e.RealIP();
+    } catch (_) {}
+    return "unknown";
   }
 
-  routerAdd("POST", "/api/entries", (e) => {
-    const body = e.requestInfo().body || {};
+  function pbDate(ms) {
+    const d = new Date(ms);
+    function p(n, w) {
+      let s = String(n);
+      while (s.length < (w || 2)) s = "0" + s;
+      return s;
+    }
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+      " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds()) +
+      "." + p(d.getUTCMilliseconds(), 3) + "Z";
+  }
 
-    /* Honeypot: real people never see this field. Pretend success. */
+  /* The per-request runtime is pooled, so the window lives in the database
+   * rather than in a module variable. */
+  function tooMany(ipHash) {
+    if (!ipHash) return false;
+    try {
+      const row = e.app.db().newQuery(
+        "SELECT COUNT(*) AS n FROM entries WHERE ip_hash = {:hash} AND submitted_at > {:since}"
+      ).bind({ hash: ipHash, since: pbDate(Date.now() - ENTRY_RATE_WINDOW_MS) }).one();
+      return Number(row.n) >= ENTRY_RATE_MAX + 1;
+    } catch (err) {
+      console.error("entries: rate limit check failed: " + err);
+      return false;
+    }
+  }
+
+  function addEntry() {
+    const info = e.requestInfo() || {};
+    const body = info.body || {};
+
+    /* Honeypot: real people never see this field. Reject it instead of
+     * pretending to succeed — a saved entry always means a real row. */
     if (text(body._gotcha) !== "") {
-      return e.json(200, { ok: true });
+      throw new BadRequestError("This entry could not be saved. Reload the page and try again.");
     }
 
-    const ip = clientIP(e);
-    if (tooMany(ip)) {
-      throw new TooManyrequestsError("Too many entries. Wait a minute and try again.");
+    const ip = clientIP(info);
+    const ipHash = typeof $security !== "undefined" && $security.sha256
+      ? $security.sha256(ip + "|aquilae")
+      : "";
+    if (tooMany(ipHash)) {
+      throw new ApiError(429, "Too many entries. Wait a minute and try again.");
     }
 
     const eventSlug = text(body.event);
@@ -159,6 +186,18 @@
         throw new BadRequestError("Roll number " + person.roll + " is listed twice.");
       }
       seen[person.roll] = true;
+
+      const duplicate = e.app.findRecordsByFilter(
+        "entry_members",
+        "event = {:event} && roll = {:roll}",
+        "",
+        1,
+        0,
+        { event: event.id, roll: person.roll },
+      );
+      if (duplicate.length > 0) {
+        throw new BadRequestError("Roll number " + person.roll + " already has an entry for this event.");
+      }
     }
 
     if (isTeam) {
@@ -188,24 +227,11 @@
       entry.set("captain_class", captainClass);
       entry.set("captain_year", captainYear);
       entry.set("phone", phone);
-      entry.set("ip_hash", $security.sha256(ip + "|aquilae"));
+      entry.set("ip_hash", ipHash);
       txApp.save(entry);
 
       for (let i = 0; i < people.length; i++) {
         const person = people[i];
-
-        const duplicate = txApp.findRecordsByFilter(
-          "entry_members",
-          "event = {:event} && roll = {:roll}",
-          "",
-          1,
-          0,
-          { event: event.id, roll: person.roll },
-        );
-        if (duplicate.length > 0) {
-          throw new BadRequestError("Roll number " + person.roll + " already has an entry for this event.");
-        }
-
         const member = new Record(membersCol);
         member.set("entry", entry.id);
         member.set("event", event.id);
@@ -221,5 +247,15 @@
     });
 
     return e.json(200, { ok: true, id: entryId });
-  });
-})();
+  }
+
+  try {
+    return addEntry();
+  } catch (err) {
+    if (err && err.status) {
+      throw err;
+    }
+    console.error("entries: " + ((err && err.stack) || err));
+    throw new ApiError(400, "Could not save the entry. Please try again.");
+  }
+});

@@ -21,14 +21,15 @@ REPO="${REPO:-unnnii/aqw}"
 BRANCH="${BRANCH:-main}"
 TLS_MODE="${TLS_MODE:-auto}"
 
-# No domain yet? Serve this box on its own address with Caddy's internal CA.
+# No domain yet? Serve the box on its own LAN address over plain HTTP and let
+# Tailscale Serve provide real HTTPS on the tailnet name.
 if [ -z "$DOMAIN" ]; then
   DOMAIN="$(hostname -I | awk '{print $1}')"
-  TLS_MODE="internal"
+  TLS_MODE="lan"
 fi
 case "$TLS_MODE" in
-  auto|internal|off) ;;
-  *) echo "TLS_MODE must be auto, internal or off" >&2; exit 1 ;;
+  auto|internal|off|lan) ;;
+  *) echo "TLS_MODE must be auto, internal, off or lan" >&2; exit 1 ;;
 esac
 if [ "$(id -u)" -ne 0 ]; then
   echo "bootstrap.sh must run as root." >&2
@@ -122,19 +123,76 @@ install -m 0755 "$SRC/deploy/pocketbase/deploy.sh" /usr/local/bin/aquilae-deploy
 chown -R aquilae:aquilae /srv/aquilae/pb_migrations /srv/aquilae/pb_hooks
 
 say "Caddy site config for ${DOMAIN} (${TLS_MODE})"
-if [ "$TLS_MODE" = "internal" ]; then
-  SITE_ADDR="https://${DOMAIN}"
-  TLS_LINE=$'\ttls internal'
-elif [ "$TLS_MODE" = "off" ]; then
-  SITE_ADDR="http://${DOMAIN}"
-  TLS_LINE=""
-else
-  SITE_ADDR="${DOMAIN}"
-  TLS_LINE=""
-fi
-sed -e "s|__DOMAIN__ {|${SITE_ADDR} {|" -e "s|__TLS__|${TLS_LINE}|" \
-  "$SRC/deploy/pocketbase/Caddyfile.template" > /etc/caddy/Caddyfile
+GLOBAL_OPTS=""
+case "$TLS_MODE" in
+  auto)
+    SITE_ADDR="${DOMAIN}"
+    SITE_URL="https://${DOMAIN}"
+    TLS_LINE=""
+    ;;
+  internal)
+    SITE_ADDR="https://${DOMAIN}"
+    SITE_URL="https://${DOMAIN}"
+    TLS_LINE=$'\ttls internal'
+    ;;
+  off)
+    SITE_ADDR="http://${DOMAIN}"
+    SITE_URL="http://${DOMAIN}"
+    TLS_LINE=""
+    ;;
+  lan)
+    # Plain HTTP on the LAN address, plus a loopback listener that Tailscale
+    # Serve fronts with a real certificate. No SNI games, no browser warnings.
+    SITE_ADDR="http://${DOMAIN}, http://127.0.0.1:8080"
+    SITE_URL="http://${DOMAIN}"
+    TLS_LINE=""
+    GLOBAL_OPTS=$'{\n\tadmin off\n\tauto_https off\n}\n'
+    ;;
+esac
+cat > /etc/caddy/Caddyfile <<EOF
+${GLOBAL_OPTS}
+${SITE_ADDR} {
+${TLS_LINE}
+	encode gzip zstd
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+
+	handle /_/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+
+	handle {
+		root * /srv/aquilae/pb_public
+		try_files {path} {path}/ /404.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+
+	log
+}
+EOF
 caddy validate --config /etc/caddy/Caddyfile >/dev/null
+
+TAILSCALE_URL=""
+if command -v tailscale >/dev/null 2>&1 && tailscale status >/dev/null 2>&1; then
+  say "Tailscale HTTPS on the tailnet name"
+  TS_NAME="$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+  tailscale serve reset >/dev/null 2>&1 || true
+  if tailscale serve --bg --https=443 http://127.0.0.1:8080 >/dev/null 2>&1; then
+    TAILSCALE_URL="https://${TS_NAME}"
+    echo "  ${TAILSCALE_URL}"
+  else
+    echo "  tailscale serve failed; LAN HTTP still works" >&2
+  fi
+fi
 
 say "Superuser"
 ADMIN_EMAIL="${PB_ADMIN_EMAIL:-}"
@@ -163,7 +221,7 @@ if [ "$GENERATED_PASSWORD" -eq 1 ]; then
   umask 077
   {
     echo "PocketBase superuser"
-    echo "url:      ${SITE_ADDR}/_/"
+    echo "url:      ${SITE_URL}/_/"
     echo "email:    ${ADMIN_EMAIL}"
     echo "password: ${PB_ADMIN_PASSWORD}"
     echo
@@ -197,12 +255,18 @@ cat <<EOF
 
 ==> Done
 
-  Site        ${SITE_ADDR}/
-  Dashboard   ${SITE_ADDR}/_/
-  Entries API ${SITE_ADDR}/api/entries
+  Site        ${SITE_URL}/
+  Dashboard   ${SITE_URL}/_/
+  Entries API ${SITE_URL}/api/entries
 
   Superuser   ${ADMIN_EMAIL}
 EOF
+if [ -n "$TAILSCALE_URL" ]; then
+  cat <<EOF
+  Tailscale   ${TAILSCALE_URL}/   (valid cert, tailnet only)
+              ${TAILSCALE_URL}/_/
+EOF
+fi
 if [ "$GENERATED_PASSWORD" -eq 1 ]; then
   echo "  Password    ${PB_ADMIN_PASSWORD}"
   echo "              also saved to /root/aquilae-admin-credentials.txt (0600)"
@@ -221,4 +285,8 @@ elif [ "$TLS_MODE" = "internal" ]; then
   echo
   echo "  Caddy signed its own certificate. Browsers will warn until you trust"
   echo "  /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt"
+elif [ "$TLS_MODE" = "lan" ]; then
+  echo
+  echo "  LAN traffic is plain HTTP. Swap TLS_MODE=auto DOMAIN=<real name> once"
+  echo "  a domain resolves here and Caddy will handle public certificates."
 fi
