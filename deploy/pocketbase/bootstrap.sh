@@ -137,7 +137,14 @@ sed -e "s|__DOMAIN__ {|${SITE_ADDR} {|" -e "s|__TLS__|${TLS_LINE}|" \
 caddy validate --config /etc/caddy/Caddyfile >/dev/null
 
 say "Superuser"
-ADMIN_EMAIL="${PB_ADMIN_EMAIL:-admin@${DOMAIN}}"
+ADMIN_EMAIL="${PB_ADMIN_EMAIL:-}"
+if [ -z "$ADMIN_EMAIL" ]; then
+  if printf '%s' "$DOMAIN" | grep -Eq '^[0-9]+(\.[0-9]+){3}$'; then
+    ADMIN_EMAIL="admin@aquilae.local"
+  else
+    ADMIN_EMAIL="admin@${DOMAIN}"
+  fi
+fi
 GENERATED_PASSWORD=0
 if [ -z "${PB_ADMIN_PASSWORD:-}" ]; then
   PB_ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '\n')"

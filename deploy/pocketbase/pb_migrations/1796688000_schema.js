@@ -83,7 +83,6 @@ migrate((app) => {
     indexes: [
       "CREATE INDEX idx_entries_event ON entries (event)",
       "CREATE INDEX idx_entries_group ON entries (group)",
-      "CREATE INDEX idx_entries_created ON entries (created)",
     ],
     /* PII: nothing is readable or writable through the record API. */
     listRule: null,
@@ -172,9 +171,10 @@ migrate((app) => {
       { name: "email", type: "text", max: 160 },
       { name: "ip", type: "text", max: 64 },
       { name: "user_agent", type: "text", max: 300 },
+      { name: "at", type: "autodate", onCreate: true, onUpdate: false },
     ],
     indexes: [
-      "CREATE INDEX idx_login_logs_created ON login_logs (created)",
+      "CREATE INDEX idx_login_logs_at ON login_logs (at)",
     ],
     listRule: '@request.auth.role = "Admin"',
     viewRule: '@request.auth.role = "Admin"',
@@ -192,9 +192,10 @@ migrate((app) => {
       { name: "path", type: "text", required: true, max: 200 },
       { name: "ip_hash", type: "text", max: 64 },
       { name: "user_agent", type: "text", max: 300 },
+      { name: "at", type: "autodate", onCreate: true, onUpdate: false },
     ],
     indexes: [
-      "CREATE INDEX idx_visits_created ON visits (created)",
+      "CREATE INDEX idx_visits_at ON visits (at)",
     ],
     listRule: '@request.auth.role = "Admin"',
     viewRule: '@request.auth.role = "Admin"',
