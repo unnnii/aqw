@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group entry | Aquilae</title>
-<meta name="description" content="Enter a group Aquilae 2026-27 event. Add the captain's contact details, name the team and list every player in the squad.">
+<meta name="description" content="Enter a group Aquilae 2026-27 event. Add the captain's contact details, name the team and list every player in the team.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
   <section class="hero">
     <div class="wrap">
       <h1>Group entries</h1>
-      <p class="lede">Group events only. Add the captain's contact details, name the team and list the full squad.</p>
+      <p class="lede">Group events only. Add the captain's contact details, name the team and list the full team.</p>
     </div>
   </section>
 
@@ -52,7 +52,7 @@
         </a>
 
         <div class="notice">
-          <strong>Group events only.</strong> One captain enters for the whole squad. Squad sizes and the full rules are in the <a href="rules.html">rule book</a>.
+          <strong>Group events only.</strong> One captain enters for the whole team. Team sizes and the full rules are in the <a href="rules.html">rule book</a>.
         </div>
 
         <div class="notice notice--status" data-form-status hidden role="alert"></div>
@@ -69,7 +69,7 @@
               <select id="event" name="event" required data-event-select>
                 <option value="">Choose a group event</option>
               </select>
-              <span class="hint" data-event-hint>Pick a group event to see its squad size.</span>
+              <span class="hint" data-event-hint>Pick a group event to see its team size.</span>
             </div>
 
             <div class="field field-full" data-team-field>
@@ -134,8 +134,8 @@
             </div>
 
             <div class="field field-full" data-roster-field>
-              <h2 class="form-head" data-roster-title>Squad</h2>
-              <span class="hint" data-roster-hint>List the whole squad. The captain is the contact, so add them here only if they are playing.</span>
+              <h2 class="form-head" data-roster-title>Team</h2>
+              <span class="hint" data-roster-hint>List every player in the team, including the captain.</span>
               <div class="members" data-participants></div>
               <div class="members-actions">
                 <button class="btn btn-line" type="button" data-participant-add>+ Add player</button>
@@ -146,7 +146,7 @@
             <div class="field field-full">
               <label class="check" for="agree">
                 <input id="agree" name="agree_rules" type="checkbox" value="yes" required>
-                <span>I have read the <a href="rules.html">rules</a> and the squad details above are correct.</span>
+                <span>I have read the <a href="rules.html">rules</a> and the team details above are correct.</span>
               </label>
             </div>
 
@@ -209,7 +209,7 @@
 })();
 </script>
 <script src="js/config.js?v=20261208b"></script>
-<script type="module" src="js/register.js?v=20261208c"></script>
+<script type="module" src="js/register.js?v=20261208d"></script>
 
 </body>
 </html>

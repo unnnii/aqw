@@ -55,6 +55,10 @@
 
   function digits(value) { return String(value || '').replace(/\D/g, ''); }
 
+  function cleanName(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
   function errorMessage(response, body) {
     var code = body && body.code;
     if (response.status === 401 || response.status === 403) {
@@ -319,20 +323,20 @@
       if (rosterField) { rosterField.hidden = !group; }
       if (captainTitle) { captainTitle.textContent = group ? 'Captain / contact' : 'Your details'; }
 
-      if (titleLine) { titleLine.textContent = group ? 'Squad' : 'Participants'; }
+      if (titleLine) { titleLine.textContent = group ? 'Team' : 'Participants'; }
       if (hintLine) {
         var hintEvent = chosen();
         hintLine.textContent = group
           ? (hintEvent
-              ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event takes ' + sizeLabel(min, max) + '.'
-              : 'List every player. The captain is the contact, so add them here only if they are playing.')
+              ? 'List every player in the team, including the captain. This event takes ' + sizeLabel(min, max) + '.'
+              : 'List every player in the team, including the captain.')
           : '';
       }
       if (eventHint) {
         var event = chosen();
         eventHint.textContent = event
           ? (group ? 'Group event — ' + sizeLabel(min, max) + '.' : 'Individual event — your details are the entry.')
-          : 'Pick an event to see its format and squad size.';
+          : 'Pick an event to get started.';
       }
 
       if (countLine) {
@@ -455,6 +459,14 @@
         });
         if (!complete) {
           showError(form, 'Fill in name, course, year and roll number for every player.');
+          return;
+        }
+
+        var captainListed = people.some(function (person) {
+          return cleanName(person.name) === cleanName(text(form, 'captain'));
+        });
+        if (!captainListed) {
+          showError(form, 'Add the captain to the team list as well.');
           return;
         }
       } else {
