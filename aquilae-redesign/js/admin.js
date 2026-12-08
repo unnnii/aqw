@@ -330,6 +330,43 @@ var scoreSaveBtn = document.querySelector("[data-score-save]");
 var scoreCancelBtn = document.querySelector("[data-score-cancel]");
 var scoreEditId = null;
 
+/* Two scoreboards share this console. Every result carries the board it belongs
+ * to, and the event list is rebuilt from that board: the seeded sports routes
+ * for Heartian Hustle, the 23 cultural events for Aquilae. */
+var SCORE_BOARDS = {
+  hustle: "Heartian Hustle",
+  aquilae: "Aquilae Culturals"
+};
+var totalsBoard = "hustle";
+
+function scoreBoardKey(row) {
+  return row && row.board === "aquilae" ? "aquilae" : "hustle";
+}
+
+function culturalEvents() {
+  var list = window.AQUIL_EVENTS || [];
+  return list.filter(function (ev) { return !ev.disabled; });
+}
+
+function scoreEventsFor(board) {
+  if (board === "aquilae") {
+    return culturalEvents().map(function (ev) { return { id: ev.slug, name: ev.label }; });
+  }
+  return db.events;
+}
+
+function scoreEventName(row) {
+  if (scoreBoardKey(row) === "aquilae") {
+    var matches = culturalEvents().filter(function (ev) { return ev.slug === row.eventId; });
+    return matches.length ? matches[0].label : "Event";
+  }
+  return eventName(row.eventId);
+}
+
+function scoreEventExists(board, id) {
+  return scoreEventsFor(board).some(function (ev) { return ev.id === id; });
+}
+
 function kolkata(opts) {
   try {
     return new Date().toLocaleString("en-GB", Object.assign({ timeZone: "Asia/Kolkata" }, opts));
@@ -344,11 +381,14 @@ function scoreStamp() {
 }
 
 /* Standings come from the score records alone, using the rule the public board
-   prints: groups ranked by total points, and ties share a rank. */
-function standings() {
+   prints: groups ranked by total points, and ties share a rank. A board only
+   counts its own results, so the two scorecards are never mixed. */
+function standings(board) {
+  board = board === "aquilae" ? "aquilae" : "hustle";
   var sum = {}, results = {};
   GROUPS.forEach(function (g) { sum[g] = 0; results[g] = 0; });
   db.scores.forEach(function (s) {
+    if (scoreBoardKey(s) !== board) return;
     if (!(s.group in sum)) { sum[s.group] = 0; results[s.group] = 0; }
     sum[s.group] += s.points;
     results[s.group] += 1;
@@ -367,6 +407,8 @@ function standings() {
 function buildScoreOptions() {
   var groups = document.querySelector("[data-score-group]");
   var events = document.querySelector("[data-score-event]");
+  var boardSelect = document.querySelector("[data-score-board]");
+  var board = boardSelect && boardSelect.value === "aquilae" ? "aquilae" : "hustle";
   if (groups) {
     var chosenGroup = groups.value;
     groups.innerHTML = '<option value="">Pick a group</option>' + GROUPS.map(function (g) {
@@ -376,11 +418,23 @@ function buildScoreOptions() {
   }
   if (events) {
     var chosenEvent = events.value;
-    events.innerHTML = '<option value="">Pick an event</option>' + db.events.map(function (ev) {
+    var list = scoreEventsFor(board);
+    events.innerHTML = '<option value="">Pick an event</option>' + list.map(function (ev) {
       return '<option value="' + esc(ev.id) + '">' + esc(ev.name) + "</option>";
     }).join("");
-    events.value = chosenEvent && findIn(db.events, chosenEvent) ? chosenEvent : "";
+    events.value = chosenEvent && list.some(function (ev) { return ev.id === chosenEvent; }) ? chosenEvent : "";
   }
+}
+
+function setTotalsBoard(board) {
+  totalsBoard = board === "aquilae" ? "aquilae" : "hustle";
+  var group = document.querySelector("[data-totals-board-group]");
+  if (!group) return;
+  Array.prototype.forEach.call(group.querySelectorAll("[data-totals-board]"), function (b) {
+    var on = b.getAttribute("data-totals-board") === totalsBoard;
+    b.classList.toggle("is-active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
 }
 
 function renderScores() {
@@ -396,9 +450,11 @@ function renderScores() {
         return (b.at || 0) - (a.at || 0) || String(b.saved || "").localeCompare(String(a.saved || ""));
       });
       list.innerHTML = rows.map(function (s) {
-        return '<li class="row">' +
+        var boardKey = scoreBoardKey(s);
+        return '<li class="row row--score">' +
           '<span class="row__main"><b>' + esc(s.group) + "</b><small>" +
-            esc(eventName(s.eventId)) + (s.note ? " · " + esc(s.note) : "") + " · " + esc(s.saved || "") +
+            '<span class="board-tag board-tag--' + boardKey + '">' + esc(SCORE_BOARDS[boardKey]) + "</span> " +
+            esc(scoreEventName(s)) + (s.note ? " · " + esc(s.note) : "") + " · " + esc(s.saved || "") +
           "</small></span>" +
           '<span class="chip chip--open">' + s.points + " pts</span>" +
           '<span class="row__act">' +
@@ -409,8 +465,11 @@ function renderScores() {
     }
   }
 
+  var totalsMeta = document.querySelector("[data-totals-meta]");
+  if (totalsMeta) totalsMeta.textContent = SCORE_BOARDS[totalsBoard];
+
   if (totals) {
-    totals.innerHTML = standings().map(function (t) {
+    totals.innerHTML = standings(totalsBoard).map(function (t) {
       return "<li" + (t.results ? "" : ' class="is-zero"') + ">" +
         '<span class="board__rank">' + pad(t.rank) + "</span>" +
         '<span class="board__main"><span class="board__name">' + esc(t.group) + "</span>" +
@@ -421,9 +480,13 @@ function renderScores() {
   }
 }
 
-function resetScoreForm() {
+function resetScoreForm(keepBoard) {
   scoreEditId = null;
-  if (scoreForm) scoreForm.reset();
+  if (scoreForm) {
+    scoreForm.reset();
+    scoreForm.elements.board.value = keepBoard === "aquilae" ? "aquilae" : "hustle";
+    buildScoreOptions();
+  }
   if (scoreSaveBtn) scoreSaveBtn.textContent = "Add score";
   if (scoreCancelBtn) scoreCancelBtn.hidden = true;
   if (scoreError) { scoreError.hidden = true; scoreError.textContent = ""; }
@@ -438,8 +501,10 @@ function showScoreError(msg) {
 function startScoreEdit(row) {
   if (!scoreForm || !row) return;
   scoreEditId = row.id;
-  scoreForm.elements.group.value = row.group;
+  scoreForm.elements.board.value = scoreBoardKey(row);
+  buildScoreOptions();
   scoreForm.elements.eventId.value = row.eventId;
+  scoreForm.elements.group.value = row.group;
   scoreForm.elements.points.value = row.points;
   scoreForm.elements.note.value = row.note || "";
   if (scoreSaveBtn) scoreSaveBtn.textContent = "Save changes";
@@ -454,6 +519,8 @@ if (scoreForm) {
     if (!can("scores")) { showScoreError("This account cannot edit results."); return; }
     if (scoreError) scoreError.hidden = true;
     var el = scoreForm.elements;
+    var board = String(el.board.value || "hustle");
+    if (!SCORE_BOARDS[board]) board = "hustle";
     var group = String(el.group.value || "");
     var eventId = String(el.eventId.value || "");
     var raw = String(el.points.value || "").trim();
@@ -461,16 +528,18 @@ if (scoreForm) {
     var note = trim(el.note.value);
     if (!group) { showScoreError("Pick a group."); return; }
     if (!eventId) { showScoreError("Pick an event."); return; }
+    if (!scoreEventExists(board, eventId)) { showScoreError("Pick an event from this scoreboard."); return; }
     if (!raw || !isFinite(points) || Math.round(points) !== points) { showScoreError("Points must be a whole number."); return; }
     if (points < -1000 || points > 1000) { showScoreError("Points must be between -1000 and 1000."); return; }
     var duplicate = db.scores.some(function (s) {
-      return s.id !== scoreEditId && s.group === group && s.eventId === eventId;
+      return s.id !== scoreEditId && scoreBoardKey(s) === board && s.group === group && s.eventId === eventId;
     });
     if (duplicate) { showScoreError("That group already has a score for this event."); return; }
 
     if (scoreEditId) {
       var row = findIn(db.scores, scoreEditId);
       if (row) {
+        row.board = board;
         row.group = group;
         row.eventId = eventId;
         row.points = points;
@@ -478,13 +547,14 @@ if (scoreForm) {
         row.saved = scoreStamp();
         row.at = Date.now();
       }
-      resetScoreForm();
-      logLine("score saved — " + group + " · " + points + " pts", "good");
+      resetScoreForm(board);
+      logLine("score saved — " + SCORE_BOARDS[board] + " · " + group + " · " + points + " pts", "good");
     } else {
-      db.scores.push({ id: uid("S"), group: group, eventId: eventId, points: points, note: note, saved: scoreStamp(), at: Date.now() });
-      resetScoreForm();
-      logLine("score added — " + group + " · " + points + " pts", "good");
+      db.scores.push({ id: uid("S"), board: board, group: group, eventId: eventId, points: points, note: note, saved: scoreStamp(), at: Date.now() });
+      resetScoreForm(board);
+      logLine("score added — " + SCORE_BOARDS[board] + " · " + group + " · " + points + " pts", "good");
     }
+    setTotalsBoard(board);
     saveDB();
     renderScores();
     updateStats();
@@ -492,6 +562,25 @@ if (scoreForm) {
 }
 
 if (scoreCancelBtn) scoreCancelBtn.addEventListener("click", resetScoreForm);
+
+var scoreBoardSelect = document.querySelector("[data-score-board]");
+if (scoreBoardSelect) {
+  scoreBoardSelect.addEventListener("change", function () {
+    if (scoreError) { scoreError.hidden = true; scoreError.textContent = ""; }
+    setTotalsBoard(scoreBoardSelect.value);
+    renderScores();
+  });
+}
+
+var totalsSwitch = document.querySelector("[data-totals-board-group]");
+if (totalsSwitch) {
+  totalsSwitch.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-totals-board]") : null;
+    if (!btn) return;
+    setTotalsBoard(btn.getAttribute("data-totals-board"));
+    renderScores();
+  });
+}
 
 function updateStats() {
   var live = db.events.filter(function (e) { return e.status === "live"; }).length;
