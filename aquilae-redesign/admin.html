@@ -89,7 +89,7 @@
       <article class="stat">
         <span class="stat__label">Events live</span>
         <strong class="stat__value" data-stat="live">00</strong>
-        <span class="stat__note">of nine events</span>
+        <span class="stat__note">routes live</span>
       </article>
       <article class="stat">
         <span class="stat__label">Scores</span>
@@ -99,7 +99,7 @@
       <article class="stat">
         <span class="stat__label">Teams</span>
         <strong class="stat__value" data-stat="teams">00</strong>
-        <span class="stat__note">squads on file</span>
+        <span class="stat__note">teams on file</span>
       </article>
       <article class="stat">
         <span class="stat__label">Accounts</span>
@@ -164,8 +164,9 @@
         <h2 class="pane__title">Submitted forms</h2>
       </div>
       <div class="pane__tools">
-        <label class="fld fld--tool"><span>Search</span><input type="search" placeholder="Name or roll" autocomplete="off" data-entry-search></label>
+        <label class="fld fld--tool"><span>Search</span><input type="search" placeholder="Name, class or roll" autocomplete="off" data-entry-search></label>
         <label class="fld fld--tool"><span>Event</span><select data-entry-filter><option value="">All events</option></select></label>
+        <button class="hud-btn hud-btn--sm hud-btn--ghost" type="button" data-export-entries>Download CSV</button>
         <p class="pane__note"><b data-entry-count>00</b> forms</p>
       </div>
     </div>
@@ -312,6 +313,6 @@
 </div>
 
 <script src="js/config.js?v=20261208c"></script>
-<script type="module" src="js/admin.js?v=20261208e"></script>
+<script type="module" src="js/admin.js?v=20261208f"></script>
 </body>
 </html>

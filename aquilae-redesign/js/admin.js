@@ -22,21 +22,47 @@ var FORM_FIELDS = [
   { label: "Partner / team", type: "text", required: false }
 ];
 
+var BOARD_LABELS = {
+  hustle: "Heartian Hustle",
+  aquilae: "Aquilae Culturals"
+};
+
+/* The 23 cultural events come from the public board's config so the console can
+   never drift from the site. Their ids are the same slugs the entry and score
+   forms use. */
+function culturalRoutes() {
+  var source = (window.AQUIL_EVENTS || []).filter(function (ev) { return !ev.disabled; });
+  return source.map(function (ev, i) {
+    return {
+      id: ev.slug,
+      board: "aquilae",
+      code: "C" + pad(i + 1),
+      name: ev.label,
+      format: ev.kind === "team" ? "Group" : "Individual",
+      route: ev.kind === "team" ? "Team entry" : "Individual entry",
+      venue: "East Campus",
+      status: "open",
+      form: clone(FORM_FIELDS)
+    };
+  });
+}
+
 function seedDB() {
   return {
     version: 1,
     events: [
-      { id: "e1", code: "01", name: "Table Tennis", format: "Singles", route: "Batch entry", venue: "Room 301", status: "live", form: clone(FORM_FIELDS) },
-      { id: "e2", code: "02", name: "Chess", format: "Knockout", route: "Individual", venue: "Room 302", status: "live", form: clone(FORM_FIELDS) },
-      { id: "e3", code: "03", name: "Carroms", format: "Doubles", route: "Team entry", venue: "Reading room", status: "open", form: clone(FORM_FIELDS) },
-      { id: "e4", code: "04", name: "Arm Wrestling", format: "Singles", route: "Spot entry", venue: "Quad", status: "open", form: clone(FORM_FIELDS) },
-      { id: "e5", code: "05", name: "Penalty Shootout", format: "Singles", route: "Spot entry", venue: "Football court", status: "open", form: clone(FORM_FIELDS) },
-      { id: "e6", code: "06", name: "Throw In — Girls", format: "Doubles", route: "Spot entry", venue: "Football court", status: "open", form: clone(FORM_FIELDS) },
-      { id: "e7", code: "07", name: "Badminton — Girls", format: "Doubles", route: "Team entry", venue: "3rd floor court", status: "open", form: clone(FORM_FIELDS) },
-      { id: "e8", code: "08", name: "Badminton — Boys", format: "Doubles", route: "Team entry", venue: "3rd floor court", status: "closed", form: clone(FORM_FIELDS) },
-      { id: "e9", code: "09", name: "Football 7-a-side", format: "Group", route: "Team entry", venue: "SH ground", status: "open", form: clone(FORM_FIELDS) },
-      { id: "e10", code: "10", name: "Basketball 3x3", format: "Group", route: "Team entry", venue: "SH court", status: "open", form: clone(FORM_FIELDS) }
-    ],
+      { id: "e1", board: "hustle", code: "01", name: "Table Tennis", format: "Singles", route: "Batch entry", venue: "Room 301", status: "live", form: clone(FORM_FIELDS) },
+      { id: "e2", board: "hustle", code: "02", name: "Chess", format: "Knockout", route: "Individual", venue: "Room 302", status: "live", form: clone(FORM_FIELDS) },
+      { id: "e3", board: "hustle", code: "03", name: "Carroms", format: "Doubles", route: "Team entry", venue: "Reading room", status: "open", form: clone(FORM_FIELDS) },
+      { id: "e4", board: "hustle", code: "04", name: "Arm Wrestling", format: "Singles", route: "Spot entry", venue: "Quad", status: "open", form: clone(FORM_FIELDS) },
+      { id: "e5", board: "hustle", code: "05", name: "Penalty Shootout", format: "Singles", route: "Spot entry", venue: "Football court", status: "open", form: clone(FORM_FIELDS) },
+      { id: "e6", board: "hustle", code: "06", name: "Throw In — Girls", format: "Doubles", route: "Spot entry", venue: "Football court", status: "open", form: clone(FORM_FIELDS) },
+      { id: "e7", board: "hustle", code: "07", name: "Badminton — Girls", format: "Doubles", route: "Team entry", venue: "3rd floor court", status: "open", form: clone(FORM_FIELDS) },
+      { id: "e8", board: "hustle", code: "08", name: "Badminton — Boys", format: "Doubles", route: "Team entry", venue: "3rd floor court", status: "closed", form: clone(FORM_FIELDS) },
+      { id: "e9", board: "hustle", code: "09", name: "Football 7-a-side", format: "Group", route: "Team entry", venue: "SH ground", status: "open", form: clone(FORM_FIELDS) },
+      { id: "e10", board: "hustle", code: "10", name: "Basketball 3x3", format: "Group", route: "Team entry", venue: "SH court", status: "open", form: clone(FORM_FIELDS) }
+    ].concat(culturalRoutes()),
+    culturalsSeeded: true,
     entries: [
       { id: "B04", eventId: "e1", submitted: "25 Nov · 09:41", answers: ["Adhil Rahman", "Batch 04", "B04-112", "98470 11223", "—"] },
       { id: "B02", eventId: "e3", submitted: "26 Nov · 09:12", answers: ["Niya Thomas", "Batch 02", "B02-024", "98470 33445", "Joel Varghese"] },
@@ -68,6 +94,13 @@ function loadDB() {
       var parsed = JSON.parse(raw);
       if (parsed && parsed.events && parsed.entries && parsed.teams && parsed.users) {
         parsed.scores = parsed.scores || [];
+        parsed.events.forEach(function (ev) { if (!ev.board) ev.board = "hustle"; });
+        if (!parsed.culturalsSeeded) {
+          var seen = {};
+          parsed.events.forEach(function (ev) { seen[ev.id] = true; });
+          culturalRoutes().forEach(function (ev) { if (!seen[ev.id]) parsed.events.push(ev); });
+          parsed.culturalsSeeded = true;
+        }
         return parsed;
       }
     }
@@ -76,6 +109,7 @@ function loadDB() {
 }
 
 var db = loadDB();
+saveDB();
 
 function saveDB() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
@@ -105,6 +139,46 @@ function eventForm(id) {
 function entryBatch(en) {
   var answers = en.answers || [];
   return answers[1] || en.batch || "—";
+}
+
+function eventBoardKey(ev) {
+  return ev && ev.board === "aquilae" ? "aquilae" : "hustle";
+}
+
+function eventBoardLabel(ev) {
+  return BOARD_LABELS[eventBoardKey(ev)];
+}
+
+function entryName(en) {
+  var answers = en.answers || [];
+  return trim(answers[0]) || trim(en.name) || "Unnamed";
+}
+
+function entryField(en, pattern) {
+  var answers = en.answers || [];
+  var form = eventForm(en.eventId);
+  for (var i = 0; i < form.length; i++) {
+    if (pattern.test(form[i].label) && trim(answers[i])) return trim(answers[i]);
+  }
+  return "";
+}
+
+function entryClass(en) {
+  return entryField(en, /class|batch|course/i) || entryBatch(en);
+}
+
+/* One option list for the entry pickers: hustle routes first, then the cultural
+   board, each under its own heading. */
+function eventOptionMarkup(selected, allLabel) {
+  var out = allLabel ? '<option value="">' + esc(allLabel) + "</option>" : "";
+  ["hustle", "aquilae"].forEach(function (board) {
+    var list = db.events.filter(function (ev) { return eventBoardKey(ev) === board; });
+    if (!list.length) return;
+    out += '<optgroup label="' + esc(BOARD_LABELS[board]) + '">' + list.map(function (ev) {
+      return '<option value="' + esc(ev.id) + '"' + (ev.id === selected ? " selected" : "") + ">" + esc(ev.name) + "</option>";
+    }).join("") + "</optgroup>";
+  });
+  return out;
 }
 
 function esc(value) {
@@ -228,9 +302,11 @@ function renderEvents() {
   if (!elEvents) return;
   elEvents.innerHTML = db.events.map(function (ev) {
     var entries = countIn(db.entries, "eventId", ev.id);
+    var boardKey = eventBoardKey(ev);
     return '<li class="row" data-status="' + esc(ev.status) + '">' +
       '<span class="row__id">' + esc(ev.code) + "</span>" +
       '<span class="row__main"><b>' + esc(ev.name) + "</b><small>" +
+        '<span class="board-tag board-tag--' + boardKey + '">' + esc(BOARD_LABELS[boardKey]) + "</span> " +
         esc(ev.format) + " · " + esc(ev.route) + " · " + esc(ev.venue) + " · " +
         ev.form.length + " fields · " + entries + (entries === 1 ? " entry" : " entries") + "</small></span>" +
       chip(ev.status) +
@@ -251,7 +327,8 @@ var entryEvent = "";
 function entryMatches(en) {
   if (entryEvent && en.eventId !== entryEvent) return false;
   if (!entryQuery) return true;
-  var hay = [en.id, entryBatch(en), eventLabel(findIn(db.events, en.eventId))]
+  var ev = findIn(db.events, en.eventId);
+  var hay = [en.id, entryName(en), entryClass(en), entryBatch(en), eventBoardLabel(ev), eventLabel(ev)]
     .concat(en.answers || []).join(" ").toLowerCase();
   return hay.indexOf(entryQuery.toLowerCase()) > -1;
 }
@@ -262,12 +339,10 @@ function syncEntryFilter() {
   var sel = document.querySelector("[data-entry-filter]");
   if (!sel) return;
   if (entryEvent && !findIn(db.events, entryEvent)) entryEvent = "";
-  var sig = db.events.map(function (ev) { return ev.id + ":" + ev.name; }).join("|");
+  var sig = db.events.map(function (ev) { return ev.id + ":" + ev.name + ":" + eventBoardKey(ev); }).join("|");
   if (sel.dataset.sig !== sig) {
     sel.dataset.sig = sig;
-    sel.innerHTML = '<option value="">All events</option>' + db.events.map(function (ev) {
-      return '<option value="' + esc(ev.id) + '">' + esc(ev.name) + "</option>";
-    }).join("");
+    sel.innerHTML = eventOptionMarkup(entryEvent, "All events");
   }
   sel.value = entryEvent;
 }
@@ -281,10 +356,13 @@ function renderEntries() {
     return;
   }
   elEntries.innerHTML = rows.map(function (en) {
-    return '<li class="row">' +
+    var ev = findIn(db.events, en.eventId);
+    var boardKey = eventBoardKey(ev);
+    return '<li class="row row--entry">' +
       '<span class="row__id">' + esc(en.id) + "</span>" +
-      '<span class="row__main"><b>' + esc(eventLabel(findIn(db.events, en.eventId))) + "</b><small>" +
-        esc(entryBatch(en)) + " · " + esc(en.submitted) + "</small></span>" +
+      '<span class="row__main"><b>' + esc(entryName(en)) + "</b><small>" +
+        '<span class="board-tag board-tag--' + boardKey + '">' + esc(BOARD_LABELS[boardKey]) + "</span> " +
+        esc(entryClass(en)) + " · " + esc(eventLabel(ev)) + " · " + esc(en.submitted) + "</small></span>" +
       '<span class="row__act">' +
         '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-entry" data-id="' + esc(en.id) + '">Edit</button>' +
       "</span></li>";
@@ -333,10 +411,7 @@ var scoreEditId = null;
 /* Two scoreboards share this console. Every result carries the board it belongs
  * to, and the event list is rebuilt from that board: the seeded sports routes
  * for Heartian Hustle, the 23 cultural events for Aquilae. */
-var SCORE_BOARDS = {
-  hustle: "Heartian Hustle",
-  aquilae: "Aquilae Culturals"
-};
+var SCORE_BOARDS = BOARD_LABELS;
 var totalsBoard = "hustle";
 
 function scoreBoardKey(row) {
@@ -349,15 +424,21 @@ function culturalEvents() {
 }
 
 function scoreEventsFor(board) {
+  var list = db.events.filter(function (ev) { return eventBoardKey(ev) === board; }).map(function (ev) {
+    return { id: ev.id, name: ev.name };
+  });
+  if (list.length) return list;
   if (board === "aquilae") {
     return culturalEvents().map(function (ev) { return { id: ev.slug, name: ev.label }; });
   }
-  return db.events;
+  return list;
 }
 
 function scoreEventName(row) {
+  var ev = findIn(db.events, row.eventId);
+  if (ev) return ev.name;
   if (scoreBoardKey(row) === "aquilae") {
-    var matches = culturalEvents().filter(function (ev) { return ev.slug === row.eventId; });
+    var matches = culturalEvents().filter(function (item) { return item.slug === row.eventId; });
     return matches.length ? matches[0].label : "Event";
   }
   return eventName(row.eventId);
@@ -722,12 +803,15 @@ function playerRow(name) {
 
 function openEvent(ev) {
   var isNew = !ev;
-  ev = ev || { name: "", format: "Singles", route: "Batch entry", venue: "", status: "open", form: clone(FORM_FIELDS) };
+  ev = ev || { name: "", board: "hustle", format: "Singles", route: "Batch entry", venue: "", status: "open", form: clone(FORM_FIELDS) };
   var body =
     field("Event name", "name", ev.name) +
+    '<div class="fld__pair">' +
+      selectField("Scoreboard", "board", eventBoardKey(ev), [["hustle", "Heartian Hustle"], ["aquilae", "Aquilae Culturals"]]) +
+      selectField("Status", "status", ev.status, [["open", "Open"], ["live", "Live"], ["closed", "Closed"]]) +
+    "</div>" +
     '<div class="fld__pair">' + field("Format", "format", ev.format) + field("Route", "route", ev.route) + "</div>" +
     field("Venue", "venue", ev.venue) +
-    selectField("Status", "status", ev.status, [["open", "Open"], ["live", "Live"], ["closed", "Closed"]]) +
     '<div class="fld"><span>Entry form fields</span>' +
       '<div class="fields" data-field-list>' + ev.form.map(fieldRow).join("") + "</div>" +
       '<button class="hud-btn hud-btn--sm hud-btn--ghost" type="button" data-act="add-field">Add field</button>' +
@@ -755,6 +839,7 @@ function openEvent(ev) {
 
       var payload = {
         name: name,
+        board: d.get("board") === "aquilae" ? "aquilae" : "hustle",
         format: trim(d.get("format")) || "Open",
         route: trim(d.get("route")) || "Batch entry",
         venue: trim(d.get("venue")) || "TBC",
@@ -769,7 +854,7 @@ function openEvent(ev) {
         payload.id = uid("e");
         payload.code = pad(db.events.length + 1);
         db.events.push(payload);
-        logLine(payload.name + " — route added", "good");
+        logLine(payload.name + " — route added on " + BOARD_LABELS[payload.board], "good");
       }
       saveDB();
       renderAll();
@@ -796,9 +881,7 @@ function readAnswers() {
 function openEntry(en) {
   var body =
     '<label class="fld"><span>Route</span><select name="eventId">' +
-      db.events.map(function (e) {
-        return '<option value="' + esc(e.id) + '"' + (e.id === en.eventId ? " selected" : "") + ">" + esc(e.name) + "</option>";
-      }).join("") +
+      eventOptionMarkup(en.eventId) +
     "</select></label>" +
     '<div class="answer-body" data-answer-body>' + answerFields(eventForm(en.eventId), en.answers || []) + "</div>" +
     '<p class="sheet__err" data-sheet-err hidden></p>';
@@ -1337,42 +1420,49 @@ function csvCell(value) {
   return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
 }
 
-function formLabels() {
-  var labels = [];
-  db.events.forEach(function (ev) {
-    (ev.form || []).forEach(function (f) {
-      if (labels.indexOf(f.label) < 0) labels.push(f.label);
-    });
-  });
-  return labels;
+function entryDetails(en) {
+  var answers = en.answers || [];
+  var form = eventForm(en.eventId);
+  return form.map(function (f, i) {
+    var value = trim(answers[i]);
+    return value ? f.label + ": " + value : "";
+  }).filter(Boolean).join("; ");
 }
 
-var csvBtn = document.querySelector("[data-export-entries]");
-if (csvBtn) {
-  csvBtn.addEventListener("click", function () {
-    var labels = formLabels();
-    var head = ["id", "event", "batch", "submitted"].concat(labels);
-    var rows = db.entries.map(function (en) {
-      var form = eventForm(en.eventId);
-      var byLabel = {};
-      (en.answers || []).forEach(function (value, i) {
-        if (form[i]) byLabel[form[i].label] = value;
-      });
-      return [en.id, eventLabel(findIn(db.events, en.eventId)), entryBatch(en), en.submitted]
-        .concat(labels.map(function (label) { return byLabel[label] || ""; }));
-    });
-    var csv = [head].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\n");
-    var url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "aquilae-entries.csv";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    logLine("entries.csv — " + db.entries.length + " rows exported", "good");
+/* A flat sheet an office can open: the person, their class, what they entered,
+   and every answer collected by that event's form. */
+function exportEntriesCSV() {
+  var head = ["id", "name", "class", "event", "scoreboard", "submitted", "roll_number", "phone", "team", "details"];
+  var rows = db.entries.map(function (en) {
+    var ev = findIn(db.events, en.eventId);
+    return [
+      en.id,
+      entryName(en),
+      entryClass(en),
+      eventLabel(ev),
+      eventBoardLabel(ev),
+      en.submitted,
+      entryField(en, /roll/i),
+      entryField(en, /phone|whatsapp|mobile/i),
+      entryField(en, /team|partner/i),
+      entryDetails(en)
+    ];
   });
+  var csv = [head].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+  var url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "aquilae-entries-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  logLine("entries.csv — " + db.entries.length + " rows exported", "good");
 }
+
+Array.prototype.forEach.call(document.querySelectorAll("[data-export-entries]"), function (btn) {
+  btn.addEventListener("click", exportEntriesCSV);
+});
 
 /* ---------- Operator gate ---------- */
 
