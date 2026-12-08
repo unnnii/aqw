@@ -14,13 +14,64 @@ var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#%+";
 
 var STORE_KEY = "aquilae.console.db.v1";
 
+/* Mirrors the public entry forms: name, roll number, class, year, the combined
+   group they compete for, phone, and a partner or team name. There is no
+   “batch” — groups are the eleven college groups on the board. */
 var FORM_FIELDS = [
   { label: "Full name", type: "text", required: true },
-  { label: "Class & batch", type: "text", required: true },
   { label: "Roll number", type: "text", required: true },
+  { label: "Class", type: "text", required: true },
+  { label: "Year", type: "text", required: true },
+  { label: "Group", type: "text", required: true },
   { label: "Phone", type: "tel", required: false },
   { label: "Partner / team", type: "text", required: false }
 ];
+
+var LEGACY_FORM_LABELS = "Full name|Class & batch|Roll number|Phone|Partner / team";
+var CURRENT_FORM_LABELS = FORM_FIELDS.map(function (f) { return f.label; }).join("|");
+
+/* The first console seeded demo forms with a made-up “Batch 04” value. Those
+   rows predate the real group board, so rewrite them once: the class is the
+   course (B.Com Tax A), the group is the eleven-group side (B.Com Tax A &
+   M.Com). Only untouched demo rows are converted. */
+var DEMO_PEOPLE = {
+  "Adhil Rahman": ["B04-112", "B.Com Tax A", "2nd year", "B.Com Tax A & M.Com", "98470 11223", "—"],
+  "Niya Thomas": ["B02-024", "B.Com CA", "1st year", "B.Com CA & MSW", "98470 33445", "Joel Varghese"],
+  "Sneha K": ["B07-018", "B.Sc CA", "3rd year", "B.Sc CA, B.Com TT & GT", "98470 55667", "B.Sc CA FC"],
+  "Rahul M": ["B09-006", "BBA IM", "2nd year", "BBA IM & BSW", "98470 77889", "BBA IM & BSW"],
+  "Anand P": ["B03-031", "B.Com TT", "1st year", "B.Sc CA, B.Com TT & GT", "98470 99001", "—"]
+};
+
+function alignLegacyData(parsed) {
+  var legacy = {}, current = {};
+  parsed.events.forEach(function (ev) {
+    var labels = (ev.form || []).map(function (f) { return f.label; }).join("|");
+    if (labels === LEGACY_FORM_LABELS) {
+      ev.form = clone(FORM_FIELDS);
+      legacy[ev.id] = true;
+    } else if (labels === CURRENT_FORM_LABELS) {
+      current[ev.id] = true;
+    }
+  });
+  parsed.entries.forEach(function (en) {
+    var answers = en.answers || [];
+    if (answers.length !== 5) return;
+    var demoBatch = /^Batch\s*\d+$/i.test(trim(answers[1]));
+    if (!legacy[en.eventId] && !current[en.eventId] && !demoBatch) return;
+    var demo = DEMO_PEOPLE[trim(answers[0])];
+    en.answers = demo
+      ? [trim(answers[0])].concat(demo)
+      : [trim(answers[0]), trim(answers[2]), trim(answers[1]), "", "", trim(answers[3]), trim(answers[4])];
+  });
+  parsed.teams.forEach(function (tm) {
+    var fixed = {
+      "T-01": "B.Com Tax A & M.Com — TT",
+      "T-02": "B.Sc CA, B.Com TT & GT — FB",
+      "T-03": "B.Com CA & MSW — BB"
+    };
+    if (fixed[tm.id] && /^Batch\s*\d+\s*—/.test(tm.name)) tm.name = fixed[tm.id];
+  });
+}
 
 var BOARD_LABELS = {
   hustle: "Heartian Hustle",
@@ -51,7 +102,7 @@ function seedDB() {
   return {
     version: 1,
     events: [
-      { id: "e1", board: "hustle", code: "01", name: "Table Tennis", format: "Singles", route: "Batch entry", venue: "Room 301", status: "live", form: clone(FORM_FIELDS) },
+      { id: "e1", board: "hustle", code: "01", name: "Table Tennis", format: "Singles", route: "Class entry", venue: "Room 301", status: "live", form: clone(FORM_FIELDS) },
       { id: "e2", board: "hustle", code: "02", name: "Chess", format: "Knockout", route: "Individual", venue: "Room 302", status: "live", form: clone(FORM_FIELDS) },
       { id: "e3", board: "hustle", code: "03", name: "Carroms", format: "Doubles", route: "Team entry", venue: "Reading room", status: "open", form: clone(FORM_FIELDS) },
       { id: "e4", board: "hustle", code: "04", name: "Arm Wrestling", format: "Singles", route: "Spot entry", venue: "Quad", status: "open", form: clone(FORM_FIELDS) },
@@ -64,16 +115,16 @@ function seedDB() {
     ].concat(culturalRoutes()),
     culturalsSeeded: true,
     entries: [
-      { id: "B04", eventId: "e1", submitted: "25 Nov · 09:41", answers: ["Adhil Rahman", "Batch 04", "B04-112", "98470 11223", "—"] },
-      { id: "B02", eventId: "e3", submitted: "26 Nov · 09:12", answers: ["Niya Thomas", "Batch 02", "B02-024", "98470 33445", "Joel Varghese"] },
-      { id: "B07", eventId: "e9", submitted: "26 Nov · 08:58", answers: ["Sneha K", "Batch 07", "B07-018", "98470 55667", "Batch 07 FC"] },
-      { id: "B09", eventId: "e10", submitted: "27 Nov · 10:03", answers: ["Rahul M", "Batch 09", "B09-006", "98470 77889", "Batch 09"] },
-      { id: "B03", eventId: "e2", submitted: "27 Nov · 11:27", answers: ["Anand P", "Batch 03", "B03-031", "98470 99001", "—"] }
+      { id: "B04", eventId: "e1", submitted: "25 Nov · 09:41", answers: ["Adhil Rahman", "B04-112", "B.Com Tax A", "2nd year", "B.Com Tax A & M.Com", "98470 11223", "—"] },
+      { id: "B02", eventId: "e3", submitted: "26 Nov · 09:12", answers: ["Niya Thomas", "B02-024", "B.Com CA", "1st year", "B.Com CA & MSW", "98470 33445", "Joel Varghese"] },
+      { id: "B07", eventId: "e9", submitted: "26 Nov · 08:58", answers: ["Sneha K", "B07-018", "B.Sc CA", "3rd year", "B.Sc CA, B.Com TT & GT", "98470 55667", "B.Sc CA FC"] },
+      { id: "B09", eventId: "e10", submitted: "27 Nov · 10:03", answers: ["Rahul M", "B09-006", "BBA IM", "2nd year", "BBA IM & BSW", "98470 77889", "BBA IM & BSW"] },
+      { id: "B03", eventId: "e2", submitted: "27 Nov · 11:27", answers: ["Anand P", "B03-031", "B.Com TT", "1st year", "B.Sc CA, B.Com TT & GT", "98470 99001", "—"] }
     ],
     teams: [
-      { id: "T-01", name: "Batch 02 — TT", eventId: "e1", players: ["Adhil R", "Joel V"] },
-      { id: "T-02", name: "Batch 07 — FB", eventId: "e9", players: ["Sneha K", "Rahul M", "Anand P"] },
-      { id: "T-03", name: "Batch 03 — BB", eventId: "e10", players: ["Niya T", "Arjun S"] }
+      { id: "T-01", name: "B.Com Tax A & M.Com — TT", eventId: "e1", players: ["Adhil R", "Joel V"] },
+      { id: "T-02", name: "B.Sc CA, B.Com TT & GT — FB", eventId: "e9", players: ["Sneha K", "Rahul M", "Anand P"] },
+      { id: "T-03", name: "B.Com CA & MSW — BB", eventId: "e10", players: ["Niya T", "Arjun S"] }
     ],
     users: [
       { id: "U-01", name: "Adhil Rahman", email: "adhil@shc.edu", role: "Admin", active: true, perms: ["entries", "events", "teams", "scores", "users"] },
@@ -101,6 +152,7 @@ function loadDB() {
           culturalRoutes().forEach(function (ev) { if (!seen[ev.id]) parsed.events.push(ev); });
           parsed.culturalsSeeded = true;
         }
+        alignLegacyData(parsed);
         return parsed;
       }
     }
@@ -123,7 +175,7 @@ function findIn(list, id) {
 function pad(n) { return n < 10 ? "0" + n : String(n); }
 function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 
-/* An entry stores only its answers and the event id. The event label, the batch
+/* An entry stores only its answers and the event id. The event label, the group
    and the form that shaped the answers are read from the event, so renaming a
    route or editing its form can never leave stale copies behind. */
 function eventLabel(ev) {
@@ -134,11 +186,6 @@ function eventLabel(ev) {
 function eventForm(id) {
   var ev = findIn(db.events, id);
   return ev && ev.form && ev.form.length ? ev.form : clone(FORM_FIELDS);
-}
-
-function entryBatch(en) {
-  var answers = en.answers || [];
-  return answers[1] || en.batch || "—";
 }
 
 function eventBoardKey(ev) {
@@ -163,8 +210,22 @@ function entryField(en, pattern) {
   return "";
 }
 
+/* Class is the course on the ID; group is the combined side it competes for. */
 function entryClass(en) {
-  return entryField(en, /class|batch|course/i) || entryBatch(en);
+  return entryField(en, /class|course/i);
+}
+
+function entryGroup(en) {
+  return entryField(en, /^group$/i) || entryField(en, /group/i);
+}
+
+function entryYear(en) {
+  return entryField(en, /year/i);
+}
+
+function entryBatch(en) {
+  var answers = en.answers || [];
+  return entryGroup(en) || answers[1] || en.batch || "—";
 }
 
 /* One option list for the entry pickers: hustle routes first, then the cultural
@@ -328,7 +389,8 @@ function entryMatches(en) {
   if (entryEvent && en.eventId !== entryEvent) return false;
   if (!entryQuery) return true;
   var ev = findIn(db.events, en.eventId);
-  var hay = [en.id, entryName(en), entryClass(en), entryBatch(en), eventBoardLabel(ev), eventLabel(ev)]
+  var hay = [en.id, entryName(en), entryClass(en), entryGroup(en), entryYear(en),
+    entryField(en, /roll/i), entryBatch(en), eventBoardLabel(ev), eventLabel(ev)]
     .concat(en.answers || []).join(" ").toLowerCase();
   return hay.indexOf(entryQuery.toLowerCase()) > -1;
 }
@@ -358,11 +420,12 @@ function renderEntries() {
   elEntries.innerHTML = rows.map(function (en) {
     var ev = findIn(db.events, en.eventId);
     var boardKey = eventBoardKey(ev);
+    var bits = [entryClass(en), entryGroup(en), eventLabel(ev), en.submitted].filter(function (v) { return trim(v); });
     return '<li class="row row--entry">' +
       '<span class="row__id">' + esc(en.id) + "</span>" +
       '<span class="row__main"><b>' + esc(entryName(en)) + "</b><small>" +
         '<span class="board-tag board-tag--' + boardKey + '">' + esc(BOARD_LABELS[boardKey]) + "</span> " +
-        esc(entryClass(en)) + " · " + esc(eventLabel(ev)) + " · " + esc(en.submitted) + "</small></span>" +
+        esc(bits.join(" · ")) + "</small></span>" +
       '<span class="row__act">' +
         '<button class="hud-btn hud-btn--sm" type="button" data-act="edit-entry" data-id="' + esc(en.id) + '">Edit</button>' +
       "</span></li>";
@@ -803,7 +866,7 @@ function playerRow(name) {
 
 function openEvent(ev) {
   var isNew = !ev;
-  ev = ev || { name: "", board: "hustle", format: "Singles", route: "Batch entry", venue: "", status: "open", form: clone(FORM_FIELDS) };
+  ev = ev || { name: "", board: "hustle", format: "Singles", route: "Class entry", venue: "", status: "open", form: clone(FORM_FIELDS) };
   var body =
     field("Event name", "name", ev.name) +
     '<div class="fld__pair">' +
@@ -841,7 +904,7 @@ function openEvent(ev) {
         name: name,
         board: d.get("board") === "aquilae" ? "aquilae" : "hustle",
         format: trim(d.get("format")) || "Open",
-        route: trim(d.get("route")) || "Batch entry",
+        route: trim(d.get("route")) || "Class entry",
         venue: trim(d.get("venue")) || "TBC",
         status: d.get("status"),
         form: form
@@ -1429,20 +1492,23 @@ function entryDetails(en) {
   }).filter(Boolean).join("; ");
 }
 
-/* A flat sheet an office can open: the person, their class, what they entered,
-   and every answer collected by that event's form. */
+/* A flat sheet an office can open: the person, their roll number, class, year
+   and the group they compete for, then what they entered and every answer
+   collected by that event's form. */
 function exportEntriesCSV() {
-  var head = ["id", "name", "class", "event", "scoreboard", "submitted", "roll_number", "phone", "team", "details"];
+  var head = ["id", "name", "roll_number", "class", "year", "group", "event", "scoreboard", "submitted", "phone", "team", "details"];
   var rows = db.entries.map(function (en) {
     var ev = findIn(db.events, en.eventId);
     return [
       en.id,
       entryName(en),
+      entryField(en, /roll/i),
       entryClass(en),
+      entryYear(en),
+      entryGroup(en),
       eventLabel(ev),
       eventBoardLabel(ev),
       en.submitted,
-      entryField(en, /roll/i),
       entryField(en, /phone|whatsapp|mobile/i),
       entryField(en, /team|partner/i),
       entryDetails(en)
