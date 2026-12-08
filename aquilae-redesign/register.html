@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Register | Aquilae</title>
-<meta name="description" content="One entry form for all 23 Aquilae 2026-27 events. Pick your event, add the captain's details and list everyone taking part.">
+<meta name="description" content="Enter Aquilae 2026-27. Solo events use the solo entry form; group events use the group entry form with a captain's contact and the full squad.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/register.css?v=20261207e">
+<link rel="stylesheet" href="css/register.css?v=20261208b">
 <script>document.documentElement.className += ' js';</script>
 </head>
 
@@ -38,126 +38,29 @@
   <section class="hero">
     <div class="wrap">
       <h1>Event entries</h1>
-      <p class="lede">One form for every event. Pick your event to get started.</p>
+      <p class="lede">Two forms this year. Solo events take your own details; group events take a captain's contact and the full squad.</p>
     </div>
   </section>
 
   <section class="section" id="entry-form">
     <div class="wrap entry entry-single">
 
-      <div>
-        <div class="notice">
-          <strong>One form, every event.</strong> Group events need the full squad in one entry. Solo events use your details as the entry. Squad sizes and full rules are in the <a href="rules.html">rule book</a>.
-        </div>
-
-        <div class="notice notice--status" data-form-status hidden role="alert"></div>
-
-        <noscript>
-          <div class="notice">This form needs JavaScript to send your entry. Turn it on in your browser, or ask an organiser to take your details.</div>
-        </noscript>
-
-        <form method="post" action="#" data-register-form>
-          <div class="form-grid">
-
-            <div class="field field-full">
-              <label for="event">Event</label>
-              <select id="event" name="event" required data-event-select>
-                <option value="">Choose an event</option>
-              </select>
-              <span class="hint" data-event-hint>Pick an event to see its format and squad size.</span>
-            </div>
-
-            <div class="field field-full" data-team-field hidden>
-              <label for="team">Team / batch name</label>
-              <input id="team" name="team" type="text" placeholder="e.g. The Late Comers">
-              <span class="hint">What the announcer should call your group.</span>
-            </div>
-
-            <div class="field field-full">
-              <h2 class="form-head" data-captain-title>Captain / contact</h2>
-            </div>
-
-            <div class="field">
-              <label for="captain">Full name</label>
-              <input id="captain" name="captain" type="text" autocomplete="name" required>
-            </div>
-
-            <div class="field">
-              <label for="captain_roll">Roll number</label>
-              <input id="captain_roll" name="captain_roll" type="text" required>
-              <span class="hint">As printed on your college ID.</span>
-            </div>
-
-            <div class="field">
-              <label for="captain_class">Class</label>
-              <input id="captain_class" name="captain_class" type="text" placeholder="e.g. B.Com Tax A" required>
-              <span class="hint">Write it in words, as it appears on your ID.</span>
-            </div>
-
-            <div class="field">
-              <label for="captain_year">Year</label>
-              <select id="captain_year" name="captain_year" required>
-                <option value="">Choose a year</option>
-                <option value="1">1st year</option>
-                <option value="2">2nd year</option>
-                <option value="3">3rd year</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="entry_group">Group</label>
-              <select id="entry_group" name="entry_group" required>
-                <option value="">Choose a group</option>
-                <option value="bcom-tax-a-mcom">B.Com Tax A &amp; M.Com</option>
-                <option value="bcom-tax-b">B.Com Tax B</option>
-                <option value="bcom-ca-msw">B.Com CA &amp; MSW</option>
-                <option value="bcom-fa-msc-evs">B.Com FA &amp; M.Sc EVS</option>
-                <option value="bcom-ba">B.Com BA</option>
-                <option value="bsc-msc-psy">B.Sc &amp; M.Sc Psy</option>
-                <option value="bba-im-bsw">BBA IM &amp; BSW</option>
-                <option value="bba-ba-lsm">BBA BA &amp; LSM</option>
-                <option value="bca-msc-ai">BCA + M.Sc AI</option>
-                <option value="bsc-ca-bcom-tt-gt">B.Sc CA, B.Com TT &amp; GT</option>
-                <option value="ba-ma-eng-bsc-eco">BA, MA Eng &amp; B.Sc Eco</option>
-              </select>
-              <span class="hint">The combined group you are entering under.</span>
-            </div>
-
-            <div class="field field-full">
-              <label for="phone">Contact number</label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" required>
-            </div>
-
-            <div class="field field-full" data-roster-field hidden>
-              <h2 class="form-head" data-roster-title>Participants</h2>
-              <span class="hint" data-roster-hint>One row per person entering. Add as many rows as your batch needs.</span>
-              <div class="members" data-participants></div>
-              <div class="members-actions">
-                <button class="btn btn-line" type="button" data-participant-add>+ Add participant</button>
-                <span class="members-count" data-participants-count></span>
-              </div>
-            </div>
-
-            <div class="field field-full">
-              <label class="check" for="agree">
-                <input id="agree" name="agree_rules" type="checkbox" value="yes" required>
-                <span>I have read the <a href="rules.html">rules</a> and the details above are correct.</span>
-              </label>
-            </div>
-
-            <div class="field field-full">
-              <button class="btn btn-volt btn-block" type="submit">Submit entry</button>
-            </div>
-
-          </div>
-
-          <input type="text" name="_gotcha" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
-        </form>
-
-        <div class="notice notice--success" data-form-success hidden role="status">
-          <strong>Entry received.</strong> <span data-form-success-detail></span>
-        </div>
+      <div class="routes">
+        <a class="route" href="register-solo.html">
+          <span class="route-kicker">10 individual events</span>
+          <span class="route-title">Solo entry</span>
+          <span class="route-copy">Spell Bee, Pic Story, Visual Vortex, Blackout Poem, Thousand Words, Impromptu, Swar Aarohan, Fae Painting, Voix en Lumière and Jam. Your name, roll number and year are the entry.</span>
+          <span class="route-go">Open the solo form &rarr;</span>
+        </a>
+        <a class="route" href="register-team.html">
+          <span class="route-kicker">13 group events</span>
+          <span class="route-title">Group entry</span>
+          <span class="route-copy">East Quest, Popzilla, Gambit, Walk of Fame, Adzap, both Dionysia rounds, Mellow Tunes, Rhythm and Groove, Art Installation, Allegra, Step Up and IPL Auction. Captain's number plus every player in the squad.</span>
+          <span class="route-go">Open the group form &rarr;</span>
+        </a>
       </div>
+
+      <p class="hint mt-lg">Squad sizes and the full rules are in the <a href="rules.html">rule book</a>. If you opened a link for a particular event, it takes you to the right form.</p>
 
     </div>
   </section>
@@ -203,8 +106,18 @@
   });
 })();
 </script>
-<script src="js/config.js?v=20261207b"></script>
-<script type="module" src="js/register.js?v=20261208a"></script>
+<script src="js/config.js?v=20261208b"></script>
+<script>
+/* Old ?event= links still land on the right form. */
+(function () {
+  var query = window.location.search || '';
+  var slug = '';
+  try { slug = new URLSearchParams(query).get('event') || ''; } catch (e) { slug = ''; }
+  var event = slug && window.AQUIL_EVENT_BY_SLUG ? window.AQUIL_EVENT_BY_SLUG[slug] : null;
+  if (!event) { return; }
+  window.location.replace((event.kind === 'team' ? 'register-team.html' : 'register-solo.html') + query);
+})();
+</script>
 
 </body>
 </html>

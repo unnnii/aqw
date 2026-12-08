@@ -10,11 +10,11 @@ window.AQUIL_SUPABASE = {
 };
 
 /* The board, in order. slug is what the forms send and what ?event= matches.
- * Both solo and team events register through the one form. For team events,
- * minPlayers and maxPlayers are the squad size printed in the rule book.
- * disabled removes an event from the form without deleting its slug, closed
- * keeps it listed but refuses new entries, and spot events are entered at the
- * venue rather than online. */
+ * Solo events use register-solo.html; group events use register-team.html.
+ * For team events, minPlayers and maxPlayers are the squad size printed in
+ * the rule book. disabled removes an event from the form without deleting its
+ * slug, closed keeps it listed but refuses new entries, and spot events are
+ * entered at the venue rather than online. */
 window.AQUIL_EVENTS = [
   { slug: 'spell-bee',           label: 'Spell Bee',                              kind: 'individual' },
   { slug: 'pic-story',           label: 'Pic Story',                              kind: 'individual' },

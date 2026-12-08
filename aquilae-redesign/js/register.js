@@ -1,9 +1,11 @@
-/* Aquilae 2026 — the one registration form.
+/* Aquilae 2026 — the entry forms.
  *
- * A single form covers every event on the board. A solo event posts one row
- * per participant to batch_entries; a group event posts the captain plus the
- * squad to team_entries. Both use the public insert-only key, so the browser
- * can write an entry but cannot read anything back.
+ * The solo page lists individual events and posts one row per participant to
+ * batch_entries. The group page lists team events and posts the captain plus
+ * the squad to team_entries. Both pages run this file; the form's
+ * data-entry-mode tells it which half of the board to show. Both use the
+ * public insert-only key, so the browser can write an entry but cannot read
+ * anything back.
  */
 (function () {
   'use strict';
@@ -239,23 +241,44 @@
     var eventHint = form.querySelector('[data-event-hint]');
     var teamField = form.querySelector('[data-team-field]');
     var teamInput = form.elements['team'];
+    var mode = form.getAttribute('data-entry-mode') || 'any';
+    var otherPage = form.getAttribute('data-other-page') || '';
     if (!eventSelect || !list) { return; }
+
+    /* Each page lists only the events it can take. A shared ?event= link that
+     * belongs on the other form is forwarded instead of silently dropping the
+     * event. */
+    var pool = events.filter(function (event) {
+      if (mode === 'team') { return event.kind === 'team'; }
+      if (mode === 'solo') { return event.kind === 'individual'; }
+      return true;
+    });
+    function inPool(slug) {
+      return pool.some(function (event) { return event.slug === slug; });
+    }
+
+    if (preset && otherPage && !inPool(preset)) {
+      window.location.replace(otherPage + window.location.search);
+      return;
+    }
 
     /* Fill the event menu from config so the board and the form cannot drift. */
     while (eventSelect.options.length > 1) { eventSelect.remove(1); }
-    events.forEach(function (event) {
+    pool.forEach(function (event) {
       var option = document.createElement('option');
       option.value = event.slug;
-      option.textContent = event.label + (event.kind === 'team' ? ' — group' : ' — solo');
+      option.textContent = event.label;
       eventSelect.appendChild(option);
     });
 
-    if (preset) { eventSelect.value = preset; }
+    if (preset && inPool(preset)) { eventSelect.value = preset; }
 
     function chosen() { return bySlug[text(form, 'event')] || null; }
     function rows() { return Array.prototype.slice.call(list.querySelectorAll('[data-row]')); }
 
     function isGroup() {
+      if (mode === 'team') { return true; }
+      if (mode === 'solo') { return false; }
       var event = chosen();
       return !!event && event.kind === 'team';
     }
@@ -298,9 +321,12 @@
 
       if (titleLine) { titleLine.textContent = group ? 'Squad' : 'Participants'; }
       if (hintLine) {
+        var hintEvent = chosen();
         hintLine.textContent = group
-          ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event takes ' + sizeLabel(min, max) + '.'
-          : 'One row per person entering. Add as many rows as your batch needs.';
+          ? (hintEvent
+              ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event takes ' + sizeLabel(min, max) + '.'
+              : 'List every player. The captain is the contact, so add them here only if they are playing.')
+          : '';
       }
       if (eventHint) {
         var event = chosen();
@@ -348,9 +374,9 @@
       update();
     }
 
-    /* A shared group link opens with a full squad already listed. */
-    if (preset) { fillSquad(); }
-    if (!rows().length && !preset) { addRow(false); }
+    /* A shared group link opens with the minimum squad already listed. */
+    if (isGroup() && preset) { fillSquad(); }
+    if (isGroup() && !rows().length) { addRow(false); }
     update();
 
     eventSelect.addEventListener('change', function () {
