@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Register | Aquilae</title>
-<meta name="description" content="Enter Aquilae 2026-27. Solo events use the solo entry form; group events use the group entry form with a captain's contact and the full squad.">
+<meta name="description" content="Enter Aquilae 2026-27. Individual events use the individual entry form; group events use the group entry form with a captain's contact and the full squad.">
 <meta name="theme-color" content="#080d29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080d29'/%3E%3Ctext x='16' y='24' font-family='Arial,sans-serif' font-size='20' font-weight='700' fill='%239ccb3b' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
   <section class="hero">
     <div class="wrap">
       <h1>Event entries</h1>
-      <p class="lede">Two forms this year. Solo events take your own details; group events take a captain's contact and the full squad.</p>
+      <p class="lede">Two forms this year. Individual events take your own details; group events take a captain's contact and the full squad.</p>
     </div>
   </section>
 
@@ -46,11 +46,11 @@
     <div class="wrap entry entry-single">
 
       <div class="routes">
-        <a class="route" href="register-solo.html">
+        <a class="route" href="register-individual.html">
           <span class="route-kicker">10 individual events</span>
-          <span class="route-title">Solo entry</span>
+          <span class="route-title">Individual entry</span>
           <span class="route-copy">Spell Bee, Pic Story, Visual Vortex, Blackout Poem, Thousand Words, Impromptu, Swar Aarohan, Fae Painting, Voix en Lumière and Jam. Your name, roll number and year are the entry.</span>
-          <span class="route-go">Open the solo form &rarr;</span>
+          <span class="route-go">Open the individual form &rarr;</span>
         </a>
         <a class="route" href="register-team.html">
           <span class="route-kicker">13 group events</span>
@@ -115,7 +115,7 @@
   try { slug = new URLSearchParams(query).get('event') || ''; } catch (e) { slug = ''; }
   var event = slug && window.AQUIL_EVENT_BY_SLUG ? window.AQUIL_EVENT_BY_SLUG[slug] : null;
   if (!event) { return; }
-  window.location.replace((event.kind === 'team' ? 'register-team.html' : 'register-solo.html') + query);
+  window.location.replace((event.kind === 'team' ? 'register-team.html' : 'register-individual.html') + query);
 })();
 </script>
 

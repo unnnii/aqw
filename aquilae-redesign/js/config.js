@@ -10,7 +10,7 @@ window.AQUIL_SUPABASE = {
 };
 
 /* The board, in order. slug is what the forms send and what ?event= matches.
- * Solo events use register-solo.html; group events use register-team.html.
+ * Individual events use register-individual.html; group events use register-team.html.
  * For team events, minPlayers and maxPlayers are the squad size printed in
  * the rule book. disabled removes an event from the form without deleting its
  * slug, closed keeps it listed but refuses new entries, and spot events are

@@ -1,6 +1,6 @@
 /* Aquilae 2026 — the entry forms.
  *
- * The solo page lists individual events and posts one row per participant to
+ * The individual page lists individual events and posts one row per participant to
  * batch_entries. The group page lists team events and posts the captain plus
  * the squad to team_entries. Both pages run this file; the form's
  * data-entry-mode tells it which half of the board to show. Both use the
@@ -216,8 +216,8 @@
     var parts = rowShell('');
     parts.grid.appendChild(field('Name', textInput('participant_name', 'Full name')));
 
-    /* Group entries send a course slug to team_entries; solo entries do not
-     * collect a course at all, so the field hides itself for solo events. */
+    /* Group entries send a course slug to team_entries; individual entries do not
+     * collect a course at all, so the field hides itself for individual events. */
     var course = field('Course', selectBox('participant_course', courses, 'Course'));
     course.setAttribute('data-course', '');
     parts.grid.appendChild(course);
@@ -250,7 +250,7 @@
      * event. */
     var pool = events.filter(function (event) {
       if (mode === 'team') { return event.kind === 'team'; }
-      if (mode === 'solo') { return event.kind === 'individual'; }
+      if (mode === 'individual' || mode === 'solo') { return event.kind === 'individual'; }
       return true;
     });
     function inPool(slug) {
@@ -278,7 +278,7 @@
 
     function isGroup() {
       if (mode === 'team') { return true; }
-      if (mode === 'solo') { return false; }
+      if (mode === 'individual' || mode === 'solo') { return false; }
       var event = chosen();
       return !!event && event.kind === 'team';
     }
@@ -331,7 +331,7 @@
       if (eventHint) {
         var event = chosen();
         eventHint.textContent = event
-          ? (group ? 'Group event — ' + sizeLabel(min, max) + '.' : 'Solo event — your details are the entry.')
+          ? (group ? 'Group event — ' + sizeLabel(min, max) + '.' : 'Individual event — your details are the entry.')
           : 'Pick an event to see its format and squad size.';
       }
 
@@ -458,7 +458,7 @@
           return;
         }
       } else {
-        /* Solo entry: the captain block is the participant, so nobody types
+        /* Individual entry: the captain block is the participant, so nobody types
          * their name twice. */
         people = [{
           name: text(form, 'captain'),
