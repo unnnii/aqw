@@ -154,9 +154,6 @@ migrate((app) => {
     otp: { enabled: false },
     oauth2: { enabled: false },
     mfa: { enabled: false },
-    indexes: [
-      "CREATE UNIQUE INDEX idx_operators_email ON operators (email)",
-    ],
     listRule: '@request.auth.role = "Admin"',
     viewRule: '@request.auth.role = "Admin" || id = @request.auth.id',
     createRule: '@request.auth.role = "Admin"',

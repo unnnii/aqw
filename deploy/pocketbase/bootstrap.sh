@@ -87,6 +87,7 @@ if ! command -v caddy >/dev/null 2>&1; then
   apt-get update -y
   apt-get install -y caddy
 fi
+install -d -m 0755 -o caddy -g caddy /var/log/caddy
 
 say "Fetching ${REPO}@${BRANCH}"
 TMP="$(mktemp -d)"
