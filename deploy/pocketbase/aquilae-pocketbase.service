@@ -1,0 +1,25 @@
+[Unit]
+Description=Aquilae PocketBase
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aquilae
+Group=aquilae
+WorkingDirectory=/srv/aquilae
+ExecStart=/srv/aquilae/pocketbase serve --http=127.0.0.1:8090
+Restart=always
+RestartSec=3
+LimitNOFILE=4096
+
+# The whole data directory is private to the service user.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/aquilae
+
+[Install]
+WantedBy=multi-user.target
