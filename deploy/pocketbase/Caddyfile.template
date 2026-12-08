@@ -13,6 +13,7 @@
 #   respond @admin 403
 
 __DOMAIN__ {
+__TLS__
 	encode gzip zstd
 
 	handle /api/* {

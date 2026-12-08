@@ -19,11 +19,17 @@ DOMAIN="${DOMAIN:-${1:-}}"
 PB_VERSION="${PB_VERSION:-0.40.6}"
 REPO="${REPO:-unnnii/aqw}"
 BRANCH="${BRANCH:-main}"
+TLS_MODE="${TLS_MODE:-auto}"
 
+# No domain yet? Serve this box on its own address with Caddy's internal CA.
 if [ -z "$DOMAIN" ]; then
-  echo "usage: sudo DOMAIN=aquilae.example.com bash bootstrap.sh" >&2
-  exit 1
+  DOMAIN="$(hostname -I | awk '{print $1}')"
+  TLS_MODE="internal"
 fi
+case "$TLS_MODE" in
+  auto|internal|off) ;;
+  *) echo "TLS_MODE must be auto, internal or off" >&2; exit 1 ;;
+esac
 if [ "$(id -u)" -ne 0 ]; then
   echo "bootstrap.sh must run as root." >&2
   exit 1
@@ -114,8 +120,19 @@ install -m 0644 "$SRC/deploy/pocketbase/aquilae-pocketbase.service" /etc/systemd
 install -m 0755 "$SRC/deploy/pocketbase/deploy.sh" /usr/local/bin/aquilae-deploy
 chown -R aquilae:aquilae /srv/aquilae/pb_migrations /srv/aquilae/pb_hooks
 
-say "Caddy site config for ${DOMAIN}"
-sed "s/__DOMAIN__/${DOMAIN}/g" "$SRC/deploy/pocketbase/Caddyfile.template" > /etc/caddy/Caddyfile
+say "Caddy site config for ${DOMAIN} (${TLS_MODE})"
+if [ "$TLS_MODE" = "internal" ]; then
+  SITE_ADDR="https://${DOMAIN}"
+  TLS_LINE=$'\ttls internal'
+elif [ "$TLS_MODE" = "off" ]; then
+  SITE_ADDR="http://${DOMAIN}"
+  TLS_LINE=""
+else
+  SITE_ADDR="${DOMAIN}"
+  TLS_LINE=""
+fi
+sed -e "s|__DOMAIN__ {|${SITE_ADDR} {|" -e "s|__TLS__|${TLS_LINE}|" \
+  "$SRC/deploy/pocketbase/Caddyfile.template" > /etc/caddy/Caddyfile
 caddy validate --config /etc/caddy/Caddyfile >/dev/null
 
 say "Superuser"
@@ -138,7 +155,7 @@ if [ "$GENERATED_PASSWORD" -eq 1 ]; then
   umask 077
   {
     echo "PocketBase superuser"
-    echo "url:      https://${DOMAIN}/_/"
+    echo "url:      ${SITE_ADDR}/_/"
     echo "email:    ${ADMIN_EMAIL}"
     echo "password: ${PB_ADMIN_PASSWORD}"
     echo
@@ -172,9 +189,9 @@ cat <<EOF
 
 ==> Done
 
-  Site        https://${DOMAIN}/
-  Dashboard   https://${DOMAIN}/_/
-  Entries API https://${DOMAIN}/api/entries
+  Site        ${SITE_ADDR}/
+  Dashboard   ${SITE_ADDR}/_/
+  Entries API ${SITE_ADDR}/api/entries
 
   Superuser   ${ADMIN_EMAIL}
 EOF
@@ -186,7 +203,14 @@ else
 fi
 cat <<EOF
 
-  The certificate only issues after DNS for ${DOMAIN} points here.
   Update the site later with:  sudo aquilae-deploy site
   Ship server changes with:    sudo aquilae-deploy server
 EOF
+if [ "$TLS_MODE" = "auto" ]; then
+  echo
+  echo "  The certificate only issues after DNS for ${DOMAIN} points here."
+elif [ "$TLS_MODE" = "internal" ]; then
+  echo
+  echo "  Caddy signed its own certificate. Browsers will warn until you trust"
+  echo "  /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt"
+fi

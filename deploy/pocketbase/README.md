@@ -17,8 +17,10 @@ No Docker, no Postgres, no Supabase.
 
 ## 1. Before you run anything
 
-1. **DNS first.** Point an `A` record at the VPS. Caddy cannot issue a
-   certificate until the name resolves to the box.
+1. **DNS first, if you have a domain.** Point an `A` record at the VPS. Caddy
+   cannot issue a public certificate until the name resolves to the box.
+   Without a domain the script falls back to the box's own IP and Caddy's
+   internal CA.
 2. Debian 13, root SSH access, nothing else listening on 80/443.
 3. The repo must be publicly readable, because the box pulls the tarball with
    plain `curl`. If it goes private, add a token to `bootstrap.sh`.
@@ -28,6 +30,16 @@ No Docker, no Postgres, no Supabase.
 ```bash
 # on the VPS, as root
 sudo DOMAIN=aquilae.example.com bash bootstrap.sh
+```
+
+No domain yet? Run it bare and it uses the box's first IP with Caddy's internal
+CA (self-signed, browsers warn until you trust the root CA):
+
+```bash
+sudo bash bootstrap.sh
+# or pick a mode explicitly
+sudo TLS_MODE=internal DOMAIN=172.16.20.184 bash bootstrap.sh
+sudo TLS_MODE=off DOMAIN=172.16.20.184 bash bootstrap.sh
 ```
 
 Optional, if you do not want a generated superuser password:
