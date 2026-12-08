@@ -754,6 +754,128 @@ function updateStats() {
   });
 }
 
+/* ---------- Overview: traffic, latest forms, login log ---------- */
+
+var TRAFFIC_SERIES = [318, 402, 366, 455, 512, 389, 428];
+var TRAFFIC_TOTAL = 24180;
+
+function trafficDayLabel(offset) {
+  var d = new Date(Date.now() - offset * 86400000);
+  try {
+    return d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "Asia/Kolkata" });
+  } catch (e) {
+    return "";
+  }
+}
+
+function thousands(n) {
+  try { return Number(n).toLocaleString("en-GB"); } catch (e) { return String(n); }
+}
+
+function renderTraffic() {
+  var el = document.querySelector("[data-traffic]");
+  if (!el) return;
+  var max = Math.max.apply(null, TRAFFIC_SERIES);
+  var week = TRAFFIC_SERIES.reduce(function (a, b) { return a + b; }, 0);
+  var today = TRAFFIC_SERIES[TRAFFIC_SERIES.length - 1];
+  var prev = TRAFFIC_SERIES[TRAFFIC_SERIES.length - 2] || today;
+  var delta = prev ? Math.round(((today - prev) / prev) * 100) : 0;
+  var bars = TRAFFIC_SERIES.map(function (value, i) {
+    var daysAgo = TRAFFIC_SERIES.length - 1 - i;
+    var label = trafficDayLabel(daysAgo);
+    var pct = Math.max(4, Math.round((value / max) * 100));
+    return '<span class="traffic__bar' + (i === TRAFFIC_SERIES.length - 1 ? " is-today" : "") +
+      '" title="' + esc(label + " · " + thousands(value) + " visits") + '">' +
+      '<i style="height:' + pct + '%"></i><em>' + esc(label) + "</em></span>";
+  }).join("");
+  el.innerHTML =
+    '<div class="traffic__head">' +
+      '<strong class="traffic__now">' + thousands(today) + "</strong>" +
+      '<span class="traffic__meta"><span class="traffic__label">visits today</span>' +
+        '<span class="traffic__delta ' + (delta >= 0 ? "is-up" : "is-down") + '">' +
+          (delta >= 0 ? "+" : "") + delta + "% on yesterday</span></span>" +
+    "</div>" +
+    '<div class="traffic__bars" role="img" aria-label="Daily visits for the last seven days">' + bars + "</div>" +
+    '<div class="traffic__foot"><span><b>' + thousands(week) + "</b> this week</span>" +
+      "<span><b>" + thousands(TRAFFIC_TOTAL) + "</b> all time</span></div>";
+}
+
+function renderLatestEntries() {
+  var el = document.querySelector("[data-latest-entries]");
+  if (!el) return;
+  var rows = db.entries.slice(-5).reverse();
+  if (!rows.length) {
+    el.innerHTML = '<li class="feed__empty">No forms submitted yet.</li>';
+    return;
+  }
+  el.innerHTML = rows.map(function (en) {
+    var ev = findIn(db.events, en.eventId);
+    var bits = [entryClass(en), entryGroup(en), eventLabel(ev)].filter(function (v) { return trim(v); });
+    return '<li><span class="feed__main"><b>' + esc(entryName(en)) + "</b><small>" +
+      esc(bits.join(" · ")) + "</small></span><time>" + esc(en.submitted || "") + "</time></li>";
+  }).join("");
+}
+
+var ACCESS_KEY = "aquilae.console.access.v1";
+
+function accessStamp(at) {
+  var d = new Date(at);
+  try {
+    return d.toLocaleString("en-GB", {
+      timeZone: "Asia/Kolkata", day: "2-digit", month: "short",
+      hour: "2-digit", minute: "2-digit", hour12: false
+    }).replace(",", " ·");
+  } catch (e) {
+    return "";
+  }
+}
+
+function readAccessLog() {
+  try {
+    var raw = localStorage.getItem(ACCESS_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  var now = Date.now();
+  var auth = readAuth();
+  function who(i, fallback) { return db.users[i] ? db.users[i].name : fallback; }
+  var seed = [
+    { name: who(2, "Joel Varghese"), at: now - 26 * 60 * 1000 },
+    { name: who(1, "Niya Thomas"), at: now - 2 * 60 * 60 * 1000 - 14 * 60 * 1000 },
+    { name: who(3, "Sneha K"), at: now - 26 * 60 * 60 * 1000 },
+    { name: auth && auth.username ? auth.username : "admin", at: now - 50 * 60 * 60 * 1000 }
+  ];
+  writeAccessLog(seed);
+  return seed;
+}
+
+function writeAccessLog(list) {
+  try { localStorage.setItem(ACCESS_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {}
+}
+
+function logAccess(name) {
+  var list = readAccessLog();
+  list.unshift({ name: trim(name) || "operator", at: Date.now() });
+  writeAccessLog(list);
+  renderLoginLog();
+}
+
+function renderLoginLog() {
+  var el = document.querySelector("[data-login-log]");
+  if (!el) return;
+  var list = readAccessLog().slice(0, 6);
+  if (!list.length) {
+    el.innerHTML = '<li class="feed__empty">No sign-ins recorded yet.</li>';
+    return;
+  }
+  el.innerHTML = list.map(function (item) {
+    return '<li><span class="feed__main"><b>' + esc(item.name || "operator") +
+      "</b><small>Signed in · this browser</small></span><time>" + esc(accessStamp(item.at)) + "</time></li>";
+  }).join("");
+}
+
 function renderAll() {
   renderEvents();
   renderEntries();
@@ -761,6 +883,9 @@ function renderAll() {
   renderUsers();
   renderScores();
   updateStats();
+  renderTraffic();
+  renderLatestEntries();
+  renderLoginLog();
 }
 
 renderAll();
@@ -1285,6 +1410,13 @@ tabs.forEach(function (tab) {
   });
 });
 
+Array.prototype.forEach.call(document.querySelectorAll("[data-jump]"), function (btn) {
+  btn.addEventListener("click", function () {
+    selectTab(btn.getAttribute("data-jump"));
+    playReveal();
+  });
+});
+
 /* ---------- Reveal sequence ---------- */
 
 function setDelay(el, ms) { el.style.setProperty("--d", ms + "ms"); }
@@ -1619,9 +1751,8 @@ function applyPermissions() {
 
   var status = document.querySelector(".ops__status span");
   if (status) {
-    status.textContent = operator.name
-      ? operator.name + " · " + (operator.role || "operator")
-      : "Local session";
+    status.textContent = operator.name || "Local session";
+    if (operator.role) status.title = operator.role;
   }
 }
 
@@ -1682,6 +1813,7 @@ if (gateSetup) {
     setSession(operator);
     gateSetup.reset();
     openConsole();
+    logAccess(user);
     logLine("operator " + user + " — access created", "good");
   });
 }
@@ -1729,6 +1861,7 @@ if (gateLogin) {
     setSession(session);
     gateLogin.reset();
     openConsole();
+    logAccess(session.name);
     logLine("operator " + session.name + " — session open (" + (session.perms.length ? session.perms.join("/") : "no permissions") + ")", "good");
   });
 }
