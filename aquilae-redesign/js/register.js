@@ -234,7 +234,8 @@
     var countLine = form.querySelector('[data-participants-count]');
     var titleLine = form.querySelector('[data-roster-title]');
     var hintLine = form.querySelector('[data-roster-hint]');
-    var captainHint = form.querySelector('[data-captain-hint]');
+    var rosterField = form.querySelector('[data-roster-field]');
+    var captainTitle = form.querySelector('[data-captain-title]');
     var eventHint = form.querySelector('[data-event-hint]');
     var teamField = form.querySelector('[data-team-field]');
     var teamInput = form.elements['team'];
@@ -292,6 +293,8 @@
 
       if (teamField) { teamField.hidden = !group; }
       if (teamInput) { teamInput.required = group; }
+      if (rosterField) { rosterField.hidden = !group; }
+      if (captainTitle) { captainTitle.textContent = group ? 'Captain / contact' : 'Your details'; }
 
       if (titleLine) { titleLine.textContent = group ? 'Squad' : 'Participants'; }
       if (hintLine) {
@@ -299,15 +302,10 @@
           ? 'List the whole squad. The captain is the contact, so add them here only if they are playing. This event takes ' + sizeLabel(min, max) + '.'
           : 'One row per person entering. Add as many rows as your batch needs.';
       }
-      if (captainHint) {
-        captainHint.textContent = group
-          ? 'The team captain. We call them about this entry.'
-          : 'Your own details. We call you about this entry.';
-      }
       if (eventHint) {
         var event = chosen();
         eventHint.textContent = event
-          ? (group ? 'Group event — ' + sizeLabel(min, max) + '.' : 'Solo event — one person per row.')
+          ? (group ? 'Group event — ' + sizeLabel(min, max) + '.' : 'Solo event — your details are the entry.')
           : 'Pick an event to see its format and squad size.';
       }
 
@@ -352,7 +350,7 @@
 
     /* A shared group link opens with a full squad already listed. */
     if (preset) { fillSquad(); }
-    if (!rows().length) { addRow(false); }
+    if (!rows().length && !preset) { addRow(false); }
     update();
 
     eventSelect.addEventListener('change', function () {
@@ -410,27 +408,42 @@
       var group = event.kind === 'team';
       var min = minimum();
       var max = maximum();
-      var people = rows().map(function (row) {
-        var value = function (name) {
-          var input = row.querySelector('[name="' + name + '"]');
-          return input ? String(input.value || '').trim() : '';
-        };
-        return {
-          name: value('participant_name'),
-          course: value('participant_course'),
-          year: value('participant_year'),
-          roll: value('participant_roll')
-        };
-      });
+      var people;
 
-      var complete = people.every(function (person) {
-        return person.name && person.year && person.roll && (!group || person.course);
-      });
-      if (!complete) {
-        showError(form, group
-          ? 'Fill in name, course, year and roll number for every player.'
-          : 'Fill in name, year and roll number for everyone listed.');
-        return;
+      if (group) {
+        people = rows().map(function (row) {
+          var value = function (name) {
+            var input = row.querySelector('[name="' + name + '"]');
+            return input ? String(input.value || '').trim() : '';
+          };
+          return {
+            name: value('participant_name'),
+            course: value('participant_course'),
+            year: value('participant_year'),
+            roll: value('participant_roll')
+          };
+        });
+
+        var complete = people.every(function (person) {
+          return person.name && person.year && person.roll && person.course;
+        });
+        if (!complete) {
+          showError(form, 'Fill in name, course, year and roll number for every player.');
+          return;
+        }
+      } else {
+        /* Solo entry: the captain block is the participant, so nobody types
+         * their name twice. */
+        people = [{
+          name: text(form, 'captain'),
+          course: '',
+          year: text(form, 'captain_year'),
+          roll: text(form, 'captain_roll')
+        }];
+        if (!people[0].name || !people[0].year || !people[0].roll) {
+          showError(form, 'Fill in your name, year and roll number.');
+          return;
+        }
       }
 
       var groupValue = text(form, 'entry_group');
